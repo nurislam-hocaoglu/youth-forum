@@ -70,11 +70,11 @@ if (openingSequence) {
     window.setTimeout(() => {
       document.documentElement.classList.add('opening-complete');
       openingSequence.classList.add('is-exiting');
-    }, 1320);
+    }, 850);
     window.setTimeout(() => {
       openingSequence.remove();
       document.documentElement.classList.remove('opening-active');
-    }, 1660);
+    }, 1150);
   }
 }
 
@@ -137,7 +137,308 @@ if (countdown) {
   });
 }
 
-// The hero eagle atmosphere is rendered as smooth vector paths and animated in CSS.
+// Hero scene — plays once behind the countdown:
+// 1) the camera flies into a 3D room where the twelve desks of a round table draw in —
+//    chairs rise, delegates take their seats and desk lamps light one by one;
+// 3) the camera circles the room, then looks straight down onto the eagle inlaid in the floor,
+//    which becomes the emblem again and stays as the backdrop.
+const heroScene = document.querySelector('.hero-scene');
+const eagleHost = document.querySelector('.eagle-3d');
+if (heroScene && eagleHost && !reducedMotion && typeof Element.prototype.animate === 'function') {
+  // The intro only plays when the visitor lands on the home page; elsewhere the emblem is simply in place.
+  const landedHome = !location.hash || location.hash === '#top';
+  if (landedHome) document.documentElement.classList.add('intro-playing');
+  const NS = 'http://www.w3.org/2000/svg';
+  const svgEl = (tag, attrs = {}, parent) => {
+    const node = document.createElementNS(NS, tag);
+    Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, value));
+    if (parent) parent.appendChild(node);
+    return node;
+  };
+  const sleep = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
+  const clamp01 = (t) => Math.max(0, Math.min(1, t));
+  const ease = {
+    out: (t) => 1 - Math.pow(1 - t, 3),
+    in: (t) => t * t * t,
+    inOut: (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2),
+    back: (t) => { const c = 1.45; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); },
+    sine: (t) => -(Math.cos(Math.PI * t) - 1) / 2,
+    expo: (t) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t))
+  };
+  const run = (duration, step) => new Promise((resolve) => {
+    const start = performance.now();
+    const tick = (now) => {
+      const t = clamp01((now - start) / duration);
+      step(t);
+      if (t < 1) requestAnimationFrame(tick); else resolve();
+    };
+    requestAnimationFrame(tick);
+  });
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const GOLD = '#B08A35';
+
+  /* ---------- Emblem: one layer per feather ---------- */
+  const stage = document.createElement('div');
+  stage.className = 'stage';
+  eagleHost.appendChild(stage);
+  const W = 1120, H = 710;
+  const layers = [];
+  heroScene.querySelectorAll('.eagle-shapes path').forEach((path) => {
+    const group = path.parentNode;
+    const box = path.getBBox();
+    const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+    const el = document.createElement('div');
+    el.className = 'layer';
+    el.style.transformOrigin = `${(cx / W) * 100}% ${(cy / H) * 100}%`;
+    const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}` });
+    const p = path.cloneNode(true);
+    p.setAttribute('fill', group.getAttribute('fill'));
+    p.setAttribute('fill-opacity', group.getAttribute('fill-opacity'));
+    svg.appendChild(p);
+    el.appendChild(svg);
+    stage.appendChild(el);
+    // Feathers glide in symmetrically from just outside their place, a mirror image left and right.
+    const dir = (cx - 560) / 520;
+    const from = { x: dir * 220, y: 30 + Math.abs(dir) * 40, z: -520, rz: dir * -14, ry: dir * 18, s: .9 };
+    layers.push({ el, cx, cy, from, st: { x: 0, y: 0, z: 0, rz: 0, ry: 0, rx: 0, s: 1, o: 0, b: 0 } });
+  });
+  const renderEagle = () => layers.forEach(({ el, st }) => {
+    el.style.transform = `translate3d(${st.x}px, ${st.y}px, ${st.z}px) rotateX(${st.rx}deg) rotateY(${st.ry}deg) rotateZ(${st.rz}deg) scale(${st.s})`;
+    el.style.opacity = st.o;
+    el.style.filter = st.b > .05 ? `blur(${st.b.toFixed(2)}px)` : '';
+  });
+  layers.forEach(({ st, from }) => Object.assign(st, { ...from, o: 0, b: 3 }));
+  renderEagle();
+  heroScene.classList.add('is-replaced');
+
+  /* ---------- Round-table room ---------- */
+  const room = document.createElement('div');
+  room.className = 'room';
+  eagleHost.appendChild(room);
+  const rstage = document.createElement('div');
+  rstage.className = 'rstage';
+  room.appendChild(rstage);
+  const floor = document.createElement('div');
+  floor.className = 'rfloor';
+  rstage.appendChild(floor);
+  const plan = svgEl('svg', { viewBox: '-700 -700 1400 1400' }, floor);
+  const defs = svgEl('defs', {}, plan);
+  const glow = svgEl('radialGradient', { id: 'room-glow' }, defs);
+  svgEl('stop', { offset: '0', 'stop-color': '#6a5fa0', 'stop-opacity': '.55' }, glow);
+  svgEl('stop', { offset: '.6', 'stop-color': '#443C68', 'stop-opacity': '.25' }, glow);
+  svgEl('stop', { offset: '1', 'stop-color': '#191329', 'stop-opacity': '0' }, glow);
+  // everything except the inlaid emblem fades before the hand-over, so keep the pieces together
+  const decor = svgEl('g', {}, plan);
+  svgEl('circle', { cx: 0, cy: 0, r: 680, fill: 'url(#room-glow)' }, decor);
+  svgEl('circle', { cx: 0, cy: 0, r: 520, fill: 'none', stroke: GOLD, 'stroke-opacity': .3, 'stroke-width': 2 }, decor);
+  svgEl('circle', { cx: 0, cy: 0, r: 540, fill: 'none', stroke: GOLD, 'stroke-opacity': .15, 'stroke-width': 1, 'stroke-dasharray': '6 10' }, decor);
+  // the eagle inlaid in the centre of the floor
+  const inlayRing = svgEl('circle', { cx: 0, cy: 0, r: 250, fill: 'none', stroke: GOLD, 'stroke-opacity': .55, 'stroke-width': 2, pathLength: 1, 'stroke-dasharray': 1, 'stroke-dashoffset': 1 }, decor);
+  const INLAY_W = 460, INLAY_H = INLAY_W * 710 / 1120;
+  const inlay = svgEl('image', { href: 'assets/eagle-atmosphere.svg', x: -INLAY_W / 2, y: -INLAY_H / 2, width: INLAY_W, height: INLAY_H, opacity: 0, preserveAspectRatio: 'none' }, plan);
+  // twelve desks around the table, one per feather
+  const SEATS = layers.length;
+  const sector = (r1, r2, a1, a2) => {
+    const p = (r, a) => `${(r * Math.cos(a)).toFixed(1)} ${(r * Math.sin(a)).toFixed(1)}`;
+    return `M${p(r2, a1)} A${r2} ${r2} 0 0 1 ${p(r2, a2)} L${p(r1, a2)} A${r1} ${r1} 0 0 0 ${p(r1, a1)} Z`;
+  };
+  // raised table top (a second plane 70px above the floor) carries the desks, lamps and nameplates
+  const TABLE_H = 70;
+  const tableTop = document.createElement('div');
+  tableTop.className = 'rfloor';
+  tableTop.style.transform = `translate3d(0, ${-TABLE_H}px, 0) rotateX(90deg)`;
+  rstage.appendChild(tableTop);
+  const top = svgEl('svg', { viewBox: '-700 -700 1400 1400' }, tableTop);
+  svgEl('circle', { cx: 0, cy: 0, r: 335, fill: 'none', stroke: '#0d0916', 'stroke-opacity': .5, 'stroke-width': 90 }, decor); // table's shadow on the floor
+  const desks = [], lamps = [], chairs = [], skirts = [], people = [];
+  for (let i = 0; i < SEATS; i++) {
+    const a = (i / SEATS) * Math.PI * 2 - Math.PI / 2;
+    const half = Math.PI / SEATS - .035;
+    desks.push(svgEl('path', { d: sector(300, 370, a - half, a + half), fill: '#3d3360', 'fill-opacity': 0, stroke: GOLD, 'stroke-opacity': .8, 'stroke-width': 2, pathLength: 1, 'stroke-dasharray': 1, 'stroke-dashoffset': 1 }, top));
+    lamps.push(svgEl('circle', { cx: 335 * Math.cos(a), cy: 335 * Math.sin(a), r: 7, fill: '#e2c785', opacity: 0 }, top));
+    svgEl('rect', { x: 335 * Math.cos(a) - 14, y: 335 * Math.sin(a) - 3, width: 28, height: 6, rx: 1, fill: GOLD, 'fill-opacity': .5, transform: `rotate(${(a * 180 / Math.PI + 90).toFixed(1)} ${(335 * Math.cos(a)).toFixed(1)} ${(335 * Math.sin(a)).toFixed(1)})` }, top);
+    // the table's outer and inner edge for this desk, so it reads as a solid table
+    [[370, 1], [300, -1]].forEach(([r, face]) => {
+      const sk = document.createElement('div');
+      sk.className = 'skirt';
+      const w = 2 * r * Math.sin(half);
+      const x = r * Math.cos(half) * Math.cos(a), z = r * Math.cos(half) * Math.sin(a);
+      sk.style.width = `${w.toFixed(1)}px`;
+      sk.style.left = `${(-w / 2).toFixed(1)}px`;
+      sk.style.transform = `translate3d(${x.toFixed(1)}px, ${-TABLE_H}px, ${z.toFixed(1)}px) rotateY(${(-a * 180 / Math.PI - 90 + (face < 0 ? 180 : 0)).toFixed(1)}deg)`;
+      rstage.appendChild(sk);
+      skirts.push(sk);
+    });
+    // a delegate seated at this desk, always turned towards the camera
+    const person = document.createElement('div');
+    person.className = 'person';
+    const tone = i % 2 ? '#5b5188' : '#4c437a';
+    // the chair back is drawn inside the same figure, behind the delegate, so the two never cut through each other
+    person.innerHTML = `<svg viewBox="0 0 80 140" aria-hidden="true">
+      <rect x="9" y="62" width="62" height="78" rx="13" fill="#2b2241"/>
+      <path d="M22 62 H58" stroke="#B08A35" stroke-opacity=".7" stroke-width="2" stroke-linecap="round"/>
+      <path d="M8 118 Q8 78 40 76 Q72 78 72 118 Z" fill="${tone}"/>
+      <path d="M14 112 L22 128 M66 112 L58 128" stroke="${tone}" stroke-width="9" stroke-linecap="round"/>
+      <g class="head"><circle cx="40" cy="56" r="15" fill="#8f86b8"/></g>
+      <path d="M33 80 L40 96 L47 80" fill="none" stroke="#B08A35" stroke-opacity=".7" stroke-width="2"/>
+    </svg>`;
+    const px = 418 * Math.cos(a), pz = 418 * Math.sin(a);
+    person.style.setProperty('--x', `${px.toFixed(1)}px`);
+    person.style.setProperty('--z', `${pz.toFixed(1)}px`);
+    rstage.appendChild(person);
+    people.push(person);
+  }
+
+  const roomScale = () => (window.innerWidth < 681 ? .5 : window.innerWidth < 1000 ? .75 : 1);
+  const cam = { z: -1400, y: 0, rx: -28, ry: -24, o: 0, spin: 0 };
+  const renderRoom = () => {
+    const k = roomScale(); // room is built at desktop size
+    rstage.style.transform = `translate3d(0, ${cam.y * k}px, ${cam.z * k}px) rotateX(${cam.rx}deg) rotateY(${cam.ry}deg) scale3d(${k}, ${k}, ${k})`;
+    rstage.style.setProperty('--ry', `${cam.ry}deg`);
+    rstage.style.setProperty('--rx', `${cam.rx}deg`);
+    room.style.opacity = cam.o;
+  };
+  renderRoom();
+
+  /* ---------- Story ---------- */
+  async function assemble() {
+    const spread = 900, each = 1500;
+    // the body first, then the feathers outward in mirrored pairs
+    const order = layers.map((l, i) => ({ i, k: Math.abs(l.cx - 560) })).sort((a, b) => a.k - b.k);
+    const delays = new Map(order.map(({ i }, n) => [i, (n / (order.length - 1)) * spread]));
+    await run(spread + each, (t) => {
+      const ms = t * (spread + each);
+      layers.forEach((l, i) => {
+        const k = clamp01((ms - delays.get(i)) / each);
+        const e = ease.expo(k), f = 1 - e;
+        Object.assign(l.st, { x: l.from.x * f, y: l.from.y * f, z: l.from.z * f, rz: l.from.rz * f, ry: l.from.ry * f, s: l.from.s + (1 - l.from.s) * e, o: clamp01(k * 1.8), b: 3 * f });
+      });
+      renderEagle();
+    });
+  }
+
+  async function becomeRoom() {
+    // Feathers tip back and sink, one after another, as the desks they become draw in.
+    const each = 1000, gap = 55;
+    const total = each + gap * (SEATS - 1) + 700;
+    // outer feathers leave first, mirrored, the body last
+    const rank = layers.map((l, i) => ({ i, k: -Math.abs(l.cx - 560) })).sort((a, b) => a.k - b.k).map(({ i }) => i);
+    const sink = layers.map((l, i) => ({ dx: 0, delay: rank.indexOf(i) * gap }));
+    await run(total, (t) => {
+      const ms = t * total;
+      const r = ease.expo(clamp01(ms / 2100));
+      cam.z = -1400 + 1150 * r; cam.ry = -24 + 6 * r; cam.rx = -28; cam.o = ease.inOut(clamp01(ms / 700));
+      desks.forEach((d, i) => {
+        const k = ease.inOut(clamp01((ms - 350 - i * gap) / 900));
+        d.setAttribute('stroke-dashoffset', (1 - k).toFixed(3));
+        d.setAttribute('fill-opacity', (k * .95).toFixed(3));
+      });
+      chairs.forEach((c, i) => { const k = ease.out(clamp01((ms - 700 - i * gap) / 700)); c.style.opacity = k; c.style.scale = `1 ${Math.max(.01, k).toFixed(3)}`; });
+      skirts.forEach((s, i) => { s.style.opacity = ease.inOut(clamp01((ms - 400 - Math.floor(i / 2) * gap) / 800)); });
+      people.forEach((p, i) => { const k = ease.out(clamp01((ms - 1100 - i * gap) / 800)); p.style.opacity = k; p.style.translate = `0 ${(1 - k) * 26}px`; });
+      cam.spin = ms / 140;
+      renderRoom();
+    });
+  }
+
+  async function roundTable() {
+    const total = 5200;
+    [[2, 600], [7, 1500], [10, 2500], [4, 3400], [0, 4200]].forEach(([i, delay]) => {
+      people[i]?.querySelector('.head').animate([{ transform: 'translateY(0)' }, { transform: 'translateY(4px)' }, { transform: 'translateY(0)' }, { transform: 'translateY(3px)' }, { transform: 'translateY(0)' }], { duration: 1200, delay, easing: 'ease-in-out' });
+    });
+    const start = { ...cam };
+    await run(total, (t) => {
+      const ms = t * total;
+      cam.ry = start.ry + 30 * ease.inOut(t);
+      cam.z = start.z + 50 * ease.inOut(t);
+      cam.spin = start.spin + ms / 140;
+      // desk lamps light one by one around the table
+      lamps.forEach((lamp, i) => {
+        const k = ease.out(clamp01((ms - 300 - i * 200) / 600));
+        lamp.setAttribute('opacity', (k * .85).toFixed(3));
+      });
+      // the floor emblem and its ring appear
+      const g = ease.inOut(clamp01((ms - 1200) / 1800));
+      inlay.setAttribute('opacity', (g * .7).toFixed(3));
+      inlayRing.setAttribute('stroke-dashoffset', (1 - g).toFixed(3));
+      renderRoom();
+    });
+  }
+
+  // Camera that puts the floor emblem exactly where, and as large as, the hero eagle sits.
+  const emblemShot = () => {
+    const k = roomScale();
+    const p = parseFloat(getComputedStyle(room).perspective) || 1200;
+    const H = room.clientHeight;
+    const s = stage.offsetWidth / (INLAY_W * k);           // magnification needed
+    const z = p - p / s;                                     // depth that gives it
+    const originY = H * .3, stageY = H * .58;                // perspective-origin and stage top
+    const y = originY + (H * .5 - originY) / s - stageY;     // lands its centre on the hero centre
+    return { rx: -90, ry: 0, z: z / k, y: y / k };
+  };
+
+  async function downToEmblem() {
+    // Rise to look straight down while the room falls away; only the inlaid emblem remains,
+    // matched in size, place and strength to the hero eagle, so the hand-over is invisible.
+    const start = { ...cam };
+    const target = emblemShot();
+    const eagleOpacity = parseFloat(getComputedStyle(stage).opacity) || .5;
+    const total = 3000;
+    await run(total, (t) => {
+      const ms = t * total;
+      const k = ease.inOut(t);
+      cam.rx = start.rx + (target.rx - start.rx) * k;
+      cam.ry = start.ry + (target.ry - start.ry) * k;
+      cam.z = start.z + (target.z - start.z) * k;
+      cam.y = start.y + (target.y - start.y) * k;
+      cam.spin = start.spin + ms / 140;
+      const away = ease.inOut(clamp01(ms / 1900));
+      decor.setAttribute('opacity', (1 - away).toFixed(3));
+      chairs.forEach((c) => { c.style.opacity = 1 - away; });
+      people.forEach((p) => { p.style.opacity = 1 - away; });
+      skirts.forEach((s) => { s.style.opacity = 1 - away; });
+      tableTop.style.opacity = 1 - away;
+      inlay.setAttribute('opacity', (.7 + .3 * k).toFixed(3));
+      cam.o = 1 + (eagleOpacity - 1) * ease.inOut(clamp01((ms - 1200) / 1800));
+      renderRoom();
+    });
+    // swap in the same frame: the emblem layers sit exactly over the floor emblem
+    layers.forEach((l) => Object.assign(l.st, { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, s: 1, o: 1, b: 0 }));
+    renderEagle();
+    room.remove();
+  }
+
+  (async () => {
+    if (!landedHome) {
+      layers.forEach((l) => Object.assign(l.st, { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, s: 1, o: 1, b: 0 }));
+      renderEagle();
+      room.remove();
+      return;
+    }
+    await becomeRoom(); // the intro opens straight on the round table
+    await roundTable();
+    await downToEmblem();
+    // hand the page back: masthead, title and countdown now enter
+    document.documentElement.classList.remove('intro-playing');
+  })();
+}
+
+// Dark / light theme switch, remembered on this device.
+const themeButton = document.querySelector('.theme-toggle');
+if (themeButton) {
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  const applyTheme = (theme) => {
+    document.documentElement.dataset.theme = theme;
+    themeButton.setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+    themeMeta?.setAttribute('content', theme === 'dark' ? '#191329' : '#ebe0c9');
+  };
+  applyTheme(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
+  themeButton.addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+    applyTheme(next);
+    try { localStorage.setItem('yf-theme', next); } catch { /* storage unavailable */ }
+  });
+}
 
 // Mobile navigation.
 const menuButton = document.querySelector('.menu-toggle');
@@ -157,10 +458,19 @@ if (menuButton && navigation) {
 
   menuButton.addEventListener('click', () => {
     const isOpen = menuButton.getAttribute('aria-expanded') === 'true';
+    // Show the live day count in the menu footer.
+    const days = document.querySelector('[data-days]')?.textContent;
+    const navDays = navigation.querySelector('[data-nav-days]');
+    if (navDays && days) navDays.textContent = String(Number(days));
     setMenuOpen(!isOpen);
   });
 
   navigation.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeMenu));
+
+  // Tapping outside the navigator closes it.
+  document.addEventListener('click', (event) => {
+    if (menuButton.getAttribute('aria-expanded') === 'true' && !navigation.contains(event.target) && !menuButton.contains(event.target)) closeMenu();
+  });
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') closeMenu();
   });
@@ -210,7 +520,7 @@ if (pageMain && pageViews.length > 1 && activePage) {
   };
   setHeaderContrast(activePage);
   updateRouteSelection();
-  window.addEventListener('resize', updateRouteSelection, { passive: true });
+  window.addEventListener('resize', () => updateRouteSelection(), { passive: true });
   pageViews.forEach((page) => {
     const isActive = page === activePage;
     page.hidden = !isActive;
@@ -252,7 +562,10 @@ if (pageMain && pageViews.length > 1 && activePage) {
       setHeaderContrast(nextPage);
       updateRouteSelection(nextPage);
       updateScrollUI();
-      nextPage.querySelectorAll('.reveal').forEach((element) => element.classList.add('is-visible'));
+      // Replay the staged reveals every time a page slides in.
+      const nextReveals = nextPage.querySelectorAll('.reveal');
+      nextReveals.forEach((element) => element.classList.remove('is-visible'));
+      window.setTimeout(() => nextReveals.forEach((element) => element.classList.add('is-visible')), reducedMotion ? 0 : 260);
 
       if (!reducedMotion && typeof previousPage.animate === 'function' && typeof nextPage.animate === 'function') {
         const incomingOffset = `${direction * 100}%`;
@@ -366,7 +679,7 @@ updateScrollUI();
 
 // Reveal page content only when it enters the viewport.
 const revealTargets = document.querySelectorAll(
-  '.section-index, .intro-content, .intro-note, .section-topline, .topics-heading, .topic-row, .topics-bottom, .program-heading, .program-item, .faq-layout > div, .faq-list details, .apply-inner > *, .footer-main > *, .footer-bottom'
+  '.section-index, .intro-content, .intro-note, .section-topline, .topics-heading, .topic-row, .agenda-item, .topics-bottom, .program-heading, .program-item, .faq-layout > div, .faq-list details, .apply-inner > *, .footer-main > *, .footer-bottom'
 );
 
 if (reducedMotion || !('IntersectionObserver' in window)) {
