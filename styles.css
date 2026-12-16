@@ -2188,3 +2188,127 @@ html:not([data-theme="light"]) .location-map iframe { filter: invert(.9) hue-rot
 .location-mapcard:focus-visible { outline: 2px solid var(--c-accent); outline-offset: -2px; }
 html[data-theme="light"] .st-minor path { stroke: rgba(91, 74, 50, .12); }
 html[data-theme="light"] .st-major path { stroke: rgba(91, 74, 50, .2); }
+
+/* Phone menu: a fixed sheet that never scrolls, so the menu title can't slide under the masthead.
+   On short screens the rows tighten so every page still fits. */
+@media (max-width: 680px) {
+  .primary-nav { overflow: hidden; overflow: clip; overscroll-behavior: none; touch-action: none; }
+  html.menu-open, html.menu-open body { overflow: hidden; }
+}
+@media (max-width: 680px) and (max-height: 700px) {
+  .primary-nav { padding-top: 88px; padding-bottom: 20px; }
+  .route-switcher a { padding: 11px 0 10px; min-height: 0; }
+  .nav-label { font-size: 26px; }
+}
+@media (max-width: 680px) and (max-height: 560px) {
+  .route-switcher a { padding: 7px 0 6px; }
+  .nav-label { font-size: 22px; }
+  .nav-foot { display: none; }
+}
+
+/* ---------- Phone page dial ----------
+   A single round button in the lower-right corner carries the current page's icon.
+   Tapping it fans the six pages out along a gold quarter-arc, each with its name;
+   picking one (or tapping anywhere else) folds the arc back into the button. */
+.dial-nav { display: none; }
+@media (max-width: 680px) {
+  .menu-toggle, .primary-nav { display: none !important; }
+  .theme-toggle { right: 16px; }
+  .dial-nav { --r: 148px; --btn: 52px; display: block; position: fixed; z-index: 80; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); width: var(--btn); height: var(--btn); }
+  html.intro-playing .dial-nav { opacity: 0; transform: scale(.6); pointer-events: none; }
+  .dial-nav { transition: opacity .6s ease .3s, transform .6s cubic-bezier(.3,1.4,.5,1) .3s; }
+
+  /* dimmed backdrop that grows from the corner */
+  .dial-nav::before {
+    content: ''; position: fixed; inset: 0; pointer-events: none; opacity: 0;
+    background: radial-gradient(circle at calc(100% - 42px) calc(100% - 42px), rgba(12,9,22,.9) 0, rgba(12,9,22,.72) 230px, rgba(12,9,22,.25) 420px);
+    transition: opacity .35s ease;
+  }
+  html[data-theme="light"] .dial-nav::before { background: radial-gradient(circle at calc(100% - 42px) calc(100% - 42px), rgba(235,224,201,.96) 0, rgba(235,224,201,.82) 230px, rgba(235,224,201,.3) 420px); }
+  .dial-nav.is-open::before { opacity: 1; pointer-events: auto; }
+
+  .dial-toggle {
+    position: relative; z-index: 2; display: grid; place-items: center; width: var(--btn); height: var(--btn); padding: 0; border-radius: 50%; cursor: pointer;
+    background: color-mix(in srgb, var(--c-bg) 78%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    border: 1px solid rgba(176,138,53,.6); color: var(--gold-soft, #d3b875);
+    box-shadow: 0 10px 26px rgba(8,5,16,.42), inset 0 0 0 4px color-mix(in srgb, var(--c-bg) 60%, transparent), inset 0 0 0 5px rgba(176,138,53,.22);
+    -webkit-tap-highlight-color: transparent; transition: transform .45s cubic-bezier(.3,1.4,.5,1), background-color .3s ease;
+  }
+  html[data-theme="light"] .dial-toggle { color: #8b6d34; box-shadow: 0 10px 24px rgba(58,46,30,.2), inset 0 0 0 4px rgba(235,224,201,.7), inset 0 0 0 5px rgba(139,109,52,.25); }
+  .dial-toggle:active { transform: scale(.92); }
+  .dial-toggle > * { grid-area: 1 / 1; width: 22px; height: 22px; transition: opacity .25s ease, transform .45s cubic-bezier(.3,1.4,.5,1); }
+  .dial-current { display: grid; place-items: center; }
+  .dial-current svg, .dial-close { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .dial-close { opacity: 0; transform: rotate(-90deg) scale(.5); }
+  .dial-nav.is-open .dial-toggle { background: var(--gold); color: var(--ink); border-color: var(--gold); }
+  .dial-nav.is-open .dial-current { opacity: 0; transform: rotate(90deg) scale(.5); }
+  .dial-nav.is-open .dial-close { opacity: 1; transform: none; }
+
+  /* the gold arc the pages sit on */
+  .dial-items { position: absolute; inset: 0; pointer-events: none; }
+  .dial-items::before {
+    content: ''; position: absolute; left: 50%; top: 50%; width: calc(var(--r) * 2); height: calc(var(--r) * 2); margin: calc(var(--r) * -1) 0 0 calc(var(--r) * -1);
+    border-radius: 50%; border: 1px solid rgba(176,138,53,.5);
+    -webkit-mask: conic-gradient(from 265deg, #000 0 100deg, transparent 100deg); mask: conic-gradient(from 265deg, #000 0 100deg, transparent 100deg);
+    transform: scale(.2) rotate(-40deg); opacity: 0; transition: transform .55s cubic-bezier(.2,.8,.2,1), opacity .3s ease;
+  }
+  .dial-nav.is-open .dial-items::before { transform: none; opacity: 1; }
+
+  .dial-items a {
+    --a: calc(270deg - var(--i) * 18deg);
+    position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px;
+    display: grid; place-items: center; border-radius: 50%; text-decoration: none;
+    background: var(--c-surface); border: 1px solid var(--c-line-strong, rgba(238,231,216,.28)); color: var(--c-text);
+    transform: translate(0, 0) scale(.3); opacity: 0;
+    transition: transform .3s cubic-bezier(.4,0,.2,1), opacity .2s ease, background-color .2s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .dial-nav.is-open .dial-items { pointer-events: auto; }
+  .dial-nav.is-open .dial-items a {
+    transform: translate(calc(cos(var(--a)) * var(--r)), calc(sin(var(--a)) * var(--r))) scale(1); opacity: 1;
+    transition: transform .5s cubic-bezier(.3,1.35,.5,1) calc(var(--i) * 35ms), opacity .25s ease calc(var(--i) * 35ms), background-color .2s ease;
+  }
+  .dial-icon { display: grid; place-items: center; }
+  .dial-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .dial-items a[aria-current="page"] { background: var(--gold); border-color: var(--gold); color: var(--ink); }
+  .dial-items a:active { background: var(--c-raised); }
+
+  /* names sit to the left of each icon */
+  .dial-label {
+    position: absolute; right: calc(100% + 10px); top: 50%; translate: 0 -50%; white-space: nowrap;
+    color: var(--c-text); font-size: 15px; font-weight: 500; letter-spacing: -.01em;
+    opacity: 0; transform: translateX(8px); transition: opacity .25s ease, transform .35s ease;
+  }
+  .dial-items a[aria-current="page"] .dial-label { color: var(--c-accent); }
+  .dial-nav.is-open .dial-label { opacity: 1; transform: none; transition-delay: calc(.15s + var(--i) * 35ms); }
+  .dial-items a:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 3px; }
+}
+@media (max-width: 680px) and (prefers-reduced-motion: reduce) {
+  .dial-items a, .dial-label, .dial-items::before, .dial-toggle > * { transition: none !important; }
+}
+@media (max-width: 680px) {
+  .dial-items a { visibility: hidden; }
+  .dial-nav.is-open .dial-items a { visibility: visible; }
+}
+
+/* dial layout v2: the pages rise from the button along a gold curve, names to the left,
+   so no name ever meets another icon */
+@media (max-width: 680px) {
+  .dial-nav { --step: 54px; --bulge: 38px; }
+  .dial-items::before {
+    width: calc(var(--bulge) * 2); height: calc(var(--step) * 7);
+    margin: calc(var(--step) * -7) 0 0 calc(var(--bulge) * -1);
+    border-radius: 50%; border: 1px solid rgba(176,138,53,.55);
+    -webkit-mask: linear-gradient(90deg, #000 50%, transparent 50%); mask: linear-gradient(90deg, #000 50%, transparent 50%);
+    transform: scaleY(.1); transform-origin: 50% 100%;
+  }
+  .dial-nav.is-open .dial-items::before { transform: none; }
+  .dial-items a { --k: calc(6 - var(--i)); }
+  .dial-nav.is-open .dial-items a {
+    transform: translate(calc(var(--bulge) * -1 * sqrt(1 - pow((var(--k) - 3.5) / 3.5, 2))), calc(var(--k) * var(--step) * -1)) scale(1);
+    transition: transform .5s cubic-bezier(.3,1.3,.5,1) calc(var(--k) * 30ms), opacity .25s ease calc(var(--k) * 30ms), background-color .2s ease;
+  }
+  .dial-nav.is-open .dial-label { transition-delay: calc(.12s + var(--k) * 30ms); }
+  .dial-label { padding: 4px 10px; border-radius: 999px; background: color-mix(in srgb, var(--c-bg) 70%, transparent); }
+}
+@media (max-width: 680px) and (max-height: 640px) { .dial-nav { --step: 44px; } .dial-items a { width: 38px; height: 38px; margin: -19px 0 0 -19px; } }
