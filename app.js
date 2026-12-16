@@ -1007,3 +1007,40 @@ syncDocumentMotion();
   toggle.addEventListener('contextmenu', (e) => e.preventDefault());
   document.addEventListener('selectstart', (e) => { if (pointer) e.preventDefault(); });
 })();
+
+// Leadership: each person arrives as it scrolls into view. The photo opens like a curtain from its
+// outer edge and settles, a gold frame traces round it, the name rises out of a mask, the gold rule
+// draws and the role fades in. Content stays visible if this script never runs.
+(() => {
+  const block = document.querySelector('.home-leaders');
+  if (!block) return;
+  const items = [...block.querySelectorAll('.leaders-kicker, .leader')];
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce || !('IntersectionObserver' in window)) return;
+  document.documentElement.classList.add('leaders-anim');
+  // split each name into letters (kept readable as one word for screen readers)
+  block.querySelectorAll('.leader__name-in').forEach((name) => {
+    const text = name.textContent;
+    name.setAttribute('aria-label', text);
+    name.textContent = '';
+    [...text].forEach((ch, i) => {
+      const span = document.createElement('span');
+      span.className = 'ch';
+      span.setAttribute('aria-hidden', 'true');
+      span.style.setProperty('--c', i);
+      span.textContent = ch === ' ' ? '\u00a0' : ch;
+      name.append(span);
+    });
+  });
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      io.unobserve(entry.target);
+      // start only once the photo is decoded, so it never opens on an empty frame
+      const img = entry.target.querySelector('img');
+      const ready = img && img.decode ? img.decode().catch(() => {}) : Promise.resolve();
+      ready.then(() => entry.target.classList.add('is-in'));
+    });
+  }, { threshold: 0.28, rootMargin: '0px 0px -8% 0px' });
+  items.forEach((el) => io.observe(el));
+})();
