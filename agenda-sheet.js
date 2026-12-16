@@ -5,7 +5,7 @@
     .filter((c, i, all) => all.indexOf(c) === i);
   if (!cards.length || typeof Element.prototype.animate !== 'function') return;
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const compact = window.matchMedia('(max-width: 1319px)');
+  const compact = window.matchMedia('(max-width: 1000px)');
   const EASE_OPEN = 'cubic-bezier(.32, .72, 0, 1)';   // fast start, long soft landing
   const EASE_CLOSE = 'cubic-bezier(.4, 0, .2, 1)';
 

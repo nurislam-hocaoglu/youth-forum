@@ -16,7 +16,7 @@
     n: card.querySelector('.agenda-no')?.textContent.trim() || '',
     t: (card.querySelector('.agenda-card__title')?.textContent || '').replace(/^Reframing\s+(a\s+)?/i, '').replace(/^./, (c) => c.toUpperCase()),
   }));
-  const compact = window.matchMedia('(max-width: 1319px)');
+  const compact = window.matchMedia('(max-width: 1000px)');
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   const show = (n, t) => {

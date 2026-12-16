@@ -2614,3 +2614,134 @@ html.dial-pressing, html.dial-pressing body, html.dial-pressing * { -webkit-user
   }
   .dial-nav.is-sliding .dial-items a.is-drag-hover .dial-icon { transform: none; }
 }
+
+/* ---------- Phone masthead: the forum emblem at the top centre, a tap goes home ---------- */
+.header-logo { display: none; }
+@media (max-width: 680px) {
+  .header-logo {
+    position: absolute; left: 50%; top: 50%; translate: -50% -50%; z-index: 2;
+    display: grid; place-items: center; width: 44px; height: 44px; border-radius: 13px;
+    background: #efe6d2; border: 1px solid rgba(176,138,53,.45);
+    box-shadow: 0 4px 14px rgba(8,5,16,.3);
+    -webkit-tap-highlight-color: transparent; transition: transform .35s cubic-bezier(.3,1.4,.5,1);
+  }
+  html[data-theme="light"] .header-logo { background: #f6efdf; box-shadow: 0 4px 12px rgba(58,46,30,.14); }
+  .header-logo img { width: 36px; height: 36px; object-fit: contain; }
+  .header-logo:active { transform: scale(.9); }
+  .header-logo:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 3px; }
+  .site-header.is-scrolled .header-logo { width: 40px; height: 40px; border-radius: 12px; }
+  .site-header.is-scrolled .header-logo img { width: 32px; height: 32px; }
+}
+/* narrow phones: the wordmark keeps only "KAIHL" so it never meets the emblem */
+@media (max-width: 380px) { .brand-wordmark > span { display: none; } }
+/* the emblem sits straight on the masthead, no tile: on the dark theme it turns into one
+   light gold-cream tone (as in the partners row) so it melts into the plum; on light it keeps its colours */
+@media (max-width: 680px) {
+  .header-logo, html[data-theme="light"] .header-logo,
+  .site-header.is-scrolled .header-logo { width: 48px; height: 44px; border: 0; border-radius: 0; background: none; box-shadow: none; }
+  .header-logo img, .site-header.is-scrolled .header-logo img { width: 46px; height: 42px; }
+  html[data-theme="dark"] .header-logo img, html:not([data-theme]) .header-logo img { filter: brightness(0) invert(.86) sepia(.45) saturate(1.3); opacity: .92; }
+  html[data-theme="light"] .header-logo img { mix-blend-mode: multiply; }
+}
+/* the masthead uses the bare eagle and laurel, without the wordmark under it */
+@media (max-width: 680px) {
+  .header-logo, html[data-theme="light"] .header-logo, .site-header.is-scrolled .header-logo { width: 56px; height: 44px; }
+  .header-logo img, .site-header.is-scrolled .header-logo img { width: 52px; height: auto; }
+}
+
+/* ---------- Agenda on desktop: an even 5 × 2 grid of case cards ----------
+   Shorter artwork so both rows fit a laptop screen, the full case name (never cut off),
+   "Reframing" set quieter than the name, and a small "Open brief" cue that wakes on hover. */
+@media (min-width: 1001px) {
+  #agenda .topics-heading { padding-bottom: var(--space-6); }
+  .agenda-chamber { margin-top: 0; }
+  .agenda-chamber .agenda-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+  .agenda-chamber .agenda-card { display: flex; flex-direction: column; padding: 8px 8px 16px; cursor: pointer; }
+  .agenda-chamber .agenda-card .agenda-art { aspect-ratio: 16 / 9; }
+  .agenda-chamber .agenda-art::after { font-size: 34px; }
+  .agenda-chamber .agenda-card__body { flex: 1; display: flex; flex-direction: column; gap: 6px; padding: 14px 8px 0; }
+  .agenda-chamber .agenda-card .agenda-no { display: none; }
+  .agenda-chamber .agenda-card__title { display: block; font-size: 15px; line-height: 1.4; font-weight: 600; letter-spacing: -.01em; overflow: visible; -webkit-line-clamp: unset; }
+  .agenda-chamber .title-pre { display: block; margin-bottom: 2px; color: var(--c-accent); font-size: 12px; font-weight: 600; letter-spacing: .04em; }
+  .agenda-chamber .agenda-card__body::after {
+    content: 'Open brief →'; margin-top: auto; padding-top: 12px; color: var(--c-muted);
+    font-size: 13px; font-weight: 500; opacity: .55; transition: opacity .2s ease, color .2s ease, transform .25s ease;
+  }
+  .agenda-chamber .agenda-card:hover .agenda-card__body::after { opacity: 1; color: var(--c-accent); transform: translateX(3px); }
+  .topics-bottom { margin-top: var(--space-5); }
+}
+@media (min-width: 1001px) and (max-width: 1180px) {
+  .agenda-chamber .agenda-card__title { font-size: 14px; }
+  .agenda-chamber .agenda-grid { gap: 12px; }
+}
+@media (min-width: 1001px) {
+  .agenda-chamber .agenda-card:last-child:nth-child(3n + 1) .agenda-art { aspect-ratio: 16 / 9; }
+  .agenda-chamber .agenda-card:last-child:nth-child(3n + 1) .agenda-card__body { padding: 14px 8px 0; }
+  #agenda.topics-section { padding-top: calc(var(--header-h) + 24px); }
+  #agenda .topics-heading { padding-top: var(--space-4); }
+}
+
+/* masthead emblem: off on phones; on desktop it sits left of the KAIHL Youth Forum wordmark */
+.header-logo { display: none !important; }
+.brand-emblem { display: none; }
+@media (min-width: 681px) {
+  .brand { display: inline-flex; align-items: center; gap: 12px; }
+  .brand-emblem { display: block; width: 50px; height: auto; flex: none; transition: transform .35s cubic-bezier(.3,1.4,.5,1); }
+  html[data-theme="dark"] .brand-emblem, html:not([data-theme]) .brand-emblem { filter: brightness(0) invert(.86) sepia(.45) saturate(1.3); opacity: .92; }
+  html[data-theme="light"] .brand-emblem { mix-blend-mode: multiply; }
+  .brand:hover .brand-emblem { transform: scale(1.06); }
+}
+@media (min-width: 681px) and (max-width: 900px) { .brand-emblem { width: 40px; } .brand { gap: 8px; } }
+/* narrow phones no longer need the shortened wordmark */
+@media (max-width: 380px) { .brand-wordmark > span { display: revert; } }
+
+/* ---------- Home: leadership, right under the countdown ----------
+   Two people in an alternating row: photo and name side by side, the second one mirrored.
+   It belongs to the home page, so it hides whenever another page is open. */
+html.intro-playing .home-leaders { visibility: hidden; }
+.home-leaders { background: var(--c-bg); color: var(--c-text); padding: clamp(56px, 8vw, 112px) 0 clamp(64px, 8vw, 120px); }
+.leaders-kicker { margin: 0 0 clamp(28px, 4vw, 48px); color: var(--c-accent); font-size: 13px; font-weight: 600; letter-spacing: .32em; text-transform: uppercase; text-align: center; }
+.leader { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: center; gap: clamp(28px, 5vw, 80px); max-width: 1040px; margin: 0 auto; }
+.leader + .leader { margin-top: clamp(48px, 7vw, 96px); }
+.leader--flip { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
+.leader--flip .leader__photo { order: 2; }
+.leader--flip .leader__text { text-align: right; align-items: flex-end; }
+.leader__photo { position: relative; margin: 0; aspect-ratio: 4 / 5; border-radius: 18px; overflow: hidden; border: 1px solid var(--c-line); background: var(--c-surface); }
+.leader__photo::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(176,138,53,.28); pointer-events: none; }
+.leader__photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.leader__text { display: flex; flex-direction: column; align-items: flex-start; }
+.leader__name { margin: 0; color: var(--c-accent); font-size: clamp(34px, 4.6vw, 60px); font-weight: 400; line-height: 1.02; letter-spacing: -.035em; }
+.leader__rule { display: block; width: 56px; height: 1px; margin: 22px 0 18px; background: var(--c-accent); opacity: .7; }
+.leader__role { max-width: 22ch; margin: 0; color: var(--c-text); font-size: clamp(16px, 1.6vw, 21px); font-weight: 500; line-height: 1.4; letter-spacing: .06em; text-transform: uppercase; }
+@media (max-width: 680px) {
+  .leader, .leader--flip { grid-template-columns: 1fr; gap: 20px; max-width: 340px; }
+  .leader--flip .leader__photo { order: 0; }
+  .leader__text, .leader--flip .leader__text { align-items: center; text-align: center; }
+  .leader__photo { aspect-ratio: 1 / 1; border-radius: 50%; width: 200px; margin: 0 auto; }
+  .leader__photo img { object-position: 50% 22%; }
+  .leader__name { font-size: 34px; }
+  .leader__rule { margin: 14px 0 12px; }
+  .leader__role { font-size: 14px; max-width: 26ch; }
+}
+
+/* footer swap: the large KAIHL Youth Forum emblem now leads the footer in place of the small tile,
+   and the partners row holds the school and the foundation */
+.footer-brand__mark, html[data-theme="light"] .footer-brand__mark {
+  width: auto; height: auto; border: 0; border-radius: 0; background: none;
+}
+.footer-brand__mark .brand-logo-footer, .site-footer .footer-brand__mark .brand-logo-footer { width: 132px; height: auto; }
+html[data-theme="dark"] .footer-brand__mark img, html:not([data-theme]) .footer-brand__mark img { filter: brightness(0) invert(.92) sepia(.25); opacity: .85; }
+html[data-theme="light"] .footer-brand__mark img { mix-blend-mode: multiply; }
+.footer-brand { gap: 22px; }
+@media (max-width: 680px) {
+  .footer-brand__mark .brand-logo-footer, .site-footer .footer-brand__mark .brand-logo-footer { width: 104px; }
+  .footer-brand { gap: 16px; }
+}
+
+/* ---------- Instagram ---------- */
+.footer-kicker--follow { margin-top: var(--space-4); }
+.footer-ig { display: inline-flex; align-items: center; gap: 8px; color: var(--c-muted); font-size: var(--fs-body); text-decoration: none; transition: color .2s ease; }
+.footer-ig:hover { color: var(--c-accent); }
+.footer-ig .ico-ig, .contact-card .ico-ig { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; }
+.contact-card--social .ico-ig { display: block; }
+@media (max-width: 680px) { .footer-ig { min-height: 44px; font-size: 16px; } }
