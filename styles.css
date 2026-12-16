@@ -2958,3 +2958,7 @@ html[data-theme="light"] .location-map { --k-major: #ffffff; --k-minor: #fbf8f1;
   .kroki--wide { transform: scale(1.55); transform-origin: 49% 47%; }
   .location-mapcard:hover .kroki--wide { transform: scale(1.55); }
 }
+
+/* links inside FAQ answers */
+.faq-list p a { color: var(--c-accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.faq-list p a:hover { text-decoration-thickness: 2px; }
