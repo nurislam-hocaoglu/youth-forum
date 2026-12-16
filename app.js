@@ -846,28 +846,20 @@ const syncDocumentMotion = () => {
 document.addEventListener('visibilitychange', syncDocumentMotion);
 syncDocumentMotion();
 
-// Phone page dial: one small button in the corner shows the current page;
+// Phone page dial: one small menu button in the corner;
 // a tap fans the pages out along a gold arc, a choice (or a tap outside) folds them back.
 (() => {
   const dial = document.querySelector('.dial-nav');
   if (!dial) return;
   const toggle = dial.querySelector('.dial-toggle');
-  const current = dial.querySelector('.dial-current');
   const setOpen = (open) => {
     dial.classList.toggle('is-open', open);
     toggle.setAttribute('aria-expanded', String(open));
     toggle.setAttribute('aria-label', open ? 'Close pages menu' : 'Open pages menu');
   };
-  const syncIcon = () => {
-    const link = dial.querySelector('a[aria-current="page"]') || dial.querySelector('a');
-    const svg = link?.querySelector('svg');
-    if (svg) current.replaceChildren(svg.cloneNode(true));
-  };
   toggle.addEventListener('click', (e) => { e.stopPropagation(); setOpen(!dial.classList.contains('is-open')); });
   dial.querySelectorAll('.dial-items a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
-  document.addEventListener('click', (e) => { if (dial.classList.contains('is-open') && !dial.contains(e.target)) setOpen(false); });
+  // any tap that is not on a page or on the button itself (the dimmed backdrop included) folds the dial
+  document.addEventListener('click', (e) => { if (dial.classList.contains('is-open') && !e.target.closest('.dial-items a, .dial-toggle')) setOpen(false); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && dial.classList.contains('is-open')) { setOpen(false); toggle.focus(); } });
-  window.addEventListener('hashchange', () => requestAnimationFrame(syncIcon));
-  syncIcon();
-  requestAnimationFrame(syncIcon);
 })();
