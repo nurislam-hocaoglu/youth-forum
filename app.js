@@ -1,5 +1,5 @@
 // Update this date when the final event date is confirmed.
-const EVENT_DATE = new Date('2027-05-15T09:00:00+03:00');
+const EVENT_DATE = new Date('2027-04-02T09:00:00+03:00');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Animate agenda disclosures with their measured content height for a smooth,

@@ -196,15 +196,16 @@ html[data-theme="light"] .agenda-sheet { box-shadow: 0 30px 80px rgba(58, 46, 30
 }
 .agenda-sheet__brief { display: grid; gap: var(--space-3); }
 .agenda-sheet__brief p.agenda-topic { color: var(--c-text); font-size: 17px; font-weight: 500; line-height: 1.45; letter-spacing: -.01em; }
-/* long committee names: a smaller chair so the number never meets the seats */
+/* one chair size for every case, sized so the longest name still clears the seats;
+   three lines are always reserved so the chair never jumps between cases */
 @media (max-width: 1319px) {
-  .agenda-chamber .chair-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; min-height: 0; }
-  .agenda-chamber.chair-long .chair-no { font-size: clamp(40px, 11vw, 60px); }
-  .agenda-chamber.chair-long .chair-title { font-size: clamp(13px, 3.6vw, 16px); }
+  .agenda-chamber .chair-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; min-height: 3.9em; }
+  .agenda-chamber .chair-no { font-size: clamp(40px, 11vw, 60px); }
+  .agenda-chamber .chair-title { font-size: clamp(13px, 3.6vw, 16px); }
 }
 @media (min-width: 900px) and (max-width: 1319px) {
-  .agenda-chamber.chair-long .chair-no { font-size: 76px; }
-  .agenda-chamber.chair-long .chair-title { font-size: 17px; }
+  .agenda-chamber .chair-no { font-size: 76px; }
+  .agenda-chamber .chair-title { font-size: 17px; }
 }
 @media (max-width: 1319px) {
   .chamber-seats { touch-action: none; -webkit-user-select: none; user-select: none; cursor: grab; }
