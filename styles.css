@@ -2536,3 +2536,81 @@ html[data-theme="dark"] .partner__mark img, html:not([data-theme]) .partner__mar
 }
 .partner__mark img { max-width: min(100%, 200px); object-fit: contain; }
 @media (max-width: 680px) { .partner__mark img { max-width: min(100%, 150px); } }
+
+/* phone: a smaller slogan that sits on one line */
+@media (max-width: 680px) {
+  .hero-countdown-focus .hero-sub.hero-slogan { font-size: clamp(13px, 4.1vw, 17px); line-height: 1.35; letter-spacing: -.005em; white-space: nowrap; }
+  .hero-slogan span { display: inline; }
+}
+
+/* phone page dial: press and slide to pick a page */
+@media (max-width: 680px) {
+  .dial-toggle { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .dial-items a.is-drag-hover { scale: 1.16; box-shadow: 0 0 0 2px var(--gold), 0 8px 22px rgba(176,138,53,.35); }
+  .dial-items a.is-drag-hover .dial-label { font-weight: 650; color: var(--c-accent); transform: translateX(-6px); }
+}
+/* the `scale` property would also scale each page's arc offset, so grow only the inner icon */
+@media (max-width: 680px) {
+  .dial-items a.is-drag-hover, .dial-items a:active { scale: none; }
+  .dial-icon { transition: transform .45s var(--spring-bounce, cubic-bezier(.3,1.4,.5,1)); }
+  .dial-items a.is-drag-hover .dial-icon { transform: scale(1.2); }
+  .dial-items a:active .dial-icon { transform: scale(.86); transition-duration: .14s; }
+}
+
+/* liquid-glass lens that carries the selection while sliding on the dial */
+.dial-lens { display: none; }
+@media (max-width: 680px) {
+  .dial-lens {
+    display: block; position: fixed; left: 0; top: 0; z-index: 960; width: 60px; height: 60px; border-radius: 50%;
+    pointer-events: none; opacity: 0; will-change: transform, opacity;
+    background:
+      radial-gradient(circle at 32% 26%, rgba(255,255,255,.42), rgba(255,255,255,0) 42%),
+      radial-gradient(circle at 70% 78%, rgba(255,240,205,.2), rgba(255,255,255,0) 45%),
+      rgba(214,178,98,.26);
+    -webkit-backdrop-filter: blur(1.5px) saturate(185%) brightness(1.08); backdrop-filter: blur(1.5px) saturate(185%) brightness(1.08);
+    box-shadow: inset 0 0 0 1.5px rgba(240,214,150,.75), inset 0 1px 1px rgba(255,255,255,.55), inset 0 -2px 6px rgba(120,86,20,.25), 0 10px 24px rgba(8,5,16,.35);
+    transition: opacity .18s ease;
+  }
+  .dial-lens.is-on { opacity: 1; }
+  html[data-theme="light"] .dial-lens {
+    background: radial-gradient(circle at 32% 26%, rgba(255,255,255,.6), rgba(255,255,255,0) 42%), rgba(176,138,53,.2);
+    box-shadow: inset 0 0 0 1.5px rgba(176,138,53,.7), inset 0 1px 1px rgba(255,255,255,.8), 0 10px 22px rgba(58,46,30,.2);
+  }
+  /* the lens is the highlight now: no ring on the page under it */
+  .dial-items a.is-drag-hover { box-shadow: none; }
+}
+@media (max-width: 680px) {
+  .dial-lens {
+    -webkit-backdrop-filter: saturate(175%) brightness(1.15); backdrop-filter: saturate(175%) brightness(1.15);
+    background: radial-gradient(circle at 30% 24%, rgba(255,255,255,.34), rgba(255,255,255,0) 38%), rgba(214,178,98,.12);
+  }
+}
+
+/* no text selection or callout from a long press on the page dial */
+.dial-nav, .dial-nav * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+html.dial-pressing, html.dial-pressing body, html.dial-pressing * { -webkit-user-select: none !important; user-select: none !important; -webkit-touch-callout: none !important; }
+
+/* the lens is the current page's gold disc, lifted off and carried by the finger */
+@media (max-width: 680px) {
+  .dial-lens {
+    width: 48px; height: 48px; display: grid; place-items: center; color: var(--ink);
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+    background: radial-gradient(circle at 34% 24%, rgba(255,255,255,.38), rgba(255,255,255,0) 46%), var(--gold);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -2px 5px rgba(90,62,12,.28), 0 8px 22px rgba(176,138,53,.4);
+  }
+  html[data-theme="light"] .dial-lens {
+    background: radial-gradient(circle at 34% 24%, rgba(255,255,255,.42), rgba(255,255,255,0) 46%), var(--gold);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 -2px 5px rgba(90,62,12,.25), 0 8px 20px rgba(139,109,52,.32);
+  }
+  .dial-lens svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  /* while it is lifted, the page it came from looks like any other page */
+  .dial-nav.is-sliding .dial-items a[aria-current="page"] {
+    background: linear-gradient(160deg, rgba(255,255,255,.12), rgba(255,255,255,.02) 60%), color-mix(in srgb, var(--c-surface) 82%, transparent);
+    border-color: var(--c-line-strong, rgba(238,231,216,.28)); color: var(--c-text);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 6px 16px rgba(8,5,16,.25);
+  }
+  html[data-theme="light"] .dial-nav.is-sliding .dial-items a[aria-current="page"] {
+    background: linear-gradient(160deg, rgba(255,255,255,.7), rgba(255,255,255,.25) 60%), color-mix(in srgb, var(--c-surface) 80%, transparent);
+  }
+  .dial-nav.is-sliding .dial-items a.is-drag-hover .dial-icon { transform: none; }
+}

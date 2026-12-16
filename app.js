@@ -863,3 +863,147 @@ syncDocumentMotion();
   document.addEventListener('click', (e) => { if (dial.classList.contains('is-open') && !e.target.closest('.dial-items a, .dial-toggle')) setOpen(false); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && dial.classList.contains('is-open')) { setOpen(false); toggle.focus(); } });
 })();
+
+// Phone page dial: press and hold the button, slide over the pages and let go to open one.
+// A plain tap still opens and closes the dial as before.
+(() => {
+  const dial = document.querySelector('.dial-nav');
+  const toggle = dial?.querySelector('.dial-toggle');
+  if (!toggle) return;
+  const links = [...dial.querySelectorAll('.dial-items a')];
+  let pointer = null, sliding = false, hover = null, holdTimer = 0, swallowClick = false;
+
+  // a round liquid-glass lens rides on a spring from page to page under the finger
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const lens = document.createElement('span');
+  lens.className = 'dial-lens';
+  lens.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(lens);
+  const L = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0 };
+  let finger = null, raf = 0, last = 0;
+  const centre = (a) => { const r = a.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+  const aim = () => {
+    if (!hover) return;
+    const [cx, cy] = centre(hover);
+    // mostly on the page, leaning a little towards the finger like a drop being pulled
+    L.tx = finger ? cx + (finger[0] - cx) * .22 : cx;
+    L.ty = finger ? cy + (finger[1] - cy) * .3 : cy;
+  };
+  const draw = () => {
+    // stretch along the travel without turning, so the glass highlight stays where it is
+    const sy = Math.min(.28, Math.abs(L.vy) / 2600), sx = Math.min(.2, Math.abs(L.vx) / 2600);
+    lens.style.transform = `translate3d(${(L.x - 24).toFixed(1)}px,${(L.y - 24).toFixed(1)}px,0) scale(${(1 + sx - sy * .45).toFixed(3)},${(1 + sy - sx * .45).toFixed(3)})`;
+  };
+  const tick = (now) => {
+    const dt = Math.min(.032, (now - last) / 1000 || .016); last = now;
+    aim();
+    const k = 520, c = 34;
+    L.vx += (k * (L.tx - L.x) - c * L.vx) * dt; L.vy += (k * (L.ty - L.y) - c * L.vy) * dt;
+    L.x += L.vx * dt; L.y += L.vy * dt;
+    draw();
+    const busy = sliding || Math.abs(L.vx) + Math.abs(L.vy) > 2 || Math.hypot(L.tx - L.x, L.ty - L.y) > .3;
+    raf = busy ? requestAnimationFrame(tick) : 0;
+  };
+  const run = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+  const showLens = (from) => {
+    const [x, y] = from;
+    L.x = L.tx = x; L.y = L.ty = y; L.vx = L.vy = 0;
+    if (still.matches) { aim(); L.x = L.tx; L.y = L.ty; }
+    draw(); lens.classList.add('is-on'); run();
+  };
+  const hideLens = () => { lens.classList.remove('is-on'); dial.classList.remove('is-sliding'); };
+  const lensIcon = (a) => {
+    const svg = a?.querySelector('.dial-icon svg');
+    if (svg) lens.replaceChildren(svg.cloneNode(true));
+  };
+
+  const open = () => {
+    if (dial.classList.contains('is-open')) return;
+    dial.classList.add('is-open');
+    toggle.setAttribute('aria-expanded', 'true');
+    toggle.setAttribute('aria-label', 'Close pages menu');
+  };
+  const close = () => {
+    dial.classList.remove('is-open');
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.setAttribute('aria-label', 'Open pages menu');
+  };
+  const setHover = (link) => {
+    if (link === hover) return;
+    hover?.classList.remove('is-drag-hover');
+    hover = link;
+    if (hover) {
+      hover.classList.add('is-drag-hover'); navigator.vibrate?.(6);
+      lensIcon(hover);
+      run();
+    }
+  };
+  // nearest page to the finger, within a generous reach so the thumb need not be exact
+  const linkAt = (x, y) => {
+    let best = null, bestD = 64;
+    links.forEach((a) => {
+      const r = a.getBoundingClientRect();
+      const d = Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2));
+      const label = a.querySelector('.dial-label')?.getBoundingClientRect();
+      const onLabel = label && x >= label.left - 8 && x <= r.right && y >= r.top - 6 && y <= r.bottom + 6;
+      if (onLabel) { best = a; bestD = -1; } else if (d < bestD) { best = a; bestD = d; }
+    });
+    return best;
+  };
+  const startSlide = () => {
+    sliding = true; open();
+    const current = dial.querySelector('.dial-items a[aria-current="page"]') || links[0];
+    // wait for the dial to fan out, then lift the current page's gold disc into the lens
+    setTimeout(() => {
+      if (!sliding) return;
+      dial.classList.add('is-sliding');
+      lensIcon(current);
+      showLens(centre(current));
+      if (!hover) { hover = current; hover.classList.add('is-drag-hover'); }
+    }, still.matches ? 0 : 260);
+  };
+
+  toggle.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    pointer = { id: e.pointerId, x: e.clientX, y: e.clientY, wasOpen: dial.classList.contains('is-open') };
+    // a long press must not start selecting text or open the iOS callout
+    document.documentElement.classList.add('dial-pressing');
+    window.getSelection?.().removeAllRanges();
+    sliding = false;
+    toggle.setPointerCapture?.(e.pointerId);
+    clearTimeout(holdTimer);
+    if (!pointer.wasOpen) holdTimer = setTimeout(startSlide, 260);   // holding opens the dial
+  });
+  toggle.addEventListener('pointermove', (e) => {
+    if (!pointer || e.pointerId !== pointer.id) return;
+    if (!sliding && Math.hypot(e.clientX - pointer.x, e.clientY - pointer.y) > 10) { clearTimeout(holdTimer); startSlide(); }
+    if (sliding) { finger = [e.clientX, e.clientY]; setHover(linkAt(e.clientX, e.clientY)); }
+  });
+  const finish = (e, cancelled) => {
+    if (!pointer || e.pointerId !== pointer.id) return;
+    clearTimeout(holdTimer);
+    document.documentElement.classList.remove('dial-pressing');
+    window.getSelection?.().removeAllRanges();
+    const target = hover;
+    const wasSlide = sliding;
+    pointer = null; sliding = false; finger = null;
+    if (target && !cancelled) {
+      // settle the lens on the chosen page for a beat before the dial folds away
+      hover = target; run();
+      setTimeout(() => { hideLens(); setHover(null); }, 160);
+    } else { hideLens(); setHover(null); }
+    if (!wasSlide) return;                 // a plain tap: the dial's own click handler toggles it
+    swallowClick = true;                   // the release must not toggle the dial again
+    setTimeout(() => { swallowClick = false; }, 400);
+    if (cancelled) return;
+    if (target) setTimeout(() => { target.click(); close(); }, 150);   // opens that page through the router
+    // released on nothing: leave the dial open so a page can still be tapped
+  };
+  toggle.addEventListener('pointerup', (e) => finish(e, false));
+  toggle.addEventListener('pointercancel', (e) => finish(e, true));
+  dial.addEventListener('click', (e) => {
+    if (swallowClick && toggle.contains(e.target)) { e.stopImmediatePropagation(); e.preventDefault(); swallowClick = false; }
+  }, true);
+  toggle.addEventListener('contextmenu', (e) => e.preventDefault());
+  document.addEventListener('selectstart', (e) => { if (pointer) e.preventDefault(); });
+})();
