@@ -57,6 +57,38 @@ document.querySelectorAll('.agenda-item').forEach((item) => {
   });
 });
 
+// Agenda cards: each card opens its brief in one shared dialog.
+const agendaDialog = document.querySelector('.agenda-dialog');
+if (agendaDialog && typeof agendaDialog.showModal === 'function') {
+  const slot = (name) => agendaDialog.querySelector(`[data-dialog-${name}]`);
+  const dialogArt = agendaDialog.querySelector('.agenda-dialog__art');
+  let lastTrigger = null;
+  document.querySelectorAll('.agenda-card').forEach((card) => {
+    const trigger = card.querySelector('.agenda-open');
+    trigger?.addEventListener('click', () => {
+      lastTrigger = trigger;
+      slot('no').textContent = card.querySelector('.agenda-no')?.textContent || '';
+      slot('title').textContent = trigger.textContent;
+      slot('sub').textContent = card.querySelector('.agenda-card__sub')?.textContent || '';
+      slot('brief').replaceChildren(card.querySelector('.agenda-brief').content.cloneNode(true));
+      // reuse the card's illustration once one is added
+      const cardArt = card.querySelector('.agenda-art');
+      dialogArt.replaceChildren(...Array.from(cardArt.children).map((node) => node.cloneNode(true)));
+      dialogArt.dataset.art = cardArt.dataset.art || '';
+      agendaDialog.showModal();
+      document.documentElement.classList.add('dialog-open');
+    });
+  });
+  const closeDialog = () => agendaDialog.close();
+  agendaDialog.querySelector('.agenda-dialog__close')?.addEventListener('click', closeDialog);
+  // a click on the dimmed backdrop (the dialog itself, outside its panel) closes it
+  agendaDialog.addEventListener('click', (event) => { if (event.target === agendaDialog) closeDialog(); });
+  agendaDialog.addEventListener('close', () => {
+    document.documentElement.classList.remove('dialog-open');
+    lastTrigger?.focus({ preventScroll: true });
+  });
+}
+
 // Reveal the purple eagle crest while the page loads.
 const openingSequence = document.querySelector('[data-opening-sequence]');
 if (openingSequence) {
@@ -146,8 +178,20 @@ const heroScene = document.querySelector('.hero-scene');
 const eagleHost = document.querySelector('.eagle-3d');
 if (heroScene && eagleHost && !reducedMotion && typeof Element.prototype.animate === 'function') {
   // The intro only plays when the visitor lands on the home page; elsewhere the emblem is simply in place.
-  const landedHome = !location.hash || location.hash === '#top';
+  // The intro plays once per browsing session, and only when the visitor lands on the home page.
+  let introSeen = false;
+  try { introSeen = sessionStorage.getItem('yf-intro-seen') === '1'; } catch { /* storage unavailable */ }
+  const landedHome = (!location.hash || location.hash === '#top') && !introSeen;
   if (landedHome) document.documentElement.classList.add('intro-playing');
+  // Pace of each intro phase: how many times faster than its authored timing it runs.
+  // The seating phase (desks, chairs, delegates) is given room to breathe; the camera moves are brisk.
+  const PACE = { room: 1.1, table: 3, emblem: 2.6 };
+  let SPEED = PACE.room;
+  // A tap, click, key press or wheel turn during the intro jumps straight to the end.
+  let skipIntro = false;
+  const skipEvents = ['click', 'keydown', 'wheel'];
+  const requestSkip = () => { skipIntro = true; };
+  if (landedHome) skipEvents.forEach((type) => window.addEventListener(type, requestSkip, { passive: true, once: true }));
   const NS = 'http://www.w3.org/2000/svg';
   const svgEl = (tag, attrs = {}, parent) => {
     const node = document.createElementNS(NS, tag);
@@ -167,14 +211,29 @@ if (heroScene && eagleHost && !reducedMotion && typeof Element.prototype.animate
   };
   const run = (duration, step) => new Promise((resolve) => {
     const start = performance.now();
+    const length = duration / SPEED;
     const tick = (now) => {
-      const t = clamp01((now - start) / duration);
+      const t = skipIntro ? 1 : clamp01((now - start) / length);
       step(t);
       if (t < 1) requestAnimationFrame(tick); else resolve();
     };
     requestAnimationFrame(tick);
   });
   const rand = (a, b) => a + Math.random() * (b - a);
+  // Only touch the DOM when a value really changes: every SVG write repaints its whole plane,
+  // which is what makes phones stutter.
+  const setA = (el, key, value) => {
+    const memo = el.__yf || (el.__yf = {});
+    if (memo[key] === value) return;
+    memo[key] = value;
+    el.setAttribute(key, value);
+  };
+  const setS = (el, key, value) => {
+    const memo = el.__yfs || (el.__yfs = {});
+    if (memo[key] === value) return;
+    memo[key] = value;
+    el.style[key] = value;
+  };
   const GOLD = '#B08A35';
 
   /* ---------- Emblem: one layer per feather ---------- */
@@ -207,7 +266,7 @@ if (heroScene && eagleHost && !reducedMotion && typeof Element.prototype.animate
     el.style.opacity = st.o;
     el.style.filter = st.b > .05 ? `blur(${st.b.toFixed(2)}px)` : '';
   });
-  layers.forEach(({ st, from }) => Object.assign(st, { ...from, o: 0, b: 3 }));
+  layers.forEach(({ st, from }) => Object.assign(st, { ...from, o: 0, b: 0 }));
   renderEagle();
   heroScene.classList.add('is-replaced');
 
@@ -222,20 +281,44 @@ if (heroScene && eagleHost && !reducedMotion && typeof Element.prototype.animate
   floor.className = 'rfloor';
   rstage.appendChild(floor);
   const plan = svgEl('svg', { viewBox: '-700 -700 1400 1400' }, floor);
-  const defs = svgEl('defs', {}, plan);
-  const glow = svgEl('radialGradient', { id: 'room-glow' }, defs);
-  svgEl('stop', { offset: '0', 'stop-color': '#6a5fa0', 'stop-opacity': '.55' }, glow);
-  svgEl('stop', { offset: '.6', 'stop-color': '#443C68', 'stop-opacity': '.25' }, glow);
-  svgEl('stop', { offset: '1', 'stop-color': '#191329', 'stop-opacity': '0' }, glow);
+  // The floor's soft glow is a small bitmap stretched over its own plane. Drawn as a vector
+  // gradient it cost phones most of each frame: the browser re-rasterised it as the camera moved.
+  const glowPlane = document.createElement('div');
+  glowPlane.className = 'rfloor';
+  glowPlane.style.transform = 'translate3d(0, .5px, 0) rotateX(90deg)';
+  {
+    const c = document.createElement('canvas');
+    c.width = c.height = 128;
+    const g2 = c.getContext('2d');
+    const grad = g2.createRadialGradient(64, 64, 0, 64, 64, 64 * 680 / 700);
+    grad.addColorStop(0, 'rgba(106,95,160,.55)');
+    grad.addColorStop(.6, 'rgba(68,60,104,.25)');
+    grad.addColorStop(1, 'rgba(25,19,41,0)');
+    g2.fillStyle = grad;
+    g2.fillRect(0, 0, 128, 128);
+    glowPlane.style.background = `url(${c.toDataURL()}) center / 100% 100% no-repeat`;
+  }
+  rstage.insertBefore(glowPlane, floor);
   // everything except the inlaid emblem fades before the hand-over, so keep the pieces together
   const decor = svgEl('g', {}, plan);
-  svgEl('circle', { cx: 0, cy: 0, r: 680, fill: 'url(#room-glow)' }, decor);
   svgEl('circle', { cx: 0, cy: 0, r: 520, fill: 'none', stroke: GOLD, 'stroke-opacity': .3, 'stroke-width': 2 }, decor);
   svgEl('circle', { cx: 0, cy: 0, r: 540, fill: 'none', stroke: GOLD, 'stroke-opacity': .15, 'stroke-width': 1, 'stroke-dasharray': '6 10' }, decor);
   // the eagle inlaid in the centre of the floor
-  const inlayRing = svgEl('circle', { cx: 0, cy: 0, r: 250, fill: 'none', stroke: GOLD, 'stroke-opacity': .55, 'stroke-width': 2, pathLength: 1, 'stroke-dasharray': 1, 'stroke-dashoffset': 1 }, decor);
+  // the ring and the emblem each get their own small plane, just above the floor, so they can be
+  // faded on the compositor without repainting the 1400px floor every frame
+  const smallPlane = (size, lift) => {
+    const el = document.createElement('div');
+    el.className = 'rfloor';
+    Object.assign(el.style, { left: `${-size / 2}px`, top: `${-size / 2}px`, width: `${size}px`, height: `${size}px`, transform: `translate3d(0, ${-lift}px, 0) rotateX(90deg)` });
+    rstage.appendChild(el);
+    return { el, svg: svgEl('svg', { viewBox: `${-size / 2} ${-size / 2} ${size} ${size}` }, el) };
+  };
+  const ringPlane = smallPlane(520, .5);
+  const inlayRing = svgEl('circle', { cx: 0, cy: 0, r: 250, fill: 'none', stroke: GOLD, 'stroke-opacity': .55, 'stroke-width': 2, pathLength: 1, 'stroke-dasharray': 1, 'stroke-dashoffset': 1 }, ringPlane.svg);
   const INLAY_W = 460, INLAY_H = INLAY_W * 710 / 1120;
-  const inlay = svgEl('image', { href: 'assets/eagle-atmosphere.svg', x: -INLAY_W / 2, y: -INLAY_H / 2, width: INLAY_W, height: INLAY_H, opacity: 0, preserveAspectRatio: 'none' }, plan);
+  const inlayPlane = smallPlane(480, 1);
+  inlayPlane.el.style.opacity = 0;
+  const inlay = svgEl('image', { href: 'assets/eagle-atmosphere.svg', x: -INLAY_W / 2, y: -INLAY_H / 2, width: INLAY_W, height: INLAY_H, preserveAspectRatio: 'none' }, inlayPlane.svg);
   // twelve desks around the table, one per feather
   const SEATS = layers.length;
   const sector = (r1, r2, a1, a2) => {
@@ -250,7 +333,7 @@ if (heroScene && eagleHost && !reducedMotion && typeof Element.prototype.animate
   rstage.appendChild(tableTop);
   const top = svgEl('svg', { viewBox: '-700 -700 1400 1400' }, tableTop);
   svgEl('circle', { cx: 0, cy: 0, r: 335, fill: 'none', stroke: '#0d0916', 'stroke-opacity': .5, 'stroke-width': 90 }, decor); // table's shadow on the floor
-  const desks = [], lamps = [], chairs = [], skirts = [], people = [];
+  const desks = [], lamps = [], skirts = [], people = [];
   for (let i = 0; i < SEATS; i++) {
     const a = (i / SEATS) * Math.PI * 2 - Math.PI / 2;
     const half = Math.PI / SEATS - .035;
@@ -289,7 +372,7 @@ if (heroScene && eagleHost && !reducedMotion && typeof Element.prototype.animate
     people.push(person);
   }
 
-  const roomScale = () => (window.innerWidth < 681 ? .5 : window.innerWidth < 1000 ? .75 : 1);
+  const roomScale = () => (window.innerWidth < 440 ? .44 : window.innerWidth < 681 ? .5 : window.innerWidth < 1000 ? .75 : 1);
   const cam = { z: -1400, y: 0, rx: -28, ry: -24, o: 0, spin: 0 };
   const renderRoom = () => {
     const k = roomScale(); // room is built at desktop size
@@ -330,12 +413,12 @@ if (heroScene && eagleHost && !reducedMotion && typeof Element.prototype.animate
       cam.z = -1400 + 1150 * r; cam.ry = -24 + 6 * r; cam.rx = -28; cam.o = ease.inOut(clamp01(ms / 700));
       desks.forEach((d, i) => {
         const k = ease.inOut(clamp01((ms - 350 - i * gap) / 900));
-        d.setAttribute('stroke-dashoffset', (1 - k).toFixed(3));
-        d.setAttribute('fill-opacity', (k * .95).toFixed(3));
+        setA(d, 'stroke-dashoffset', (1 - k).toFixed(2));
+        setA(d, 'fill-opacity', (k * .95).toFixed(2));
       });
-      chairs.forEach((c, i) => { const k = ease.out(clamp01((ms - 700 - i * gap) / 700)); c.style.opacity = k; c.style.scale = `1 ${Math.max(.01, k).toFixed(3)}`; });
-      skirts.forEach((s, i) => { s.style.opacity = ease.inOut(clamp01((ms - 400 - Math.floor(i / 2) * gap) / 800)); });
-      people.forEach((p, i) => { const k = ease.out(clamp01((ms - 1100 - i * gap) / 800)); p.style.opacity = k; p.style.translate = `0 ${(1 - k) * 26}px`; });
+
+      skirts.forEach((s, i) => { setS(s, 'opacity', ease.inOut(clamp01((ms - 400 - Math.floor(i / 2) * gap) / 800)).toFixed(3)); });
+      people.forEach((p, i) => { const k = ease.out(clamp01((ms - 1100 - i * gap) / 800)); setS(p, 'opacity', k.toFixed(3)); setS(p, 'translate', `0 ${((1 - k) * 26).toFixed(1)}px`); });
       cam.spin = ms / 140;
       renderRoom();
     });
@@ -344,7 +427,7 @@ if (heroScene && eagleHost && !reducedMotion && typeof Element.prototype.animate
   async function roundTable() {
     const total = 5200;
     [[2, 600], [7, 1500], [10, 2500], [4, 3400], [0, 4200]].forEach(([i, delay]) => {
-      people[i]?.querySelector('.head').animate([{ transform: 'translateY(0)' }, { transform: 'translateY(4px)' }, { transform: 'translateY(0)' }, { transform: 'translateY(3px)' }, { transform: 'translateY(0)' }], { duration: 1200, delay, easing: 'ease-in-out' });
+      people[i]?.querySelector('.head').animate([{ transform: 'translateY(0)' }, { transform: 'translateY(4px)' }, { transform: 'translateY(0)' }, { transform: 'translateY(3px)' }, { transform: 'translateY(0)' }], { duration: 1200 / SPEED, delay: delay / SPEED, easing: 'ease-in-out' });
     });
     const start = { ...cam };
     await run(total, (t) => {
@@ -355,12 +438,12 @@ if (heroScene && eagleHost && !reducedMotion && typeof Element.prototype.animate
       // desk lamps light one by one around the table
       lamps.forEach((lamp, i) => {
         const k = ease.out(clamp01((ms - 300 - i * 200) / 600));
-        lamp.setAttribute('opacity', (k * .85).toFixed(3));
+        setA(lamp, 'opacity', (k * .85).toFixed(2));
       });
       // the floor emblem and its ring appear
       const g = ease.inOut(clamp01((ms - 1200) / 1800));
-      inlay.setAttribute('opacity', (g * .7).toFixed(3));
-      inlayRing.setAttribute('stroke-dashoffset', (1 - g).toFixed(3));
+      setS(inlayPlane.el, 'opacity', (g * .7).toFixed(3));
+      setA(inlayRing, 'stroke-dashoffset', (1 - g).toFixed(3));
       renderRoom();
     });
   }
@@ -393,12 +476,14 @@ if (heroScene && eagleHost && !reducedMotion && typeof Element.prototype.animate
       cam.y = start.y + (target.y - start.y) * k;
       cam.spin = start.spin + ms / 140;
       const away = ease.inOut(clamp01(ms / 1900));
-      decor.setAttribute('opacity', (1 - away).toFixed(3));
-      chairs.forEach((c) => { c.style.opacity = 1 - away; });
-      people.forEach((p) => { p.style.opacity = 1 - away; });
-      skirts.forEach((s) => { s.style.opacity = 1 - away; });
-      tableTop.style.opacity = 1 - away;
-      inlay.setAttribute('opacity', (.7 + .3 * k).toFixed(3));
+      const keep = (1 - away).toFixed(3);
+      setS(floor, 'opacity', keep);
+      setS(glowPlane, 'opacity', keep);
+      setS(ringPlane.el, 'opacity', keep);
+      people.forEach((p) => setS(p, 'opacity', keep));
+      skirts.forEach((s) => setS(s, 'opacity', keep));
+      setS(tableTop, 'opacity', keep);
+      setS(inlayPlane.el, 'opacity', (.7 + .3 * k).toFixed(3));
       cam.o = 1 + (eagleOpacity - 1) * ease.inOut(clamp01((ms - 1200) / 1800));
       renderRoom();
     });
@@ -409,15 +494,43 @@ if (heroScene && eagleHost && !reducedMotion && typeof Element.prototype.animate
   }
 
   (async () => {
+    const settle = () => {
+      // static from here on: release the compositor layers the animation needed
+      eagleHost.classList.add('is-settled');
+      skipEvents.forEach((type) => window.removeEventListener(type, requestSkip));
+    };
     if (!landedHome) {
       layers.forEach((l) => Object.assign(l.st, { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, s: 1, o: 1, b: 0 }));
       renderEagle();
       room.remove();
+      settle();
       return;
     }
+    // Wait until the page is really on screen (a phone may load it in a background tab or
+    // an in-app preview), so the intro is not spent while nobody is looking.
+    await new Promise((resolve) => {
+      let io = null;
+      const check = () => {
+        if (document.visibilityState !== 'visible') return;
+        io = new IntersectionObserver((entries) => {
+          if (!entries.some((e) => e.isIntersecting)) return;
+          io.disconnect();
+          document.removeEventListener('visibilitychange', check);
+          resolve();
+        });
+        io.observe(eagleHost);
+      };
+      document.addEventListener('visibilitychange', check);
+      check();
+    });
+    SPEED = PACE.room;
     await becomeRoom(); // the intro opens straight on the round table
+    SPEED = PACE.table;
     await roundTable();
+    SPEED = PACE.emblem;
     await downToEmblem();
+    settle();
+    try { sessionStorage.setItem('yf-intro-seen', '1'); } catch { /* storage unavailable */ }
     // hand the page back: masthead, title and countdown now enter
     document.documentElement.classList.remove('intro-playing');
   })();
@@ -679,7 +792,7 @@ updateScrollUI();
 
 // Reveal page content only when it enters the viewport.
 const revealTargets = document.querySelectorAll(
-  '.section-index, .intro-content, .intro-note, .section-topline, .topics-heading, .topic-row, .agenda-item, .topics-bottom, .program-heading, .program-item, .faq-layout > div, .faq-list details, .apply-inner > *, .footer-main > *, .footer-bottom'
+  '.section-index, .intro-content, .intro-note, .section-topline, .topics-heading, .topic-row, .agenda-card, .topics-bottom, .program-heading, .program-item, .faq-layout > div, .faq-list details, .apply-inner > *, .footer-cta > *, .footer-grid > *, .footer-bottom'
 );
 
 if (reducedMotion || !('IntersectionObserver' in window)) {

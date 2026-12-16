@@ -13,6 +13,16 @@ A custom editorial identity for a student-led forum, inspired by the printed age
 - The original footer logo SVG is preserved without edits.
 - Responsive layouts, keyboard focus, native FAQ disclosure and reduced-motion support remain in place.
 
+## Design language v1 (2026-12-15)
+The palette is unchanged. The last block of `styles.css` ("DESIGN LANGUAGE v1") names it as tokens and applies one system to every page:
+- **Tokens:** type scale (11 / 13 / 15 / 17 / 20 px, display 46 to 84 px), 8 px spacing scale, two radii (16 px surfaces, pill/circle controls), shared motion timings.
+- **Semantic colours:** `--c-text`, `--c-muted`, `--c-label`, `--c-accent`, `--c-line`, `--c-surface` switch with the theme, so dark and light use the same rules.
+- **One section header:** every page opens with `0N / LABEL ——— TAG` (`.section-topline`), then one display heading size, then a lead paragraph.
+- **One row pattern:** agenda, programme and FAQ rows share number, title, meta and a round 36 px control.
+- **One panel:** the countdown and the case overview use the same hairline border, tint and 16 px corners.
+- **Legibility:** no label is smaller than 11 px on desktop (10 px on phones). Sections clear the fixed header the same way on every page.
+- DM Sans was removed; Inter is the single text family (Copperplate stays for the wordmark only).
+
 ## Content note
 Current programme topics and agenda entries are examples, not confirmed official committee details. Contact email remains a placeholder and must be updated before launch.
 

@@ -1,0 +1,298 @@
+/* =========================================================
+   Agenda chamber (trial) — the ten committees seated in a hemicycle,
+   like delegates around the floor of an assembly. The committee under
+   the pointer takes the chair at the centre. Below 1320px it falls back to the card grid.
+   ========================================================= */
+.agenda-chamber { position: relative; }
+.chamber-arcs, .chamber-chair { display: none; }
+
+@media (min-width: 1320px) {
+  /* an elliptical hemicycle: wide enough that the ten seats never touch */
+  .agenda-chamber { --Rx: 530px; --Ry: 400px; --base: 452px; --cw: 184px; height: 520px; margin-top: var(--space-4); }
+  .chamber-arcs { display: block; position: absolute; left: 50%; top: 0; width: calc(var(--Rx) * 2); height: var(--base); translate: -50% 0; overflow: visible; pointer-events: none; }
+  .chamber-arcs path { fill: none; stroke: var(--c-line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .chamber-arcs path + path { stroke-dasharray: 2 6; }
+
+  .agenda-chamber .agenda-grid { display: block; position: absolute; inset: 0; }
+  .agenda-chamber .agenda-card,
+  .agenda-chamber .agenda-card:last-child:nth-child(3n + 1) {
+    --a: calc(180deg - var(--i) * 20deg);
+    position: absolute; left: calc(50% + cos(var(--a)) * var(--Rx)); top: calc(var(--base) - sin(var(--a)) * var(--Ry));
+    width: var(--cw); margin: 0; translate: -50% -50%;
+    display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: center; gap: var(--space-3);
+    padding: var(--space-2); grid-column: auto;
+  }
+  .agenda-chamber .agenda-card { --i: 0; }
+  .agenda-chamber .agenda-card:nth-child(2) { --i: 1; }  .agenda-chamber .agenda-card:nth-child(3) { --i: 2; }
+  .agenda-chamber .agenda-card:nth-child(4) { --i: 3; }  .agenda-chamber .agenda-card:nth-child(5) { --i: 4; }
+  .agenda-chamber .agenda-card:nth-child(6) { --i: 5; }  .agenda-chamber .agenda-card:nth-child(7) { --i: 6; }
+  .agenda-chamber .agenda-card:nth-child(8) { --i: 7; }  .agenda-chamber .agenda-card:nth-child(9) { --i: 8; }
+  .agenda-chamber .agenda-card:nth-child(10) { --i: 9; }
+  .agenda-chamber .agenda-card .agenda-art,
+  .agenda-chamber .agenda-card:last-child:nth-child(3n + 1) .agenda-art { width: 56px; height: 56px; aspect-ratio: 1; min-height: 0; flex: none; }
+  .agenda-chamber .agenda-art::after { content: none; }
+  .agenda-chamber .agenda-card__body,
+  .agenda-chamber .agenda-card:last-child:nth-child(3n + 1) .agenda-card__body { padding: 0; gap: 2px; justify-content: center; }
+  .agenda-chamber .agenda-card .agenda-no { font-size: 12px; }
+  .agenda-chamber .title-pre { display: none; }
+  .agenda-chamber .agenda-card__title { font-size: 13px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+  /* focus: the others step back, the hovered seat rises */
+  .agenda-chamber .agenda-card { transition: transform .25s var(--ease-out), opacity .25s ease, border-color .2s ease; }
+  .agenda-chamber .agenda-card > * { transition: opacity .25s ease; }
+  .agenda-chamber.has-focus .agenda-card > * { opacity: .45; }
+  .agenda-chamber.has-focus .agenda-card:hover > * { opacity: 1; }
+  .agenda-chamber.has-focus .agenda-card:hover { transform: translateY(-4px); border-color: var(--c-line-accent); }
+
+  /* the chair at the centre of the floor */
+  .chamber-chair {
+    display: flex; flex-direction: column; align-items: center; gap: var(--space-3);
+    position: absolute; left: 50%; top: calc(var(--base) - 230px); width: 440px; translate: -50% 0; text-align: center; pointer-events: none;
+  }
+  .chair-no { color: var(--c-accent); font-size: 128px; font-weight: 400; line-height: .85; letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
+  .chair-title { color: var(--c-text); font-size: 22px; font-weight: 500; line-height: 1.3; letter-spacing: -.02em; min-height: 2.6em; }
+  .agenda-chamber.is-switching .chair-no, .agenda-chamber.is-switching .chair-title { animation: chair-in .35s var(--ease-out); }
+  @keyframes chair-in { from { opacity: 0; transform: translateY(8px); } }
+  .topics-bottom { margin-top: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .agenda-chamber.is-switching .chair-no, .agenda-chamber.is-switching .chair-title { animation: none; }
+}
+
+/* ---------- Compact chamber (below 1320px: phones and tablets) ----------
+   The same idea, held in one hand: a small seat map of the hemicycle with the
+   chosen committee in the chair, and the committees themselves in a swipeable row.
+   Swiping moves the chair; tapping a seat brings that committee into view. */
+.chamber-seats { display: none; }
+@media (max-width: 1319px) {
+  .topics-section { overflow-x: clip; }
+  .agenda-chamber { margin-top: var(--space-5); }
+  .chamber-seats {
+    --Rx: 44%; --Ry: 76%;
+    display: block; position: relative; width: min(100%, 440px); aspect-ratio: 2 / 1.02; margin: 0 auto var(--space-5);
+  }
+  .chamber-seats::before { /* the floor line the seats stand on */
+    content: ""; position: absolute; left: 6%; right: 6%; bottom: 0; height: 1px; background: var(--c-line);
+  }
+  .chamber-seat {
+    --a: calc(180deg - var(--i) * 20deg);
+    position: absolute; left: calc(50% + cos(var(--a)) * var(--Rx)); top: calc(88% - sin(var(--a)) * var(--Ry));
+    translate: -50% -50%; width: 44px; height: 44px; padding: 0; border-radius: 50%;
+    display: grid; place-items: center; cursor: pointer;
+    background: var(--c-surface); border: 1px solid var(--c-line); color: var(--c-muted);
+    font: 600 14px/1 inherit; font-family: inherit; font-variant-numeric: tabular-nums; letter-spacing: 0;
+    transition: background-color .2s ease, color .2s ease, border-color .2s ease, transform .2s var(--ease-out);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .chamber-seat:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 3px; }
+  .chamber-seat[aria-current="true"] { background: var(--c-accent); border-color: var(--c-accent); color: var(--c-bg); transform: scale(1.08); }
+
+  .agenda-chamber .chamber-chair {
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: var(--space-2);
+    position: absolute; left: 50%; bottom: 4%; width: 58%; translate: -50% 0; text-align: center; pointer-events: none;
+  }
+  .agenda-chamber .chair-no { color: var(--c-accent); font-size: clamp(48px, 15vw, 72px); font-weight: 400; line-height: .85; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+  .agenda-chamber .chair-title { color: var(--c-text); font-size: clamp(15px, 4.2vw, 18px); font-weight: 600; line-height: 1.3; letter-spacing: -.01em; min-height: 2.6em; display: flex; align-items: flex-start; justify-content: center; }
+  .agenda-chamber.is-switching .chair-no, .agenda-chamber.is-switching .chair-title { animation: chair-in .3s var(--ease-out); }
+
+  /* the committees: one swipeable row that snaps card by card */
+  .agenda-chamber .agenda-grid {
+    display: flex; gap: var(--space-3); overflow-x: auto; overscroll-behavior-x: contain;
+    --card-w: clamp(232px, 70vw, 300px);
+    scroll-snap-type: x mandatory;
+    margin-inline: calc(50% - 50vw); padding: 2px calc((100vw - var(--card-w)) / 2) var(--space-3);
+    scrollbar-width: none;
+  }
+  .agenda-chamber .agenda-grid::-webkit-scrollbar { display: none; }
+  .agenda-chamber .agenda-card,
+  .agenda-chamber .agenda-card:last-child:nth-child(3n + 1) {
+    flex: 0 0 var(--card-w); scroll-snap-align: center; grid-column: auto; transition: border-color .2s ease, opacity .25s ease;
+  }
+  .agenda-chamber .agenda-card:hover, .agenda-chamber .agenda-card.reveal.is-visible:hover { transform: none; }
+  .agenda-chamber .agenda-card.is-current { border-color: var(--c-line-accent); }
+  .agenda-chamber .agenda-card:not(.is-current) { opacity: .62; }
+  .agenda-chamber .agenda-card .agenda-art { aspect-ratio: 16 / 9; }
+  .agenda-chamber .agenda-card__body,
+  .agenda-chamber .agenda-card:last-child:nth-child(3n + 1) .agenda-card__body { padding: var(--space-3) var(--space-2) var(--space-2); gap: var(--space-1); }
+  .agenda-chamber .agenda-card .agenda-no { font-size: 13px; }
+  .agenda-chamber .agenda-card__title { font-size: 17px; line-height: 1.35; min-height: 2.7em; }
+  .agenda-chamber .title-pre { color: var(--c-muted); font-weight: 500; }
+
+  .chamber-hint { display: block; margin-top: var(--space-2); color: var(--c-muted); font-size: 13px; text-align: center; }
+}
+@media (min-width: 1320px) { .chamber-hint { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .chamber-seat { transition: none; }
+}
+@media (min-width: 900px) and (max-width: 1319px) {
+  .chamber-seats { width: min(100%, 600px); }
+  .chamber-seat { width: 48px; height: 48px; font-size: 15px; }
+  .agenda-chamber .chair-no { font-size: 92px; }
+  .agenda-chamber .chair-title { font-size: 20px; }
+}
+
+/* ---------- Agenda details window ----------
+   A card grows into this window like an app opening on iOS, and shrinks back on close. */
+.agenda-card[role="button"] { cursor: pointer; }
+.agenda-card[role="button"]:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 3px; }
+.agenda-card.is-launching { visibility: hidden; }
+html.agenda-sheet-open { overflow: hidden; }
+
+.agenda-sheet-root { position: fixed; inset: 0; z-index: 1200; display: grid; place-items: center; padding: var(--space-6); }
+.agenda-sheet-root[hidden] { display: none; }
+.agenda-sheet-backdrop { position: absolute; inset: 0; background: rgba(12, 9, 22, .72); }
+html[data-theme="light"] .agenda-sheet-backdrop { background: rgba(58, 46, 30, .42); }
+
+.agenda-sheet {
+  position: relative; width: min(680px, 100%); max-height: min(86vh, 780px);
+  display: flex; flex-direction: column; overflow: hidden;
+  background: var(--c-surface); border: 1px solid var(--c-line-strong, var(--c-line)); border-radius: 22px;
+  box-shadow: 0 30px 80px rgba(8, 5, 16, .5);
+  transform-origin: 0 0; will-change: transform; outline: none;
+}
+html[data-theme="light"] .agenda-sheet { box-shadow: 0 30px 80px rgba(58, 46, 30, .28); }
+.agenda-sheet__scroll { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; outline: none; }
+
+.agenda-sheet__art { position: relative; aspect-ratio: 16 / 7; margin: 10px 10px 0; border-radius: 14px; overflow: hidden; }
+.agenda-sheet__art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.agenda-sheet__art span {
+  position: absolute; right: var(--space-4); bottom: 0; color: var(--paper, #f1ebdf); opacity: .2;
+  font-size: clamp(64px, 12vw, 112px); line-height: .9; font-weight: 400; letter-spacing: -.05em; font-variant-numeric: tabular-nums;
+}
+.agenda-sheet__body { display: grid; gap: var(--space-3); padding: var(--space-5) var(--space-6) var(--space-6); }
+.agenda-sheet__no { color: var(--c-accent); font-size: 13px; font-weight: 600; letter-spacing: .02em; }
+.agenda-sheet__title { margin: 0; color: var(--c-text); font-size: clamp(24px, 3.2vw, 32px); font-weight: 500; line-height: 1.15; letter-spacing: -.025em; text-wrap: balance; }
+.agenda-sheet__brief p { margin: 0; color: var(--c-muted); font-size: 16px; line-height: 1.7; }
+.agenda-sheet__team { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); margin: var(--space-2) 0 0; padding-top: var(--space-4); border-top: 1px solid var(--c-line); }
+.agenda-sheet__team[hidden] { display: none; }
+.agenda-sheet__team div { display: grid; gap: 4px; }
+.agenda-sheet__team dt { color: var(--c-label, var(--c-muted)); font-size: 12px; font-weight: 600; letter-spacing: .08em; }
+.agenda-sheet__team dd { margin: 0; color: var(--c-text); font-size: 15px; font-weight: 500; }
+
+.agenda-sheet__close {
+  position: absolute; top: 18px; right: 18px; z-index: 2; width: 44px; height: 44px; padding: 0; border-radius: 50%;
+  display: grid; place-items: center; cursor: pointer;
+  background: rgba(20, 15, 34, .62); border: 1px solid rgba(255, 255, 255, .18); color: #f1ebdf;
+}
+.agenda-sheet__close svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.agenda-sheet__close:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 3px; }
+
+/* phones: the card opens into the whole screen, like an app */
+@media (max-width: 680px) {
+  .agenda-sheet-root { padding: 0; }
+  .agenda-sheet { width: 100%; height: 100%; max-height: none; border: 0; border-radius: 0; box-shadow: none; }
+  .agenda-sheet__scroll { height: 100%; padding-bottom: env(safe-area-inset-bottom); }
+  .agenda-sheet__art { aspect-ratio: 4 / 3; margin: 0; border-radius: 0; }
+  .agenda-sheet__close { top: calc(12px + env(safe-area-inset-top)); right: 12px; }
+  .agenda-sheet__body { padding: var(--space-5) var(--space-4) var(--space-7, 48px); }
+  .agenda-sheet__title { font-size: 26px; }
+  .agenda-sheet__brief p { font-size: 16px; }
+  .agenda-sheet__team { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* phones: the agenda page opens on its title alone */
+@media (max-width: 680px) {
+  #agenda .section-topline, #agenda .topics-heading p { display: none; }
+}
+.agenda-sheet__brief { display: grid; gap: var(--space-3); }
+.agenda-sheet__brief p.agenda-topic { color: var(--c-text); font-size: 17px; font-weight: 500; line-height: 1.45; letter-spacing: -.01em; }
+/* long committee names: a smaller chair so the number never meets the seats */
+@media (max-width: 1319px) {
+  .agenda-chamber .chair-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; min-height: 0; }
+  .agenda-chamber.chair-long .chair-no { font-size: clamp(40px, 11vw, 60px); }
+  .agenda-chamber.chair-long .chair-title { font-size: clamp(13px, 3.6vw, 16px); }
+}
+@media (min-width: 900px) and (max-width: 1319px) {
+  .agenda-chamber.chair-long .chair-no { font-size: 76px; }
+  .agenda-chamber.chair-long .chair-title { font-size: 17px; }
+}
+@media (max-width: 1319px) {
+  .chamber-seats { touch-action: none; -webkit-user-select: none; user-select: none; cursor: grab; }
+  .chamber-seats.is-scrubbing { cursor: grabbing; }
+  .chamber-seats.is-scrubbing .chamber-seat { transition-duration: .08s; }
+}
+
+/* ---------- Liquid-glass lens on the seat arc ---------- */
+.chamber-lens { display: none; }
+@media (max-width: 1319px) {
+  .chamber-lens {
+    position: absolute; left: 0; top: 0; z-index: 3; display: grid; place-items: center;
+    width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; pointer-events: none;
+    color: #fff8e8; font-size: 16px; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: 0;
+    background:
+      radial-gradient(120% 90% at 32% 18%, rgba(255,255,255,.55) 0%, rgba(255,255,255,.12) 38%, rgba(255,255,255,0) 62%),
+      radial-gradient(90% 70% at 70% 92%, rgba(255,236,190,.38) 0%, rgba(255,236,190,0) 60%),
+      rgba(214,178,98,.42);
+    -webkit-backdrop-filter: blur(3px) saturate(1.9) brightness(1.12);
+    backdrop-filter: blur(3px) saturate(1.9) brightness(1.12);
+    box-shadow:
+      inset 0 1.5px 1px rgba(255,255,255,.85),
+      inset 0 -3px 8px rgba(70,45,10,.35),
+      inset 0 0 0 1px rgba(255,255,255,.32),
+      0 8px 22px rgba(10,6,20,.38), 0 1px 3px rgba(10,6,20,.3);
+    text-shadow: 0 1px 2px rgba(40,25,5,.45);
+    will-change: transform; transform: translate(-200px, -200px);
+  }
+  .chamber-lens > span { display: block; will-change: transform; }
+  html[data-theme="light"] .chamber-lens {
+    color: #3a2a0a; text-shadow: 0 1px 0 rgba(255,255,255,.6);
+    background:
+      radial-gradient(120% 90% at 32% 18%, rgba(255,255,255,.85) 0%, rgba(255,255,255,.25) 40%, rgba(255,255,255,0) 64%),
+      radial-gradient(90% 70% at 70% 92%, rgba(176,138,53,.3) 0%, rgba(176,138,53,0) 60%),
+      rgba(176,138,53,.28);
+    box-shadow:
+      inset 0 1.5px 1px rgba(255,255,255,.95),
+      inset 0 -3px 8px rgba(120,85,20,.28),
+      inset 0 0 0 1px rgba(255,255,255,.55),
+      0 8px 20px rgba(90,65,25,.22), 0 1px 3px rgba(90,65,25,.25);
+  }
+  /* the glass now marks the chosen seat; the seat itself steps back */
+  .chamber-seats.has-lens .chamber-seat[aria-current="true"] {
+    background: var(--c-surface); border-color: var(--c-line); color: transparent; transform: none;
+  }
+}
+/* lens colour: clear gold glass in the site's accent, not a muddy grey */
+@media (max-width: 1319px) {
+  html:not([data-theme="light"]) .chamber-lens {
+    color: #2a1d05; text-shadow: 0 1px 0 rgba(255,246,222,.55);
+    background:
+      radial-gradient(120% 90% at 32% 16%, rgba(255,255,255,.75) 0%, rgba(255,250,232,.22) 40%, rgba(255,255,255,0) 64%),
+      radial-gradient(90% 70% at 70% 94%, rgba(255,230,170,.55) 0%, rgba(255,230,170,0) 60%),
+      rgba(214,178,98,.82);
+    box-shadow:
+      inset 0 1.5px 1px rgba(255,255,255,.9),
+      inset 0 -3px 8px rgba(120,82,20,.45),
+      inset 0 0 0 1px rgba(255,240,205,.55),
+      0 0 0 1px rgba(214,178,98,.35),
+      0 8px 22px rgba(10,6,20,.45), 0 0 18px rgba(214,178,98,.25);
+  }
+}
+/* softer shine: smaller highlight, no outer glow */
+@media (max-width: 1319px) {
+  html:not([data-theme="light"]) .chamber-lens {
+    background:
+      radial-gradient(110% 80% at 34% 14%, rgba(255,255,255,.32) 0%, rgba(255,250,232,.08) 38%, rgba(255,255,255,0) 58%),
+      rgba(214,178,98,.88);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.45),
+      inset 0 -2px 5px rgba(120,82,20,.3),
+      inset 0 0 0 1px rgba(255,240,205,.3),
+      0 6px 16px rgba(10,6,20,.4);
+    text-shadow: none;
+  }
+  html[data-theme="light"] .chamber-lens {
+    background:
+      radial-gradient(110% 80% at 34% 14%, rgba(255,255,255,.4) 0%, rgba(255,255,255,.1) 38%, rgba(255,255,255,0) 58%),
+      rgba(176,138,53,.5);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.55),
+      inset 0 -2px 5px rgba(120,85,20,.2),
+      inset 0 0 0 1px rgba(255,255,255,.35),
+      0 6px 14px rgba(90,65,25,.2);
+    text-shadow: none;
+  }
+}
+/* one swipe, one committee: the row never flies past a card */
+@media (max-width: 1319px) {
+  .agenda-chamber .agenda-card, .agenda-chamber .agenda-card:last-child:nth-child(3n + 1) { scroll-snap-stop: always; }
+}
