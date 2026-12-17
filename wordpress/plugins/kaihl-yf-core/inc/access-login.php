@@ -288,7 +288,7 @@ add_action( 'login_form_kyf_access', function () {
 				wp_set_current_user( $user->ID );
 				wp_set_auth_cookie( $user->ID, ! empty( $_POST['kyf_remember'] ), is_ssl() );
 				do_action( 'wp_login', $user->user_login, $user ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core hook
-				$to = user_can( $user, 'edit_pages' ) ? admin_url( 'admin.php?page=kyf' ) : admin_url();
+				$to = kyf_landing_url( $user );
 				wp_safe_redirect( $to );
 				exit;
 			}
@@ -342,7 +342,7 @@ function kyf_render_add_member() {
 		'empty'  => __( 'Kullanıcı adı girin.', 'kaihl-yf' ),
 		'bad'    => __( 'Kullanıcı adında Türkçe karakter kullanmayın; yalnızca İngilizce harf, rakam, nokta, tire ve alt çizgi kullanılabilir (ör. ahmet.yilmaz).', 'kaihl-yf' ),
 		'exists' => __( 'Bu kullanıcı adı zaten kullanılıyor.', 'kaihl-yf' ),
-		'role'   => __( 'Geçersiz rol.', 'kaihl-yf' ),
+		'role'   => __( 'Bir rol seçin.', 'kaihl-yf' ),
 		'fail'   => __( 'Hesap oluşturulamadı.', 'kaihl-yf' ),
 	];
 	$error = isset( $_GET['kyf_error'] ) ? sanitize_key( wp_unslash( $_GET['kyf_error'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -365,8 +365,13 @@ function kyf_render_add_member() {
 				</tr>
 				<tr>
 					<th scope="row"><label for="kyf_role"><?php esc_html_e( 'Rol', 'kaihl-yf' ); ?></label></th>
-					<td><select id="kyf_role" name="kyf_role"><?php wp_dropdown_roles( 'editor' ); ?></select>
-					<p class="description"><?php esc_html_e( 'İçerik ekibi için "Editör" önerilir: Forum Ayarları ve bütün listeleri düzenleyebilir, kullanıcı açamaz.', 'kaihl-yf' ); ?></p></td>
+					<td><select id="kyf_role" name="kyf_role" required>
+						<option value=""><?php esc_html_e( '— Rol seçin —', 'kaihl-yf' ); ?></option>
+						<?php foreach ( array_intersect_key( kyf_member_roles(), get_editable_roles() ) as $slug => $name ) : ?>
+							<option value="<?php echo esc_attr( $slug ); ?>"><?php echo esc_html( $name ); ?></option>
+						<?php endforeach; ?>
+					</select>
+					<p class="description"><?php esc_html_e( 'Üst Yönetici bütün siteyi yönetir ve ekip üyesi ekleyebilir. Case rolleri yalnızca kendi case\'lerini düzenleyebilir.', 'kaihl-yf' ); ?></p></td>
 				</tr>
 			</table>
 			<?php submit_button( __( 'Ekip üyesini ekle ve kod oluştur', 'kaihl-yf' ) ); ?>
@@ -382,7 +387,7 @@ add_action( 'admin_post_kyf_add_member', function () {
 	check_admin_referer( 'kyf_add_member' );
 	$raw   = isset( $_POST['kyf_login'] ) ? trim( wp_unslash( $_POST['kyf_login'] ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- checked below
 	$login = sanitize_user( $raw, true );
-	$role  = isset( $_POST['kyf_role'] ) ? sanitize_key( wp_unslash( $_POST['kyf_role'] ) ) : 'editor';
+	$role  = isset( $_POST['kyf_role'] ) ? sanitize_key( wp_unslash( $_POST['kyf_role'] ) ) : '';
 	$back  = function ( $code ) use ( $login ) {
 		wp_safe_redirect( add_query_arg( [ 'page' => 'kyf-add-member', 'kyf_error' => $code, 'login' => rawurlencode( $login ) ], admin_url( 'users.php' ) ) );
 		exit;
@@ -396,7 +401,7 @@ add_action( 'admin_post_kyf_add_member', function () {
 	if ( username_exists( $login ) ) {
 		$back( 'exists' );
 	}
-	$roles = get_editable_roles();
+	$roles = array_intersect_key( kyf_member_roles(), get_editable_roles() );
 	if ( ! isset( $roles[ $role ] ) ) {
 		$back( 'role' );
 	}
@@ -428,7 +433,7 @@ add_action( 'admin_head-users.php', function () {
 /* ---------- users list: "Yeni kod" and "Erişimi kapat" right in the row ---------- */
 
 add_filter( 'user_row_actions', function ( $actions, $user ) {
-	if ( ! current_user_can( 'edit_users' ) ) {
+	if ( ! current_user_can( 'edit_users' ) || ! current_user_can( 'edit_user', $user->ID ) ) {
 		return $actions;
 	}
 	$link = function ( $do ) use ( $user ) {

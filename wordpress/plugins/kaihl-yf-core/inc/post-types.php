@@ -113,7 +113,12 @@ add_action( 'init', function () {
 			'has_archive'         => false,
 			'rewrite'             => false,
 			'menu_icon'           => $def['icon'],
-		] );
+		] + ( 'kyf_committee' === $type ? [
+			// Own capabilities, so each case role can be allowed only its own committee (see roles.php).
+			'capability_type' => [ 'kyf_committee', 'kyf_committees' ],
+			'map_meta_cap'    => true,
+			'capabilities'    => [ 'create_posts' => 'create_kyf_committees' ],
+		] : [] ) );
 	}
 
 	register_taxonomy( 'kyf_contact_group', 'kyf_contact', [

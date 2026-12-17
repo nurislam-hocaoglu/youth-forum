@@ -67,10 +67,21 @@ Ekip hesapları **yalnızca yönetim panelinden** açılır; siteden kayıt olma
 
 **Yeni hesap açmak**
 1. **Kullanıcılar → Ekip Üyesi Ekle** ekranına girin (Kullanıcılar sayfasındaki üst düğme de buraya gider).
-2. Yalnızca bir **kullanıcı adı** yazın (ör. `ayse.kaya`; Türkçe karakter kullanmayın) ve **rol** seçin. İçerik ekibi için **Editör** önerilir. E-posta, ad soyad ve parola istenmez.
+2. Yalnızca bir **kullanıcı adı** yazın (ör. `ayse.kaya`; Türkçe karakter kullanmayın) ve **rol** seçin. E-posta, ad soyad ve parola istenmez.
 3. Kaydettikten sonra sayfanın üstünde **giriş bağlantısı**, **6 haneli kod** ve **gönderilmeye hazır bir mesaj** görünür. Bunlar **yalnızca bir kez** gösterilir; kopyalayıp kişiye iletin.
 
-**Giriş:** Kişi bağlantıyı açınca kod istenir. Kod doğruysa kendi rolüyle panele girer; editörler doğrudan Forum Ayarları'na yönlendirilir.
+**Giriş:** Kişi bağlantıyı açınca kod istenir. Kod doğruysa kendi rolüyle panele girer: case sorumluları doğrudan kendi case'lerinin düzenleme ekranına, Üst Yönetici Forum Ayarları'na yönlendirilir.
+
+### Roller
+
+| Rol | Yapabilecekleri |
+|---|---|
+| **Üst Yönetici** | Sitenin bütün içeriğini yönetir: Forum Ayarları, bütün case'ler, liderler, iletişim kartları, SSS, sponsorlar ve menüler. Ekip üyesi ekler, kod verir, rol atar. Eklenti, tema ve WordPress ayarlarına giremez; Administrator hesaplarını düzenleyemez ve kimseye Administrator rolü veremez. |
+| **Case 01 · …** ile **Case 10 · …** (her case için bir rol) | Yalnızca kendi case'inin başlığını, öneki, gündem konusunu, açıklamasını, ekibini ve illüstrasyonunu düzenler. Panelde yalnızca "Case'im" menüsünü görür. Başka case'leri, site ayarlarını ve kullanıcıları göremez. Yeni case ekleyemez, silemez, sırasını veya yayın durumunu değiştiremez. |
+
+- Case rolleri case'lerden **otomatik** oluşur. Yeni bir case eklenince rolü de eklenir. Case'lerin adı veya sırası değişince rol adı güncellenir (örneğin "Case 03 · …" numarası sitedeki numarayla aynı kalır). Bir case **kalıcı olarak silinince** rolü de kaldırılır ve o roldeki kişiler panelde hiçbir şey yapamaz hâle gelir.
+- Bir case'e birden fazla kişi atanabilir.
+- Kişinin rolünü değiştirmek için Kullanıcılar listesindeki "Rolü değiştir" kutusu veya kullanıcının profili kullanılır.
 
 **Kodu yenilemek veya erişimi kapatmak:** **Kullanıcılar** listesinde kişinin satırının üzerine gelin ve **Yeni kod** ya da **Erişimi kapat** bağlantısına tıklayın. Aynı işlemleri kullanıcının profilindeki **Bağlantı ve kodla giriş → İşlem** kutusundan da yapabilirsiniz. Yeni kod oluşturulunca eski bağlantı ve kod hemen geçersiz olur ve kişinin açık oturumları kapanır.
 
