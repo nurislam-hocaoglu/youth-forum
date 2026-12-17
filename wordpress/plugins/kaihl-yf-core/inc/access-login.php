@@ -3,7 +3,8 @@
  * Bağlantı + kod ile panele giriş.
  *
  * - Hesaplar yalnızca yönetim panelinden (Kullanıcılar → Yeni Ekle) açılır; siteden kayıt kapalıdır.
- * - Yönetici, bir kullanıcı için kişiye özel bir giriş bağlantısı ve 8 haneli bir kod oluşturur.
+ * - Yönetici "Ekip Üyesi Ekle" ekranında yalnızca kullanıcı adı ve rol girer (e-posta, ad soyad ve parola
+ *   gerekmez). Kişiye özel giriş bağlantısı ve 6 haneli kısa kod otomatik oluşturulur.
  *   Bağlantı ve kod yalnızca oluşturulduğu anda bir kez gösterilir; veritabanında sadece özetleri
  *   (hash) saklanır. Kod, yönetici yenisini oluşturana veya erişimi kapatana kadar geçerlidir.
  * - Bağlantı açılınca kod sorulur; kod doğruysa kullanıcı kendi rolüyle panele girer.
@@ -25,6 +26,7 @@ const KYF_USER_FAIL_MAX  = 5;
 const KYF_USER_LOCK_SECS = 900;
 const KYF_IP_FAIL_MAX    = 20;
 const KYF_IP_LOCK_SECS   = 3600;
+const KYF_CODE_LEN       = 6;   // short is enough: the secret 40-character link is needed too
 
 function kyf_access_enabled( $user_id ) {
 	return (bool) get_user_meta( $user_id, KYF_ACCESS_TOKEN, true );
@@ -46,7 +48,7 @@ function kyf_access_url( $token ) {
 function kyf_access_generate( $user_id ) {
 	$token = wp_generate_password( 40, false, false );
 	$code  = '';
-	for ( $i = 0; $i < 8; $i++ ) {
+	for ( $i = 0; $i < KYF_CODE_LEN; $i++ ) {
 		$code .= (string) random_int( 0, 9 );
 	}
 	update_user_meta( $user_id, KYF_ACCESS_TOKEN, hash( 'sha256', $token ) );
@@ -59,7 +61,7 @@ function kyf_access_generate( $user_id ) {
 	if ( get_current_user_id() !== (int) $user_id ) {
 		WP_Session_Tokens::get_instance( $user_id )->destroy_all();
 	}
-	return [ kyf_access_url( $token ), substr( $code, 0, 4 ) . '-' . substr( $code, 4 ) ];
+	return [ kyf_access_url( $token ), $code ];
 }
 
 function kyf_access_disable( $user_id ) {
@@ -279,7 +281,7 @@ add_action( 'login_form_kyf_access', function () {
 		} else {
 			$code = isset( $_POST['kyf_code'] ) ? preg_replace( '/\D/', '', sanitize_text_field( wp_unslash( $_POST['kyf_code'] ) ) ) : '';
 			$hash = (string) get_user_meta( $user->ID, KYF_ACCESS_CODE, true );
-			if ( 8 === strlen( $code ) && '' !== $hash && wp_check_password( $code, $hash, $user->ID ) ) {
+			if ( KYF_CODE_LEN === strlen( $code ) && '' !== $hash && wp_check_password( $code, $hash, $user->ID ) ) {
 				delete_user_meta( $user->ID, KYF_ACCESS_FAILS );
 				delete_user_meta( $user->ID, KYF_ACCESS_LOCKED );
 				update_user_meta( $user->ID, KYF_ACCESS_USED, time() );
@@ -310,10 +312,10 @@ add_action( 'login_form_kyf_access', function () {
 	if ( $user ) :
 		?>
 		<form name="kyf-access" id="loginform" method="post" action="<?php echo esc_url( kyf_access_url( $token ) ); ?>" autocomplete="off">
-			<p class="message"><?php esc_html_e( 'Giriş yapmak için size verilen 8 haneli kodu girin.', 'kaihl-yf' ); ?></p>
+			<p class="message"><?php esc_html_e( 'Giriş yapmak için size verilen 6 haneli kodu girin.', 'kaihl-yf' ); ?></p>
 			<p>
 				<label for="kyf_code"><?php esc_html_e( 'Kod', 'kaihl-yf' ); ?></label>
-				<input type="text" name="kyf_code" id="kyf_code" class="input" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 -]*" maxlength="12" required autofocus style="font-size:22px;letter-spacing:.15em;text-align:center">
+				<input type="text" name="kyf_code" id="kyf_code" class="input" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 -]*" maxlength="9" required autofocus style="font-size:22px;letter-spacing:.15em;text-align:center">
 			</p>
 			<p class="forgetmenot"><label><input name="kyf_remember" type="checkbox" value="1"> <?php esc_html_e( 'Beni hatırla', 'kaihl-yf' ); ?></label></p>
 			<?php wp_nonce_field( 'kyf_access_' . $token, 'kyf_nonce', false ); ?>
@@ -324,3 +326,143 @@ add_action( 'login_form_kyf_access', function () {
 	login_footer( 'kyf_code' );
 	exit;
 } );
+
+/* ======================================================================
+ * "Ekip Üyesi Ekle": only a user name and a role. No e-mail, no name, no password.
+ * ==================================================================== */
+
+add_action( 'admin_menu', function () {
+	$title = __( 'Ekip Üyesi Ekle', 'kaihl-yf' );
+	add_users_page( $title, $title, 'create_users', 'kyf-add-member', 'kyf_render_add_member' );
+	add_submenu_page( 'kyf', $title, $title, 'create_users', 'users.php?page=kyf-add-member' );
+} );
+
+function kyf_render_add_member() {
+	$errors = [
+		'empty'  => __( 'Kullanıcı adı girin.', 'kaihl-yf' ),
+		'bad'    => __( 'Kullanıcı adında Türkçe karakter kullanmayın; yalnızca İngilizce harf, rakam, nokta, tire ve alt çizgi kullanılabilir (ör. ahmet.yilmaz).', 'kaihl-yf' ),
+		'exists' => __( 'Bu kullanıcı adı zaten kullanılıyor.', 'kaihl-yf' ),
+		'role'   => __( 'Geçersiz rol.', 'kaihl-yf' ),
+		'fail'   => __( 'Hesap oluşturulamadı.', 'kaihl-yf' ),
+	];
+	$error = isset( $_GET['kyf_error'] ) ? sanitize_key( wp_unslash( $_GET['kyf_error'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	$login = isset( $_GET['login'] ) ? sanitize_user( wp_unslash( $_GET['login'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	?>
+	<div class="wrap">
+		<h1><?php esc_html_e( 'Ekip Üyesi Ekle', 'kaihl-yf' ); ?></h1>
+		<p><?php esc_html_e( 'Yalnızca bir kullanıcı adı ve rol seçin. E-posta, ad soyad ve parola gerekmez: kayıttan sonra kişiye özel giriş bağlantısı ve 6 haneli kod otomatik oluşturulur.', 'kaihl-yf' ); ?></p>
+		<?php if ( isset( $errors[ $error ] ) ) : ?>
+			<div class="notice notice-error"><p><?php echo esc_html( $errors[ $error ] ); ?></p></div>
+		<?php endif; ?>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+			<input type="hidden" name="action" value="kyf_add_member">
+			<?php wp_nonce_field( 'kyf_add_member' ); ?>
+			<table class="form-table" role="presentation">
+				<tr>
+					<th scope="row"><label for="kyf_login"><?php esc_html_e( 'Kullanıcı adı', 'kaihl-yf' ); ?></label></th>
+					<td><input type="text" class="regular-text" id="kyf_login" name="kyf_login" value="<?php echo esc_attr( $login ); ?>" required autofocus autocomplete="off">
+					<p class="description"><?php esc_html_e( 'Listede bu adla görünür, ör. ahmet.yilmaz. Kişinin bunu bilmesi gerekmez.', 'kaihl-yf' ); ?></p></td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="kyf_role"><?php esc_html_e( 'Rol', 'kaihl-yf' ); ?></label></th>
+					<td><select id="kyf_role" name="kyf_role"><?php wp_dropdown_roles( 'editor' ); ?></select>
+					<p class="description"><?php esc_html_e( 'İçerik ekibi için "Editör" önerilir: Forum Ayarları ve bütün listeleri düzenleyebilir, kullanıcı açamaz.', 'kaihl-yf' ); ?></p></td>
+				</tr>
+			</table>
+			<?php submit_button( __( 'Ekip üyesini ekle ve kod oluştur', 'kaihl-yf' ) ); ?>
+		</form>
+	</div>
+	<?php
+}
+
+add_action( 'admin_post_kyf_add_member', function () {
+	if ( ! current_user_can( 'create_users' ) ) {
+		wp_die( esc_html__( 'Bu işlem için yetkiniz yok.', 'kaihl-yf' ) );
+	}
+	check_admin_referer( 'kyf_add_member' );
+	$raw   = isset( $_POST['kyf_login'] ) ? trim( wp_unslash( $_POST['kyf_login'] ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- checked below
+	$login = sanitize_user( $raw, true );
+	$role  = isset( $_POST['kyf_role'] ) ? sanitize_key( wp_unslash( $_POST['kyf_role'] ) ) : 'editor';
+	$back  = function ( $code ) use ( $login ) {
+		wp_safe_redirect( add_query_arg( [ 'page' => 'kyf-add-member', 'kyf_error' => $code, 'login' => rawurlencode( $login ) ], admin_url( 'users.php' ) ) );
+		exit;
+	};
+	if ( '' === $raw ) {
+		$back( 'empty' );
+	}
+	if ( $login !== $raw || ! validate_username( $login ) ) {
+		$back( 'bad' );
+	}
+	if ( username_exists( $login ) ) {
+		$back( 'exists' );
+	}
+	$roles = get_editable_roles();
+	if ( ! isset( $roles[ $role ] ) ) {
+		$back( 'role' );
+	}
+	$user_id = wp_insert_user( [
+		'user_login'   => $login,
+		'user_pass'    => wp_generate_password( 64, true, true ), // never shown; login is by link + code
+		'user_email'   => '',
+		'display_name' => $login,
+		'role'         => $role,
+	] );
+	if ( is_wp_error( $user_id ) ) {
+		$back( 'fail' );
+	}
+	kyf_access_stash( $user_id, kyf_access_generate( $user_id ) );
+	wp_safe_redirect( admin_url( 'users.php' ) );
+	exit;
+} );
+
+// Point WordPress' own "Add New User" button to the simple screen. The full core form stays reachable for administrators.
+add_action( 'admin_head-users.php', function () {
+	if ( ! current_user_can( 'create_users' ) ) {
+		return;
+	}
+	?>
+	<script>document.addEventListener('DOMContentLoaded',function(){var a=document.querySelector('.wrap .page-title-action');if(a&&a.href.indexOf('user-new.php')>-1){a.href=<?php echo wp_json_encode( admin_url( 'users.php?page=kyf-add-member' ) ); ?>;a.textContent=<?php echo wp_json_encode( __( 'Ekip Üyesi Ekle', 'kaihl-yf' ) ); ?>;}});</script>
+	<?php
+} );
+
+/* ---------- users list: "Yeni kod" and "Erişimi kapat" right in the row ---------- */
+
+add_filter( 'user_row_actions', function ( $actions, $user ) {
+	if ( ! current_user_can( 'edit_users' ) ) {
+		return $actions;
+	}
+	$link = function ( $do ) use ( $user ) {
+		return wp_nonce_url( admin_url( 'admin-post.php?action=kyf_access_row&do=' . $do . '&user=' . $user->ID ), 'kyf_access_row_' . $user->ID );
+	};
+	if ( kyf_access_enabled( $user->ID ) ) {
+		$actions['kyf_new']   = '<a href="' . esc_url( $link( 'generate' ) ) . '" onclick="return confirm(' . esc_attr( wp_json_encode( __( 'Yeni bağlantı ve kod oluşturulsun mu? Eskisi hemen geçersiz olur.', 'kaihl-yf' ) ) ) . ')">' . esc_html__( 'Yeni kod', 'kaihl-yf' ) . '</a>';
+		$actions['kyf_close'] = '<a href="' . esc_url( $link( 'disable' ) ) . '" style="color:#b32d2e" onclick="return confirm(' . esc_attr( wp_json_encode( __( 'Bu kişinin bağlantı ve kodla girişi kapatılsın mı?', 'kaihl-yf' ) ) ) . ')">' . esc_html__( 'Erişimi kapat', 'kaihl-yf' ) . '</a>';
+	} else {
+		$actions['kyf_new'] = '<a href="' . esc_url( $link( 'generate' ) ) . '">' . esc_html__( 'Bağlantı ve kod oluştur', 'kaihl-yf' ) . '</a>';
+	}
+	return $actions;
+}, 10, 2 );
+
+add_action( 'admin_post_kyf_access_row', function () {
+	$user_id = isset( $_GET['user'] ) ? absint( $_GET['user'] ) : 0;
+	if ( ! $user_id || ! current_user_can( 'edit_users' ) || ! current_user_can( 'edit_user', $user_id ) ) {
+		wp_die( esc_html__( 'Bu işlem için yetkiniz yok.', 'kaihl-yf' ) );
+	}
+	check_admin_referer( 'kyf_access_row_' . $user_id );
+	$do = isset( $_GET['do'] ) ? sanitize_key( wp_unslash( $_GET['do'] ) ) : '';
+	if ( 'generate' === $do ) {
+		kyf_access_stash( $user_id, kyf_access_generate( $user_id ) );
+	} elseif ( 'disable' === $do ) {
+		kyf_access_disable( $user_id );
+	}
+	wp_safe_redirect( admin_url( 'users.php' ) );
+	exit;
+} );
+
+// Accounts made without an e-mail can still be saved from their profile page.
+add_action( 'user_profile_update_errors', function ( $errors, $update, $user ) {
+	$saved = ( $update && isset( $user->ID ) ) ? get_userdata( $user->ID ) : null;
+	if ( $saved && empty( $user->user_email ) && '' === $saved->user_email ) {
+		$errors->remove( 'empty_email' );
+	}
+}, 10, 3 );

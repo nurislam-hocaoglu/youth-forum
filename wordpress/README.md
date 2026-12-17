@@ -63,18 +63,19 @@ WordPress çıktısı orijinal `index.html` ile eleman eleman karşılaştırıl
 
 ## Ekip girişi: bağlantı + kod
 
-Ekip hesapları **yalnızca yönetim panelinden** açılır; siteden kayıt olmak kapalıdır. Ekip üyeleri şifre kullanmaz, kişiye özel bir bağlantı ve 8 haneli kodla panele girer.
+Ekip hesapları **yalnızca yönetim panelinden** açılır; siteden kayıt olmak kapalıdır. Ekip üyeleri şifre kullanmaz, kişiye özel bir bağlantı ve 6 haneli kısa bir kodla panele girer.
 
 **Yeni hesap açmak**
-1. **Kullanıcılar → Yeni Ekle**: kullanıcı adı, e-posta ve rol girin (içerik ekibi için **Editör** yeterli).
-2. "Kullanıcıya bildirim gönder" kutusunun işaretini kaldırın. "Bu kullanıcı için giriş bağlantısı ve kod oluştur" kutusu işaretli kalsın.
-3. Kaydettikten sonra sayfanın üstünde **giriş bağlantısı**, **kod** ve **gönderilmeye hazır bir mesaj** görünür. Bunlar **yalnızca bir kez** gösterilir; kopyalayıp kişiye iletin.
+1. **Kullanıcılar → Ekip Üyesi Ekle** ekranına girin (Kullanıcılar sayfasındaki üst düğme de buraya gider).
+2. Yalnızca bir **kullanıcı adı** yazın (ör. `ayse.kaya`; Türkçe karakter kullanmayın) ve **rol** seçin. İçerik ekibi için **Editör** önerilir. E-posta, ad soyad ve parola istenmez.
+3. Kaydettikten sonra sayfanın üstünde **giriş bağlantısı**, **6 haneli kod** ve **gönderilmeye hazır bir mesaj** görünür. Bunlar **yalnızca bir kez** gösterilir; kopyalayıp kişiye iletin.
 
-**Giriş:** Kişi bağlantıyı açınca kod istenir. Kod doğruysa kendi rolüyle panele girer; editörler doğrudan Forum Ayarları'na yönlendirilir. Kod tireli ya da tiresiz yazılabilir.
+**Giriş:** Kişi bağlantıyı açınca kod istenir. Kod doğruysa kendi rolüyle panele girer; editörler doğrudan Forum Ayarları'na yönlendirilir.
 
-**Kodu yenilemek veya erişimi kapatmak:** Kullanıcının profilinde **Bağlantı ve kodla giriş → İşlem** kutusundan seçip **Kullanıcıyı güncelle**'ye basın. Yeni kod oluşturulunca eski bağlantı ve kod hemen geçersiz olur, kullanıcının açık oturumları kapanır. Kullanıcılar listesindeki "Bağlantı + kod" sütunu kimin bu yöntemle girdiğini gösterir.
+**Kodu yenilemek veya erişimi kapatmak:** **Kullanıcılar** listesinde kişinin satırının üzerine gelin ve **Yeni kod** ya da **Erişimi kapat** bağlantısına tıklayın. Aynı işlemleri kullanıcının profilindeki **Bağlantı ve kodla giriş → İşlem** kutusundan da yapabilirsiniz. Yeni kod oluşturulunca eski bağlantı ve kod hemen geçersiz olur ve kişinin açık oturumları kapanır.
 
 **Güvenlik**
+- Kod kısa olsa da tek başına işe yaramaz: girebilmek için kişiye özel, tahmin edilemeyen 40 karakterlik bağlantı da gerekir.
 - Bağlantı ve kod veritabanında düz metin olarak değil, yalnızca özetleri (hash) olarak saklanır. Bu yüzden kaybolan bir kod yeniden gösterilemez, yenisi oluşturulur.
 - Kod, yönetici yenileyene veya erişimi kapatana kadar geçerlidir.
 - Bir hesapta 5 hatalı koddan sonra hesap 15 dakika kilitlenir. Bir IP adresinden 20 hatalı denemeden sonra o adres 1 saat bekletilir. Yöneticinin yeni kod oluşturması kilidi kaldırır.
