@@ -61,6 +61,27 @@ WordPress çıktısı orijinal `index.html` ile eleman eleman karşılaştırıl
 
 **Görseller:** Görsel seçilmediğinde sitenin orijinal görseli kullanılır. "Orijinal görsele dön" bağlantısı her zaman ilk hâle döndürür.
 
+## Ekip girişi: bağlantı + kod
+
+Ekip hesapları **yalnızca yönetim panelinden** açılır; siteden kayıt olmak kapalıdır. Ekip üyeleri şifre kullanmaz, kişiye özel bir bağlantı ve 8 haneli kodla panele girer.
+
+**Yeni hesap açmak**
+1. **Kullanıcılar → Yeni Ekle**: kullanıcı adı, e-posta ve rol girin (içerik ekibi için **Editör** yeterli).
+2. "Kullanıcıya bildirim gönder" kutusunun işaretini kaldırın. "Bu kullanıcı için giriş bağlantısı ve kod oluştur" kutusu işaretli kalsın.
+3. Kaydettikten sonra sayfanın üstünde **giriş bağlantısı**, **kod** ve **gönderilmeye hazır bir mesaj** görünür. Bunlar **yalnızca bir kez** gösterilir; kopyalayıp kişiye iletin.
+
+**Giriş:** Kişi bağlantıyı açınca kod istenir. Kod doğruysa kendi rolüyle panele girer; editörler doğrudan Forum Ayarları'na yönlendirilir. Kod tireli ya da tiresiz yazılabilir.
+
+**Kodu yenilemek veya erişimi kapatmak:** Kullanıcının profilinde **Bağlantı ve kodla giriş → İşlem** kutusundan seçip **Kullanıcıyı güncelle**'ye basın. Yeni kod oluşturulunca eski bağlantı ve kod hemen geçersiz olur, kullanıcının açık oturumları kapanır. Kullanıcılar listesindeki "Bağlantı + kod" sütunu kimin bu yöntemle girdiğini gösterir.
+
+**Güvenlik**
+- Bağlantı ve kod veritabanında düz metin olarak değil, yalnızca özetleri (hash) olarak saklanır. Bu yüzden kaybolan bir kod yeniden gösterilemez, yenisi oluşturulur.
+- Kod, yönetici yenileyene veya erişimi kapatana kadar geçerlidir.
+- Bir hesapta 5 hatalı koddan sonra hesap 15 dakika kilitlenir. Bir IP adresinden 20 hatalı denemeden sonra o adres 1 saat bekletilir. Yöneticinin yeni kod oluşturması kilidi kaldırır.
+- Bu yöntemle giren (yönetici olmayan) hesaplarda şifreyle giriş, şifre sıfırlama ve uygulama şifreleri kapalıdır.
+- **Yönetici (Administrator) hesapları her zaman şifreyle de girebilir**, böylece kimse panelin dışında kalmaz.
+- Bağlantı ve kod HTTPS üzerinden iletilmelidir; canlı sitede SSL sertifikası açık olmalıdır.
+
 ### Bilerek sabit bırakılanlar
 
 Bunlar içerik değil tasarımın parçası olduğu için panelden değiştirilmez: hero'daki kartal çizimi ve 3D yuvarlak masa animasyonu, dekoratif SVG simgeler, renkler ve yazı tipleri, ekran okuyucu etiketleri (ör. "Skip to content", "Open menu") ve "Copy/Copied" gibi düğme mikro metinleri. Konum bölümündeki çizim krokinin yerine panelden bir harita görseli yüklenebilir.
