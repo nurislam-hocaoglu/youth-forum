@@ -1,0 +1,100 @@
+# KAIHL Youth Forum — WordPress
+
+Bu klasör, kök dizindeki statik sitenin (`index.html`, `styles.css`, `app.js` …) **birebir aynısını** WordPress üzerinde çalıştırır ve sitedeki bütün içeriği yönetim panelinden düzenlenebilir yapar. Kök dizindeki HTML projesine dokunulmamıştır; WordPress dosyalarının hepsi burada durur.
+
+```
+wordpress/
+├── themes/kaihl-youth-forum/   # Görünüm: orijinal HTML'in PHP şablonları + orijinal CSS/JS/görseller
+├── plugins/kaihl-yf-core/      # İçerik: panel menüleri, içerik türleri, ilk kurulum verisi
+└── tools/                      # Geliştirici betikleri (karşılaştırma, veri çıkarma)
+```
+
+- **Tema** sadece görünümden sorumludur. `styles.css` ve `chamber.css` orijinalin aynısıdır. JS dosyalarında yalnızca tarih, görsel yolu ve iki küçük metnin WordPress'ten okunması için 4 satır değişmiştir.
+- **Eklenti** içerikten sorumludur. Tema değişse bile içerikler kaybolmaz.
+
+## Doğrulama
+
+WordPress çıktısı orijinal `index.html` ile eleman eleman karşılaştırıldı (`tools/compare_dom.py`): 1076 düğümün tamamı aynı, fark 0. Masaüstü (1440 px) ve telefon (390 px) ekran görüntüleri bütün bölümlerde ve komite detay penceresinde piksel düzeyinde aynı.
+
+## LocalWP'de kurulum (Mac)
+
+1. LocalWP'de yeni bir site oluşturun (PHP 8.1+ önerilir).
+2. Terminalde temayı ve eklentiyi siteye **sembolik bağlantı** ile ekleyin. Böylece repo tek kaynak olur ve yaptığınız değişiklikler doğrudan sitede görünür:
+   ```bash
+   REPO=~/path/to/youth-forum          # reponun bulunduğu klasör
+   SITE=~/"Local Sites"/youth-forum/app/public/wp-content
+   ln -s "$REPO/wordpress/themes/kaihl-youth-forum" "$SITE/themes/kaihl-youth-forum"
+   ln -s "$REPO/wordpress/plugins/kaihl-yf-core"    "$SITE/plugins/kaihl-yf-core"
+   ```
+3. WordPress panelinde: **Görünüm → Temalar → KAIHL Youth Forum → Etkinleştir**.
+4. **Eklentiler → KAIHL Youth Forum — İçerik Yönetimi → Etkinleştir.** İlk etkinleştirmede mevcut sitenin bütün içeriği (10 komite, liderler, iletişim kartları, SSS, sponsorlar) ve iki menü otomatik olarak panele aktarılır. Site, orijinalin aynısı olarak açılır.
+5. Panel dili: **Ayarlar → Genel → Site Dili = English (US)** (ziyaretçiler İngilizce görür). Her yönetici **Kullanıcılar → Profil → Dil = Türkçe** seçerek paneli Türkçe kullanır.
+
+> Eklenti temadan önce etkinleştirildiyse menüler oluşmamış olabilir. **Youth Forum → Forum Ayarları → Araçlar → Eksik içeriği içe aktar** düğmesi eksik olanları tamamlar; var olan hiçbir kaydı değiştirmez.
+
+## Hangi içerik nereden düzenlenir?
+
+| Sitede | Panelde |
+|---|---|
+| Amblem, logo yazısı, sekme başlığı, açıklama, açılır menü başlığı ve alt satırı | Youth Forum → Forum Ayarları → **Genel ve Menü** |
+| Menü bağlantıları (isim, adres, alt yazı) | Görünüm → Menüler → **Ana Menü** (isim = menü öğesi adı, alt yazı = "Açıklama" alanı) |
+| Geri sayım tarihi ve saati, saat dilimi, bitiş tarihi, "2–4 April 2027" metni, geri sayım etiketleri | Forum Ayarları → **Etkinlik ve Geri Sayım** |
+| Hero başlığı, yıl, slogan, "Apply now" butonu | Forum Ayarları → **Ana Sayfa Girişi** |
+| Liderler başlığı | Forum Ayarları → Ana Sayfa Girişi |
+| Lider adı, görevi, fotoğrafı (ekle/sil/sırala) | Youth Forum → **Liderler** |
+| "Ideas Meet / In Dialogue", giriş metni, ilkeler, yan not | Forum Ayarları → **Youth Forum Bölümü** |
+| Gündem başlığı, açıklaması, kürsü yazısı, alt satır, mobil ipucu | Forum Ayarları → **Gündem (Komiteler)** |
+| Komite adı, öneki, gündem konusu, açıklaması, ekip, illüstrasyon (ekle/sil/sırala) | Youth Forum → **Komiteler** |
+| Konum başlığı, mekân, adres, ulaşım, butonlar, harita bağlantısı ve görseli | Forum Ayarları → **Konum** |
+| İletişim başlığı ve açıklaması, SSS başlığı | Forum Ayarları → **İletişim ve SSS** |
+| İletişim kartları (e-posta veya bağlantı; ekle/sil/sırala) | Youth Forum → **İletişim Kartları** |
+| Kart grupları ("Forum Inboxes", "Social", "Organising Team"), sırası, sütun sayısı | Youth Forum → **İletişim Grupları** |
+| SSS soruları ve cevapları (ekle/sil/sırala) | Youth Forum → **SSS** |
+| Başvuru/duyuru bölümü ("Stay Tuned"): başlık, duyuru metni, buton | Forum Ayarları → **Başvuru / Duyuru** |
+| Footer metinleri, Instagram | Forum Ayarları → **Footer** ve **Genel ve Menü** |
+| Footer bağlantıları | Görünüm → Menüler → **Footer Menü** |
+| Sponsor logoları, adları, isteğe bağlı bağlantıları (ekle/sil/sırala) | Youth Forum → **Sponsorlar** |
+
+**Sıralama:** Liste öğelerinin düzenleme ekranında sağdaki **Sıralama → Sıra** kutusundaki küçük sayı önce gösterilir. Komite numaraları (01, 02 …) bu sıraya göre otomatik verilir.
+
+**Yer tutucular:** Metinlerde `{count}` komite sayısıyla, `{date}` etkinlik tarihi metniyle otomatik değiştirilir (ör. footer'daki "{count} cases").
+
+**Görseller:** Görsel seçilmediğinde sitenin orijinal görseli kullanılır. "Orijinal görsele dön" bağlantısı her zaman ilk hâle döndürür.
+
+### Bilerek sabit bırakılanlar
+
+Bunlar içerik değil tasarımın parçası olduğu için panelden değiştirilmez: hero'daki kartal çizimi ve 3D yuvarlak masa animasyonu, dekoratif SVG simgeler, renkler ve yazı tipleri, ekran okuyucu etiketleri (ör. "Skip to content", "Open menu") ve "Copy/Copied" gibi düğme mikro metinleri. Konum bölümündeki çizim krokinin yerine panelden bir harita görseli yüklenebilir.
+
+### Dikkat edilmesi gerekenler
+
+- **Komite sayısı:** Telefondaki koltuk yayı 10 koltuğa göre çizilmiştir (her koltuk 20°). 10'dan fazla komite eklenirse mobil koltuk haritası taşar.
+- **Menüye yeni bağlantı:** Menü bağlantıları sayfadaki bölümlere (`#top`, `#forum`, `#agenda`, `#location`, `#contact`, `#faq`, `#apply`) gitmelidir. Sitenin sayfa geçiş sistemi yalnızca bu bölümleri tanır.
+- **Yer tutucu e-posta:** "Applications & other" kartındaki `applications@kaihlyouthforum.example` adresi orijinal sitede de yer tutucudur; yayına almadan önce İletişim Kartları'ndan güncelleyin.
+- **Tek sayfa:** Site tek sayfadır. Tema, başka bir adrese gelen ziyaretçiyi ana sayfaya yönlendirir. Yeni bölüm, sayfa veya menü öğesi oluşturmaz.
+
+## Orijinal dosyalarla senkron
+
+Temadaki `styles.css`, `chamber.css` ve `assets/` dosyaları kökteki dosyaların kopyasıdır. Kökte tasarım değişikliği yapılırsa aynı değişiklik temaya da kopyalanmalıdır. JS dosyalarında yalnızca şu satırlar farklıdır:
+
+| Dosya | Değişiklik |
+|---|---|
+| `app.js` | `EVENT_DATE` ayarlardan okunur; kartal SVG'sinin yolu tema klasöründen alınır |
+| `chamber.js` | "Swipe the cards or tap a seat" ipucu ayarlardan okunur |
+| `agenda-sheet.js` | Detay penceresindeki "Case" etiketi ayarlardan okunur |
+
+`tools/compare_dom.py` ile WordPress çıktısının orijinalle aynı kaldığı her zaman kontrol edilebilir:
+
+```bash
+curl -s http://youth-forum.local/ > /tmp/wp.html
+python3 wordpress/tools/compare_dom.py index.html /tmp/wp.html   # beautifulsoup4 gerekir
+```
+
+## Hosting'e taşıma
+
+Kodda sabit adres veya sabit dosya yolu yoktur. Eklenti dışında başka bir eklentiye (ACF vb.) ihtiyaç yoktur.
+
+1. **Yalnızca kod:** `themes/kaihl-youth-forum` ve `plugins/kaihl-yf-core` klasörlerini ayrı ayrı zip'leyip hosting'deki WordPress'e **Tema/Eklenti yükle** ile kurun. İlk etkinleştirmede orijinal içerik otomatik gelir.
+2. **İçerikle birlikte:** LocalWP'de siteye sağ tıklayıp **Export** ile ya da All-in-One WP Migration / Duplicator ile bütün siteyi taşıyın. Veritabanındaki adresler bu araçlarla otomatik güncellenir.
+3. Taşımadan sonra **Ayarlar → Kalıcı Bağlantılar → Kaydet** demek yeterlidir.
+
+Gereksinimler: WordPress 6.4+, PHP 7.4+ (8.1+ önerilir).

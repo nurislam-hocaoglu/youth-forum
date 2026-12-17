@@ -1,0 +1,9 @@
+/* Loaded only for logged-in users who see the WordPress toolbar. Visitors never get this file. */
+.admin-bar .site-header { top: 32px; }
+@media screen and (max-width: 782px) {
+  .admin-bar .site-header { top: 46px; }
+}
+@media screen and (max-width: 600px) {
+  /* the toolbar scrolls away on phones */
+  #wpadminbar { position: absolute; }
+}

@@ -1,0 +1,4 @@
+.kyf-settings .form-table th { width: 260px; }
+.kyf-image__preview { display: block; max-width: 220px; max-height: 140px; padding: 6px; background: #f0f0f1; border: 1px solid #dcdcde; border-radius: 4px; }
+.kyf-image__preview[hidden] { display: none; }
+.kyf-settings .notice.inline { margin: 16px 0 0; }

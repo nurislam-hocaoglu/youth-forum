@@ -1,0 +1,187 @@
+<?php
+/**
+ * First-run import: fills the admin with the original site's content, so a fresh install
+ * shows exactly the current site. Only empty lists are filled; nothing is ever overwritten.
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/** Original navigation (used for the first menus and when no menu is assigned). */
+function kyf_default_menu( $location ) {
+	if ( 'footer' === $location ) {
+		return [
+			[ 'Forum', '#forum', '' ],
+			[ 'Agenda', '#agenda', '' ],
+			[ 'Location', '#location', '' ],
+			[ 'Contact', '#contact', '' ],
+			[ 'FAQ', '#faq', '' ],
+		];
+	}
+	return [
+		[ 'Home', '#top', 'Countdown' ],
+		[ 'Youth Forum', '#forum', 'About the forum' ],
+		[ 'Agenda', '#agenda', 'Ten cases' ],
+		[ 'Location', '#location', 'Getting here' ],
+		[ 'Contact', '#contact', 'Write to the team' ],
+		[ 'FAQ', '#faq', 'Questions' ],
+	];
+}
+
+function kyf_seed_data() {
+	return require KYF_DIR . 'data/seed.php';
+}
+
+function kyf_type_is_empty( $type ) {
+	return ! get_posts( [ 'post_type' => $type, 'post_status' => 'any', 'numberposts' => 1, 'fields' => 'ids' ] );
+}
+
+function kyf_insert( $type, $order, $title, $content = '', $meta = [] ) {
+	$id = wp_insert_post( [
+		'post_type'    => $type,
+		'post_status'  => 'publish',
+		'post_title'   => $title,
+		'post_content' => $content,
+		'menu_order'   => $order,
+	], true );
+	if ( is_wp_error( $id ) ) {
+		return 0;
+	}
+	foreach ( $meta as $key => $value ) {
+		update_post_meta( $id, '_kyf_asset' === $key ? $key : 'kyf_' . $key, $value );
+	}
+	return $id;
+}
+
+/** Fills every empty list. Returns how many items were created. */
+function kyf_seed_content() {
+	$data    = kyf_seed_data();
+	$created = 0;
+
+	if ( kyf_type_is_empty( 'kyf_committee' ) ) {
+		foreach ( $data['committees'] as $i => $c ) {
+			$created += (bool) kyf_insert( 'kyf_committee', $i + 1, $c['title'], $c['content'], [
+				'prefix' => $c['prefix'],
+				'topic'  => $c['topic'],
+				'team'   => $c['team'],
+			] );
+		}
+	}
+	if ( kyf_type_is_empty( 'kyf_leader' ) ) {
+		foreach ( $data['leaders'] as $i => $l ) {
+			$created += (bool) kyf_insert( 'kyf_leader', $i + 1, $l['title'], '', [ 'role' => $l['role'], '_kyf_asset' => $l['asset'] ] );
+		}
+	}
+	if ( kyf_type_is_empty( 'kyf_faq' ) ) {
+		foreach ( $data['faq'] as $i => $f ) {
+			$created += (bool) kyf_insert( 'kyf_faq', $i + 1, $f['title'], $f['content'] );
+		}
+	}
+	if ( kyf_type_is_empty( 'kyf_partner' ) ) {
+		foreach ( $data['partners'] as $i => $p ) {
+			$created += (bool) kyf_insert( 'kyf_partner', $i + 1, $p['title'], '', [ 'url' => '', '_kyf_asset' => $p['asset'] ] );
+		}
+	}
+	if ( kyf_type_is_empty( 'kyf_contact' ) ) {
+		$n = 0;
+		foreach ( $data['contact_groups'] as $g => $group ) {
+			$term = term_exists( $group['title'], 'kyf_contact_group' );
+			if ( ! $term ) {
+				$term = wp_insert_term( $group['title'], 'kyf_contact_group' );
+			}
+			if ( is_wp_error( $term ) ) {
+				continue;
+			}
+			$term_id = (int) $term['term_id'];
+			update_term_meta( $term_id, 'kyf_order', $g + 1 );
+			update_term_meta( $term_id, 'kyf_columns', $group['columns'] );
+			foreach ( $group['items'] as $item ) {
+				$id = kyf_insert( 'kyf_contact', ++$n, $item['title'], '', [
+					'person'      => $item['person'],
+					'kind'        => $item['kind'],
+					'email'       => isset( $item['email'] ) ? $item['email'] : '',
+					'url'         => isset( $item['url'] ) ? $item['url'] : '',
+					'label'       => isset( $item['label'] ) ? $item['label'] : '',
+					'icon'        => $item['icon'],
+					'action_long' => $item['action_long'],
+					'action_text' => $item['action_text'],
+				] );
+				if ( $id ) {
+					wp_set_object_terms( $id, $term_id, 'kyf_contact_group' );
+					$created++;
+				}
+			}
+		}
+	}
+	update_option( 'kyf_seeded', KYF_VERSION );
+	return $created;
+}
+
+/** Creates the two menus with the original links and assigns them, if the theme has no menus yet. */
+function kyf_seed_menus() {
+	$registered = get_registered_nav_menus();
+	if ( ! isset( $registered['primary'], $registered['footer'] ) ) {
+		return; // the Youth Forum theme is not active
+	}
+	$locations = get_theme_mod( 'nav_menu_locations', [] );
+	$names     = [ 'primary' => __( 'Ana Menü', 'kaihl-yf' ), 'footer' => __( 'Footer Menü', 'kaihl-yf' ) ];
+	foreach ( $names as $location => $name ) {
+		if ( ! empty( $locations[ $location ] ) && wp_get_nav_menu_object( $locations[ $location ] ) ) {
+			continue;
+		}
+		$menu = wp_get_nav_menu_object( $name );
+		$menu_id = $menu ? $menu->term_id : wp_create_nav_menu( $name );
+		if ( is_wp_error( $menu_id ) ) {
+			continue;
+		}
+		if ( ! $menu ) {
+			foreach ( kyf_default_menu( $location ) as $i => $item ) {
+				wp_update_nav_menu_item( $menu_id, 0, [
+					'menu-item-title'       => $item[0],
+					'menu-item-url'         => $item[1],
+					'menu-item-description' => $item[2],
+					'menu-item-type'        => 'custom',
+					'menu-item-status'      => 'publish',
+					'menu-item-position'    => $i + 1,
+				] );
+			}
+		}
+		$locations[ $location ] = $menu_id;
+	}
+	set_theme_mod( 'nav_menu_locations', $locations );
+}
+add_action( 'kyf_theme_activated', 'kyf_seed_menus' );
+
+/* ---------- Araçlar tab ---------- */
+
+function kyf_render_tools_tab() {
+	$labels = [];
+	foreach ( kyf_post_types() as $type => $def ) {
+		$count    = wp_count_posts( $type );
+		$labels[] = sprintf( '%s: %d', $def['plural'], (int) $count->publish );
+	}
+	?>
+	<h2><?php esc_html_e( 'Orijinal içeriği içe aktar', 'kaihl-yf' ); ?></h2>
+	<p><?php esc_html_e( 'Mevcut statik sitedeki komiteleri, liderleri, iletişim kartlarını, SSS\'yi, sponsorları ve menüleri yönetim paneline aktarır. Yalnızca boş listeler doldurulur; var olan hiçbir kayıt değiştirilmez veya silinmez.', 'kaihl-yf' ); ?></p>
+	<p><strong><?php esc_html_e( 'Şu anki kayıtlar:', 'kaihl-yf' ); ?></strong> <?php echo esc_html( implode( ' · ', $labels ) ); ?></p>
+	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+		<input type="hidden" name="action" value="kyf_seed">
+		<?php wp_nonce_field( 'kyf_seed' ); ?>
+		<?php submit_button( __( 'Eksik içeriği içe aktar', 'kaihl-yf' ), 'secondary' ); ?>
+	</form>
+	<?php
+}
+
+add_action( 'admin_post_kyf_seed', function () {
+	if ( ! current_user_can( 'edit_pages' ) ) {
+		wp_die( esc_html__( 'Bu işlem için yetkiniz yok.', 'kaihl-yf' ) );
+	}
+	check_admin_referer( 'kyf_seed' );
+	$created = kyf_seed_content();
+	if ( current_user_can( 'edit_theme_options' ) ) {
+		kyf_seed_menus();
+	}
+	add_settings_error( KYF_OPTION, 'kyf-seeded', sprintf( /* translators: %d: number of items */ __( '%d kayıt içe aktarıldı.', 'kaihl-yf' ), $created ), 'success' );
+	set_transient( 'settings_errors', get_settings_errors(), 30 );
+	wp_safe_redirect( admin_url( 'admin.php?page=kyf&tab=tools&settings-updated=1' ) );
+	exit;
+} );

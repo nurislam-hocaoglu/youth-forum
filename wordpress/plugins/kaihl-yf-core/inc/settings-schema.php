@@ -1,0 +1,148 @@
+<?php
+/**
+ * "Forum Ayarları" fields: one entry per single piece of text or image on the site.
+ * Defaults are the exact content of the original static site (English, as shown to visitors).
+ * Labels are Turkish because the admin team works in Turkish.
+ *
+ * Placeholders usable in text fields: {count} = number of committees, {date} = event date text.
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+function kyf_settings_schema() {
+	return [
+		'general'  => [
+			'title'  => __( 'Genel ve Menü', 'kaihl-yf' ),
+			'fields' => [
+				'emblem'          => [ 'image', __( 'Amblem (header ve footer logosu)', 'kaihl-yf' ), 'assets/yf-emblem.png' ],
+				'wordmark_strong' => [ 'text', __( 'Logo yazısı — kalın kısım', 'kaihl-yf' ), 'KAIHL' ],
+				'wordmark_rest'   => [ 'text', __( 'Logo yazısı — ikinci satır', 'kaihl-yf' ), 'YOUTH FORUM' ],
+				'doc_title'       => [ 'text', __( 'Tarayıcı sekmesindeki başlık', 'kaihl-yf' ), "KAIHL Youth Forum '27" ],
+				'meta_description'=> [ 'textarea', __( 'Arama motoru açıklaması', 'kaihl-yf' ), 'KAIHL Youth Forum brings high-school students together to debate current issues, exchange ideas, and develop shared solutions.' ],
+				'nav_heading'     => [ 'text', __( 'Açılır menü başlığı', 'kaihl-yf' ), "KAIHL Youth Forum '27" ],
+				'nav_days_suffix' => [ 'text', __( 'Menü altı: gün sayacının yanındaki metin', 'kaihl-yf' ), 'days to go' ],
+				'nav_email'       => [ 'text', __( 'Menü altı: e-posta', 'kaihl-yf' ), 'kaihlyouthforum@gmail.com' ],
+				'instagram_url'   => [ 'url', __( 'Instagram bağlantısı (footer)', 'kaihl-yf' ), 'https://www.instagram.com/kaihlyouthforum/' ],
+				'instagram_handle'=> [ 'text', __( 'Instagram kullanıcı adı (footer)', 'kaihl-yf' ), '@kaihlyouthforum' ],
+			],
+		],
+		'event'    => [
+			'title'  => __( 'Etkinlik ve Geri Sayım', 'kaihl-yf' ),
+			'note'   => __( 'Geri sayım, başlangıç tarihi ve saatine göre çalışır. Tarih metni (ör. "2–4 April 2027") ana sayfa, başvuru bölümü ve footer\'da otomatik oluşturulur.', 'kaihl-yf' ),
+			'fields' => [
+				'event_start_date' => [ 'date', __( 'Başlangıç tarihi', 'kaihl-yf' ), '2027-04-02' ],
+				'event_start_time' => [ 'time', __( 'Başlangıç saati (geri sayım bu ana göre)', 'kaihl-yf' ), '09:00' ],
+				'event_utc_offset' => [ 'text', __( 'Saat dilimi (UTC farkı, Türkiye için +03:00)', 'kaihl-yf' ), '+03:00' ],
+				'event_end_date'   => [ 'date', __( 'Bitiş tarihi', 'kaihl-yf' ), '2027-04-04' ],
+				'event_date_text'  => [ 'text', __( 'Tarih metni (boş bırakılırsa otomatik oluşturulur)', 'kaihl-yf' ), '' ],
+				'countdown_days'   => [ 'text', __( 'Geri sayım: "gün" etiketi', 'kaihl-yf' ), 'days' ],
+				'countdown_hours'  => [ 'text', __( 'Geri sayım: "saat" etiketi', 'kaihl-yf' ), 'hours' ],
+				'countdown_minutes'=> [ 'text', __( 'Geri sayım: "dakika" etiketi', 'kaihl-yf' ), 'minutes' ],
+				'countdown_seconds'=> [ 'text', __( 'Geri sayım: "saniye" etiketi', 'kaihl-yf' ), 'seconds' ],
+			],
+		],
+		'hero'     => [
+			'title'  => __( 'Ana Sayfa Girişi', 'kaihl-yf' ),
+			'fields' => [
+				'hero_eyebrow'     => [ 'text', __( 'Üst küçük başlık', 'kaihl-yf' ), 'KAIHL · Youth Forum' ],
+				'hero_title'       => [ 'text', __( 'Ana başlık', 'kaihl-yf' ), 'Youth Forum' ],
+				'hero_year'        => [ 'text', __( 'Ana başlık — yıl', 'kaihl-yf' ), "'27" ],
+				'hero_slogan_1'    => [ 'text', __( 'Slogan — 1. kısım', 'kaihl-yf' ), 'Reframing Systems,' ],
+				'hero_slogan_2'    => [ 'text', __( 'Slogan — 2. kısım', 'kaihl-yf' ), 'Redefining Futures' ],
+				'hero_button_text' => [ 'text', __( 'Buton metni', 'kaihl-yf' ), 'Apply now' ],
+				'hero_button_url'  => [ 'url', __( 'Buton bağlantısı', 'kaihl-yf' ), '#apply' ],
+				'leaders_title'    => [ 'text', __( 'Liderler bölümü başlığı', 'kaihl-yf' ), 'Leadership' ],
+			],
+		],
+		'forum'    => [
+			'title'  => __( 'Youth Forum Bölümü', 'kaihl-yf' ),
+			'fields' => [
+				'forum_title_1'    => [ 'text', __( 'Başlık — 1. satır', 'kaihl-yf' ), 'Ideas Meet' ],
+				'forum_title_2'    => [ 'text', __( 'Başlık — 2. satır (vurgulu)', 'kaihl-yf' ), 'In Dialogue' ],
+				'forum_lead'       => [ 'textarea', __( 'Giriş paragrafı', 'kaihl-yf' ), 'KAIHL Youth Forum brings high-school students together to examine current issues from different perspectives, exchange ideas, and work toward shared solutions.' ],
+				'forum_principles' => [ 'lines', __( 'İlkeler (her satıra bir ilke; numaralar otomatik)', 'kaihl-yf' ), "Debate\nListen\nBuild together" ],
+				'forum_note'       => [ 'textarea', __( 'Yan not', 'kaihl-yf' ), 'A respectful space for debate, open to different perspectives.' ],
+				'forum_note_sign'  => [ 'text', __( 'Yan not imzası', 'kaihl-yf' ), 'KAIHL Youth Forum' ],
+			],
+		],
+		'agenda'   => [
+			'title'  => __( 'Gündem (Komiteler)', 'kaihl-yf' ),
+			'note'   => __( 'Komitelerin kendisi "Komiteler" menüsünden eklenir ve düzenlenir.', 'kaihl-yf' ),
+			'fields' => [
+				'agenda_title'        => [ 'text', __( 'Bölüm başlığı', 'kaihl-yf' ), 'Case Agendas' ],
+				'agenda_lead'         => [ 'textarea', __( 'Bölüm açıklaması', 'kaihl-yf' ), 'Ten cases, from historical turning points to contemporary crises.' ],
+				'agenda_chair_title'  => [ 'text', __( 'Ortadaki kürsü yazısı (sayı otomatik)', 'kaihl-yf' ), 'Cases, One Forum' ],
+				'agenda_bottom_left'  => [ 'text', __( 'Alt satır — sol', 'kaihl-yf' ), '{count} cases' ],
+				'agenda_bottom_right' => [ 'text', __( 'Alt satır — sağ', 'kaihl-yf' ), 'One forum, many perspectives' ],
+				'agenda_hint'         => [ 'text', __( 'Mobil ipucu metni', 'kaihl-yf' ), 'Swipe the cards or tap a seat' ],
+				'agenda_case_label'   => [ 'text', __( 'Detay penceresindeki etiket ("Case 01")', 'kaihl-yf' ), 'Case' ],
+			],
+		],
+		'location' => [
+			'title'  => __( 'Konum', 'kaihl-yf' ),
+			'fields' => [
+				'location_title'         => [ 'text', __( 'Bölüm başlığı', 'kaihl-yf' ), 'Getting Here' ],
+				'location_lead'          => [ 'textarea', __( 'Bölüm açıklaması', 'kaihl-yf' ), 'The forum takes place at our school in Kartal, on Istanbul’s Asian side.' ],
+				'location_kicker'        => [ 'text', __( 'Küçük etiket', 'kaihl-yf' ), 'Venue' ],
+				'location_name'          => [ 'text', __( 'Mekân adı', 'kaihl-yf' ), 'Kartal Anadolu İmam Hatip Lisesi' ],
+				'location_address'       => [ 'lines', __( 'Adres (her satır ayrı satırda görünür)', 'kaihl-yf' ), "Esentepe, Pamuk Sk. No:3\n34870 Kartal / İstanbul" ],
+				'location_transit_title' => [ 'text', __( 'Ulaşım başlığı', 'kaihl-yf' ), 'By Public Transport' ],
+				'location_transit_text'  => [ 'textarea', __( 'Ulaşım metni', 'kaihl-yf' ), 'There is an İETT bus stop right behind the school. From Kartal Marmaray station, take the KM34 bus. You can also get off at Başak Marmaray station and take the Esenkent minibus to the stop nearby.' ],
+				'location_btn1_text'     => [ 'text', __( '1. buton metni', 'kaihl-yf' ), 'Directions by transit' ],
+				'location_btn1_url'      => [ 'url', __( '1. buton bağlantısı', 'kaihl-yf' ), 'https://www.google.com/maps/dir/?api=1&destination=Kartal+Anadolu+%C4%B0mam+Hatip+Lisesi,+Pamuk+Sk.+No:3,+34870+Kartal,+%C4%B0stanbul&travelmode=transit' ],
+				'location_btn2_text'     => [ 'text', __( '2. buton metni', 'kaihl-yf' ), 'Open in Google Maps' ],
+				'location_btn2_url'      => [ 'url', __( '2. buton bağlantısı', 'kaihl-yf' ), 'https://www.google.com/maps/search/?api=1&query=Kartal+Anadolu+%C4%B0mam+Hatip+Lisesi,+Pamuk+Sk.+No:3,+34870+Kartal,+%C4%B0stanbul' ],
+				'location_map_url'       => [ 'url', __( 'Harita kartının bağlantısı', 'kaihl-yf' ), 'https://www.google.com/maps/search/?api=1&query=Kartal+Anadolu+%C4%B0mam+Hatip+Lisesi,+Pamuk+Sk.+No:3,+34870+Kartal,+%C4%B0stanbul' ],
+				'location_map_label'     => [ 'text', __( 'Harita kartı üzerindeki yazı', 'kaihl-yf' ), 'Kartal Anadolu İmam Hatip Lisesi' ],
+				'location_map_image'     => [ 'image', __( 'Harita görseli (boş bırakılırsa mevcut çizim kroki kullanılır)', 'kaihl-yf' ), '' ],
+			],
+		],
+		'contact'  => [
+			'title'  => __( 'İletişim ve SSS', 'kaihl-yf' ),
+			'note'   => __( 'İletişim kartları "İletişim Kartları", sorular "SSS" menüsünden yönetilir.', 'kaihl-yf' ),
+			'fields' => [
+				'contact_title' => [ 'text', __( 'İletişim başlığı', 'kaihl-yf' ), 'Contact' ],
+				'contact_lead'  => [ 'textarea', __( 'İletişim açıklaması', 'kaihl-yf' ), 'Write directly to the forum or to the person you need.' ],
+				'faq_title'     => [ 'text', __( 'SSS başlığı', 'kaihl-yf' ), 'Frequently Asked Questions' ],
+			],
+		],
+		'apply'    => [
+			'title'  => __( 'Başvuru / Duyuru', 'kaihl-yf' ),
+			'note'   => __( 'Ana sayfadaki "Apply now" butonunun açtığı bölüm. Başvuru duyuruları buradan güncellenir.', 'kaihl-yf' ),
+			'fields' => [
+				'apply_kicker'       => [ 'text', __( 'Küçük etiket', 'kaihl-yf' ), 'Applications' ],
+				'apply_title'        => [ 'text', __( 'Başlık', 'kaihl-yf' ), 'Stay' ],
+				'apply_title_accent' => [ 'text', __( 'Başlık — vurgulu kısım', 'kaihl-yf' ), 'Tuned' ],
+				'apply_lead'         => [ 'textarea', __( 'Duyuru metni', 'kaihl-yf' ), "Applications for KAIHL Youth Forum '27 will open soon. The application form and requirements will be shared here." ],
+				'apply_button_text'  => [ 'text', __( 'Buton metni', 'kaihl-yf' ), 'Explore the agenda' ],
+				'apply_button_url'   => [ 'url', __( 'Buton bağlantısı', 'kaihl-yf' ), '#agenda' ],
+			],
+		],
+		'footer'   => [
+			'title'  => __( 'Footer', 'kaihl-yf' ),
+			'note'   => __( 'Footer bağlantıları Görünüm → Menüler altındaki "Footer" menüsünden, sponsor logoları "Sponsorlar" menüsünden yönetilir.', 'kaihl-yf' ),
+			'fields' => [
+				'footer_title'      => [ 'text', __( 'Marka adı', 'kaihl-yf' ), 'KAIHL Youth Forum' ],
+				'footer_tagline'    => [ 'text', __( 'Marka alt yazısı', 'kaihl-yf' ), 'Ten cases, one forum' ],
+				'footer_explore'    => [ 'text', __( 'Bağlantılar sütunu başlığı', 'kaihl-yf' ), 'Explore' ],
+				'footer_conference' => [ 'text', __( 'Konferans sütunu başlığı', 'kaihl-yf' ), 'Conference' ],
+				'footer_conf_lines' => [ 'lines', __( 'Konferans sütunu satırları', 'kaihl-yf' ), "{date}\n{count} cases" ],
+				'footer_follow'     => [ 'text', __( 'Takip başlığı', 'kaihl-yf' ), 'Follow' ],
+				'footer_partners'   => [ 'text', __( 'Sponsorlar başlığı', 'kaihl-yf' ), 'Partners & Sponsors' ],
+				'footer_bottom'     => [ 'text', __( 'En alt satır', 'kaihl-yf' ), "KAIHL Youth Forum '27" ],
+			],
+		],
+	];
+}
+
+/** Flat list: key => [type, label, default]. */
+function kyf_settings_fields() {
+	static $flat = null;
+	if ( null === $flat ) {
+		$flat = [];
+		foreach ( kyf_settings_schema() as $tab ) {
+			$flat += $tab['fields'];
+		}
+	}
+	return $flat;
+}

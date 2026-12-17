@@ -1,0 +1,40 @@
+<?php
+/**
+ * Plugin Name:       KAIHL Youth Forum — İçerik Yönetimi
+ * Description:       Youth Forum sitesindeki bütün metin ve görselleri yönetim panelinden düzenlenebilir yapar: Forum Ayarları, Komiteler, Liderler, İletişim Kartları, SSS ve Sponsorlar.
+ * Version:           1.0.0
+ * Requires at least: 6.4
+ * Requires PHP:      7.4
+ * Author:            KAIHL Youth Forum
+ * Text Domain:       kaihl-yf
+ * Domain Path:       /languages
+ * License:           GPL-2.0-or-later
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+define( 'KYF_VERSION', '1.0.0' );
+define( 'KYF_DIR', plugin_dir_path( __FILE__ ) );
+define( 'KYF_URL', plugin_dir_url( __FILE__ ) );
+
+require KYF_DIR . 'inc/settings-schema.php';
+require KYF_DIR . 'inc/settings.php';
+require KYF_DIR . 'inc/post-types.php';
+require KYF_DIR . 'inc/meta-boxes.php';
+require KYF_DIR . 'inc/seed.php';
+
+add_action( 'init', function () {
+	load_plugin_textdomain( 'kaihl-yf', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
+}, 1 );
+
+// First activation: register the content types, then fill them with the original content.
+register_activation_hook( __FILE__, function () {
+	update_option( 'kyf_needs_seed', 1 );
+} );
+add_action( 'init', function () {
+	if ( get_option( 'kyf_needs_seed' ) ) {
+		delete_option( 'kyf_needs_seed' );
+		kyf_seed_content();
+		kyf_seed_menus();
+	}
+}, 20 );
