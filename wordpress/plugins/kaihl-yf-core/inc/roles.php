@@ -7,6 +7,9 @@
  * - Her case (komite) için bir rol (kyf_case_{ID}, ör. "Case 03 · …"): yalnızca kendi case'inin
  *   kaydını düzenler. Yeni case ekleyemez, silemez, sırasını veya yayın durumunu değiştiremez.
  *
+ * WordPress'in Editör, Yazar, Katkıda Bulunan ve Abone rolleri kaldırılır; yalnızca Administrator,
+ * Üst Yönetici ve case rolleri kalır.
+ *
  * Case rolleri komitelerden otomatik oluşur: komite eklenince rolü açılır, adı/sırası değişince rol
  * adı güncellenir, komite kalıcı silinince rolü de kaldırılır.
  */
@@ -14,7 +17,7 @@
 defined( 'ABSPATH' ) || exit;
 
 const KYF_SUPER_ROLE = 'kyf_super';
-const KYF_ROLES_REV  = '2'; // bump when role capabilities change, so they are rewritten
+const KYF_ROLES_REV  = '3'; // bump when role capabilities change, so they are rewritten
 
 function kyf_committee_caps() {
 	return [
@@ -72,23 +75,39 @@ function kyf_put_role( $slug, $name, $caps ) {
 
 /** Creates/updates the Üst Yönetici role and one role per committee; removes roles of deleted committees. */
 function kyf_sync_roles() {
-	foreach ( [ 'administrator', 'editor' ] as $slug ) {
-		$role = get_role( $slug );
-		if ( $role ) {
-			foreach ( kyf_committee_caps() as $cap ) {
-				if ( ! $role->has_cap( $cap ) ) {
-					$role->add_cap( $cap );
-				}
+	$admin = get_role( 'administrator' );
+	if ( $admin ) {
+		foreach ( kyf_committee_caps() as $cap ) {
+			if ( ! $admin->has_cap( $cap ) ) {
+				$admin->add_cap( $cap );
 			}
 		}
 	}
 
-	$editor = get_role( 'editor' );
-	$caps   = $editor ? $editor->capabilities : [ 'read' => true ];
-	foreach ( array_merge( kyf_committee_caps(), [ 'list_users', 'create_users', 'edit_users', 'promote_users', 'delete_users', 'remove_users', 'edit_theme_options' ] ) as $cap ) {
+	// Üst Yönetici: what a WordPress editor can do with content, plus team members and menus.
+	$caps = [];
+	foreach ( array_merge( [
+		'read', 'upload_files', 'unfiltered_html', 'moderate_comments', 'manage_categories', 'manage_links',
+		'edit_posts', 'edit_others_posts', 'edit_published_posts', 'edit_private_posts', 'publish_posts', 'read_private_posts',
+		'delete_posts', 'delete_others_posts', 'delete_published_posts', 'delete_private_posts',
+		'edit_pages', 'edit_others_pages', 'edit_published_pages', 'edit_private_pages', 'publish_pages', 'read_private_pages',
+		'delete_pages', 'delete_others_pages', 'delete_published_pages', 'delete_private_pages',
+		'list_users', 'create_users', 'edit_users', 'promote_users', 'delete_users', 'remove_users', 'edit_theme_options',
+	], kyf_committee_caps() ) as $cap ) {
 		$caps[ $cap ] = true;
 	}
 	kyf_put_role( KYF_SUPER_ROLE, 'Üst Yönetici', $caps );
+
+	// Only Administrator, Üst Yönetici and the case roles remain.
+	foreach ( [ 'editor', 'author', 'contributor', 'subscriber' ] as $slug ) {
+		if ( get_role( $slug ) ) {
+			remove_role( $slug );
+		}
+	}
+	// No role is given automatically (registration is closed; every member gets a role when added).
+	if ( ! get_role( (string) get_option( 'default_role' ) ) ) {
+		update_option( 'default_role', '' );
+	}
 
 	$posts = get_posts( [
 		'post_type'   => 'kyf_committee',

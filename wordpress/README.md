@@ -61,37 +61,37 @@ WordPress çıktısı orijinal `index.html` ile eleman eleman karşılaştırıl
 
 **Görseller:** Görsel seçilmediğinde sitenin orijinal görseli kullanılır. "Orijinal görsele dön" bağlantısı her zaman ilk hâle döndürür.
 
-## Ekip girişi: bağlantı + kod
+## Ekip girişi: bağlantı + tek kullanımlık kod
 
-Ekip hesapları **yalnızca yönetim panelinden** açılır; siteden kayıt olmak kapalıdır. Ekip üyeleri şifre kullanmaz, kişiye özel bir bağlantı ve 6 haneli kısa bir kodla panele girer.
+Ekip hesapları **yalnızca yönetim panelinden** açılır; siteden kayıt olmak kapalıdır. Ekip üyeleri şifre kullanmaz: her kişinin kendine özel bir **giriş bağlantısı** ve **6 haneli, tek kullanımlık bir kodu** vardır.
 
 **Yeni hesap açmak**
 1. **Kullanıcılar → Ekip Üyesi Ekle** ekranına girin (Kullanıcılar sayfasındaki üst düğme de buraya gider).
-2. Yalnızca bir **kullanıcı adı** yazın (ör. `ayse.kaya`; Türkçe karakter kullanmayın) ve **rol** seçin. E-posta, ad soyad ve parola istenmez.
-3. Kaydettikten sonra sayfanın üstünde **giriş bağlantısı**, **6 haneli kod** ve **gönderilmeye hazır bir mesaj** görünür. Bunlar **yalnızca bir kez** gösterilir; kopyalayıp kişiye iletin.
+2. Yalnızca bir **kullanıcı adı** (ör. `ayse.kaya`; Türkçe karakter kullanmayın) yazın ve **rol** seçin. E-posta, ad soyad ve parola istenmez.
+3. Kaydedince kişinin sayfası açılır: **giriş bağlantısı** ve **kod**. İkisini kopyalayıp kişiye iletin.
 
-**Giriş:** Kişi bağlantıyı açınca kod istenir. Kod doğruysa kendi rolüyle panele girer: case sorumluları doğrudan kendi case'lerinin düzenleme ekranına, Üst Yönetici Forum Ayarları'na yönlendirilir.
+**Kişinin sayfası:** Kullanıcılar listesinde bir ekip üyesine tıklayınca yalnızca o kişinin bağlantısı ve kodu görünür. Kod kullanıldıysa bu sayfada belirtilir; **Yeni kod oluştur** düğmesi yeni kod üretir. Bağlantı aynı kalır.
+
+**Giriş:** Kişi bağlantıyı açınca sitenin tasarımında bir sayfa kodu sorar. Kod doğruysa kişi kendi rolüyle panele girer: case sorumluları kendi case'lerine, Üst Yönetici Forum Ayarları'na yönlendirilir. **Kod bu anda geçersiz olur.** Tekrar giriş için yöneticinin yeni kod oluşturması gerekir. "Beni hatırla" işaretlenirse oturum 14 gün açık kalır; işaretlenmezse tarayıcı kapanınca kapanır.
 
 ### Roller
 
+WordPress'in Editör, Yazar, Katkıda Bulunan ve Abone rolleri kaldırılmıştır. Yalnızca şu roller vardır:
+
 | Rol | Yapabilecekleri |
 |---|---|
-| **Üst Yönetici** | Sitenin bütün içeriğini yönetir: Forum Ayarları, bütün case'ler, liderler, iletişim kartları, SSS, sponsorlar ve menüler. Ekip üyesi ekler, kod verir, rol atar. Eklenti, tema ve WordPress ayarlarına giremez; Administrator hesaplarını düzenleyemez ve kimseye Administrator rolü veremez. |
-| **Case 01 · …** ile **Case 10 · …** (her case için bir rol) | Yalnızca kendi case'inin başlığını, öneki, gündem konusunu, açıklamasını, ekibini ve illüstrasyonunu düzenler. Panelde yalnızca "Case'im" menüsünü görür. Başka case'leri, site ayarlarını ve kullanıcıları göremez. Yeni case ekleyemez, silemez, sırasını veya yayın durumunu değiştiremez. |
+| **Administrator** | Her şey (site sahibi). Şifreyle giriş yapar. |
+| **Üst Yönetici** | Sitenin bütün içeriğini yönetir: Forum Ayarları, bütün case'ler, liderler, iletişim kartları, SSS, sponsorlar ve menüler. Ekip üyesi ekler ve kod verir. Eklenti, tema ve WordPress ayarlarına giremez; Administrator hesaplarını düzenleyemez ve kimseye Administrator rolü veremez. |
+| **Case 01 · …** ile **Case 10 · …** (her case için bir rol) | Yalnızca kendi case'inin başlığını, önekini, gündem konusunu, açıklamasını, ekibini ve illüstrasyonunu düzenler. Panelde yalnızca "Case'im" menüsünü görür. Başka case'leri, site ayarlarını ve kullanıcıları göremez. Yeni case ekleyemez, silemez, sırasını veya yayın durumunu değiştiremez. |
 
-- Case rolleri case'lerden **otomatik** oluşur. Yeni bir case eklenince rolü de eklenir. Case'lerin adı veya sırası değişince rol adı güncellenir (örneğin "Case 03 · …" numarası sitedeki numarayla aynı kalır). Bir case **kalıcı olarak silinince** rolü de kaldırılır ve o roldeki kişiler panelde hiçbir şey yapamaz hâle gelir.
-- Bir case'e birden fazla kişi atanabilir.
-- Kişinin rolünü değiştirmek için Kullanıcılar listesindeki "Rolü değiştir" kutusu veya kullanıcının profili kullanılır.
-
-**Kodu yenilemek veya erişimi kapatmak:** **Kullanıcılar** listesinde kişinin satırının üzerine gelin ve **Yeni kod** ya da **Erişimi kapat** bağlantısına tıklayın. Aynı işlemleri kullanıcının profilindeki **Bağlantı ve kodla giriş → İşlem** kutusundan da yapabilirsiniz. Yeni kod oluşturulunca eski bağlantı ve kod hemen geçersiz olur ve kişinin açık oturumları kapanır.
+- Case rolleri case'lerden **otomatik** oluşur. Yeni case eklenince rolü de oluşur. Case'lerin adı veya sırası değişince rol adı güncellenir; "Case 03" numarası sitedeki numarayla aynı kalır. Bir case **kalıcı olarak silinince** rolü de kaldırılır ve o roldeki kişiler panelde hiçbir şey yapamaz hâle gelir.
+- Bir case'e birden fazla kişi atanabilir. Rol değiştirmek için Kullanıcılar listesindeki **Rolü değiştir** kutusunu kullanın.
 
 **Güvenlik**
-- Kod kısa olsa da tek başına işe yaramaz: girebilmek için kişiye özel, tahmin edilemeyen 40 karakterlik bağlantı da gerekir.
-- Bağlantı ve kod veritabanında düz metin olarak değil, yalnızca özetleri (hash) olarak saklanır. Bu yüzden kaybolan bir kod yeniden gösterilemez, yenisi oluşturulur.
-- Kod, yönetici yenileyene veya erişimi kapatana kadar geçerlidir.
-- Bir hesapta 5 hatalı koddan sonra hesap 15 dakika kilitlenir. Bir IP adresinden 20 hatalı denemeden sonra o adres 1 saat bekletilir. Yöneticinin yeni kod oluşturması kilidi kaldırır.
-- Bu yöntemle giren (yönetici olmayan) hesaplarda şifreyle giriş, şifre sıfırlama ve uygulama şifreleri kapalıdır.
-- **Yönetici (Administrator) hesapları her zaman şifreyle de girebilir**, böylece kimse panelin dışında kalmaz.
+- Kod kısa olsa da tek başına işe yaramaz; girmek için kişiye özel, tahmin edilemeyen 40 karakterlik bağlantı da gerekir.
+- Bağlantı ve kod, yöneticinin tekrar görebilmesi için veritabanında **şifrelenmiş** saklanır. Şifreleme anahtarı `wp-config.php`'deki güvenlik anahtarlarından türetilir. Kod girişte ayrıca hash ile doğrulanır ve kullanılınca silinir. Hosting'e taşırken `wp-config.php`'deki anahtarlar değişirse kayıtlı bağlantılar okunamaz; bu durumda her kişi için **Yeni kod oluştur** demek yeterlidir.
+- Bir hesapta 5 hatalı koddan sonra hesap 15 dakika kilitlenir. Bir IP adresinden 20 hatalı denemeden sonra o adres 1 saat bekletilir. Yeni kod oluşturmak kilidi kaldırır.
+- Administrator dışındaki bütün hesaplarda şifreyle giriş, şifre sıfırlama ve uygulama şifreleri kapalıdır.
 - Bağlantı ve kod HTTPS üzerinden iletilmelidir; canlı sitede SSL sertifikası açık olmalıdır.
 
 ### Bilerek sabit bırakılanlar
