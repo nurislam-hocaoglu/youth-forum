@@ -240,6 +240,34 @@ add_action( 'admin_post_kyf_add_member', function () {
 	exit;
 } );
 
+/** Ready-to-send text with the user's link and current code. */
+function kyf_access_message( $user, $info ) {
+	$roles = kyf_member_roles();
+	$role  = '';
+	foreach ( (array) $user->roles as $slug ) {
+		if ( isset( $roles[ $slug ] ) ) {
+			$role = $roles[ $slug ];
+		}
+	}
+	$lines = [
+		__( 'Merhaba,', 'kaihl-yf' ),
+		'',
+		__( 'KAIHL Youth Forum yönetim paneline giriş bilgileriniz:', 'kaihl-yf' ),
+		'',
+		/* translators: %s: login link */
+		sprintf( __( 'Giriş bağlantısı: %s', 'kaihl-yf' ), $info['url'] ),
+		/* translators: %s: code */
+		sprintf( __( 'Kod: %s', 'kaihl-yf' ), $info['code'] ),
+	];
+	if ( $role ) {
+		/* translators: %s: role name */
+		$lines[] = sprintf( __( 'Rolünüz: %s', 'kaihl-yf' ), $role );
+	}
+	$lines[] = '';
+	$lines[] = __( 'Bağlantıyı açın ve kodu girin. Kod yalnızca bir kez kullanılabilir; tekrar giriş yapmanız gerekirse yeni kod isteyin. Bu bilgileri kimseyle paylaşmayın.', 'kaihl-yf' );
+	return implode( "\n", $lines );
+}
+
 /** The member page: only the user's link and code (and a button for a new code). */
 function kyf_render_member() {
 	$user_id = isset( $_GET['user'] ) ? absint( $_GET['user'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -277,6 +305,11 @@ function kyf_render_member() {
 				<?php if ( $info['locked'] ) : ?>
 					<p class="description" style="color:#b32d2e"><?php esc_html_e( 'Çok sayıda hatalı kod girildiği için geçici olarak kilitli. Yeni kod oluşturmak kilidi kaldırır.', 'kaihl-yf' ); ?></p>
 				<?php endif; ?>
+			</div>
+			<div class="kyf-field">
+				<label for="kyf-message"><?php esc_html_e( 'Kişiye gönderilecek hazır mesaj', 'kaihl-yf' ); ?></label>
+				<textarea id="kyf-message" class="large-text" rows="11" readonly onclick="this.select()"><?php echo esc_textarea( kyf_access_message( $user, $info ) ); ?></textarea>
+				<p><button type="button" class="button button-primary" data-kyf-copy="kyf-message"><?php esc_html_e( 'Mesajı kopyala', 'kaihl-yf' ); ?></button></p>
 			<?php else : ?>
 				<p class="kyf-used"><?php
 				if ( $info['used'] ) {

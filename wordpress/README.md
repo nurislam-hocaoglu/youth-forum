@@ -70,7 +70,7 @@ Ekip hesapları **yalnızca yönetim panelinden** açılır; siteden kayıt olma
 2. Yalnızca bir **kullanıcı adı** (ör. `ayse.kaya`; Türkçe karakter kullanmayın) yazın ve **rol** seçin. E-posta, ad soyad ve parola istenmez.
 3. Kaydedince kişinin sayfası açılır: **giriş bağlantısı** ve **kod**. İkisini kopyalayıp kişiye iletin.
 
-**Kişinin sayfası:** Kullanıcılar listesinde bir ekip üyesine tıklayınca yalnızca o kişinin bağlantısı ve kodu görünür. Kod kullanıldıysa bu sayfada belirtilir; **Yeni kod oluştur** düğmesi yeni kod üretir. Bağlantı aynı kalır.
+**Kişinin sayfası:** Kullanıcılar listesinde bir ekip üyesine tıklayınca yalnızca o kişinin bağlantısı ve kodu görünür. Altında, bağlantıyı, kodu ve rolü içeren **gönderilmeye hazır bir mesaj** vardır; **Mesajı kopyala** ile kopyalayıp WhatsApp, e-posta vb. ile kişiye iletebilirsiniz. Kod kullanıldıysa bu sayfada belirtilir; **Yeni kod oluştur** düğmesi yeni kod üretir. Bağlantı aynı kalır.
 
 **Giriş:** Kişi bağlantıyı açınca sitenin tasarımında bir sayfa kodu sorar. Kod doğruysa kişi kendi rolüyle panele girer: case sorumluları kendi case'lerine, Üst Yönetici Forum Ayarları'na yönlendirilir. **Kod bu anda geçersiz olur.** Tekrar giriş için yöneticinin yeni kod oluşturması gerekir. "Beni hatırla" işaretlenirse oturum 14 gün açık kalır; işaretlenmezse tarayıcı kapanınca kapanır.
 
