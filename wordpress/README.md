@@ -65,14 +65,18 @@ WordPress çıktısı orijinal `index.html` ile eleman eleman karşılaştırıl
 
 Ekip hesapları **yalnızca yönetim panelinden** açılır; siteden kayıt olmak kapalıdır. Ekip üyeleri şifre kullanmaz: her kişinin kendine özel bir **giriş bağlantısı** ve **6 haneli, tek kullanımlık bir kodu** vardır.
 
-**Yeni hesap açmak**
-1. **Kullanıcılar → Ekip Üyesi Ekle** ekranına girin (Kullanıcılar sayfasındaki üst düğme de buraya gider).
-2. Yalnızca bir **kullanıcı adı** (ör. `ayse.kaya`; Türkçe karakter kullanmayın) yazın ve **rol** seçin. E-posta, ad soyad ve parola istenmez.
-3. Kaydedince kişinin sayfası açılır: **giriş bağlantısı** ve **kod**. İkisini kopyalayıp kişiye iletin.
+**Bütün kullanıcı işleri tek sayfada: Kullanıcılar → Ekip** (Youth Forum menüsünde de var). Sayfa sitenin tasarımıyla (koyu mor zemin, altın düğmeler, Inter yazı tipi) çizilir. Üst Yönetici kullanıcılarla ilgili her işi buradan yapar; WordPress'in kendi kullanıcı ekranları ona bu sayfayı açar.
 
-**Kişinin sayfası:** Kullanıcılar listesinde bir ekip üyesine tıklayınca yalnızca o kişinin bağlantısı ve kodu görünür. Altında, bağlantıyı, kodu ve rolü içeren **gönderilmeye hazır bir mesaj** vardır; **Mesajı kopyala** ile kopyalayıp WhatsApp, e-posta vb. ile kişiye iletebilirsiniz. Kod kullanıldıysa bu sayfada belirtilir; **Yeni kod oluştur** düğmesi yeni kod üretir. Bağlantı aynı kalır.
+- **Liste:** Bütün ekip üyeleri; rolleri, kod durumları (Kod hazır / Kod kullanıldı / Kilitli) ve son giriş tarihleri. Bir satıra tıklayınca kişinin sayfası açılır. Administrator hesapları bu listede görünmez.
+- **Ekip üyesi ekle:** Yalnızca bir **kullanıcı adı** (ör. `ayse.kaya`; Türkçe karakter kullanmayın) ve **rol**. E-posta, ad soyad ve parola istenmez. Kaydedince kişinin sayfası açılır.
+- **Kişinin sayfası:**
+  - **Giriş bilgileri:** bağlantı, kod ve bunları içeren **gönderilmeye hazır mesaj**. **Mesajı kopyala** ile kopyalayıp WhatsApp, e-posta vb. ile iletin.
+  - **Yeni kod oluştur:** mevcut kod geçersiz olur, bağlantı aynı kalır.
+  - **Rol:** rolü değiştirip **Rolü kaydet**. Kişinin açık oturumu kapanır, bir sonraki girişte yeni rolle çalışır.
+  - **Hesabı sil:** kişi artık giriş yapamaz (geri alınamaz).
+- Kimse kendi rolünü değiştiremez ve kendi hesabını silemez. Üst Yönetici, Administrator hesaplarını göremez ve değiştiremez.
 
-**Giriş:** Kişi bağlantıyı açınca sitenin tasarımında bir sayfa kodu sorar. Kod doğruysa kişi kendi rolüyle panele girer: case sorumluları kendi case'lerine, Üst Yönetici Forum Ayarları'na yönlendirilir. **Kod bu anda geçersiz olur.** Tekrar giriş için yöneticinin yeni kod oluşturması gerekir. "Beni hatırla" işaretlenirse oturum 14 gün açık kalır; işaretlenmezse tarayıcı kapanınca kapanır.
+**Giriş:** Kişi bağlantıyı açınca sitenin tasarımında bir sayfa kodu sorar. Kod doğruysa kendi rolüyle panele girer: case sorumluları kendi case'lerine, Üst Yönetici Forum Ayarları'na yönlendirilir. **Kod bu anda geçersiz olur.** Tekrar giriş için yeni kod oluşturulması gerekir. "Beni hatırla" işaretlenirse oturum 14 gün açık kalır; işaretlenmezse tarayıcı kapanınca kapanır.
 
 ### Roller
 
@@ -81,11 +85,11 @@ WordPress'in Editör, Yazar, Katkıda Bulunan ve Abone rolleri kaldırılmışt�
 | Rol | Yapabilecekleri |
 |---|---|
 | **Administrator** | Her şey (site sahibi). Şifreyle giriş yapar. |
-| **Üst Yönetici** | Sitenin bütün içeriğini yönetir: Forum Ayarları, bütün case'ler, liderler, iletişim kartları, SSS, sponsorlar ve menüler. Ekip üyesi ekler ve kod verir. Eklenti, tema ve WordPress ayarlarına giremez; Administrator hesaplarını düzenleyemez ve kimseye Administrator rolü veremez. |
+| **Üst Yönetici** | Sitenin bütün içeriğini yönetir: Forum Ayarları, bütün case'ler, liderler, iletişim kartları, SSS, sponsorlar ve menüler. Bütün kullanıcı işlerini yapar: ekip üyesi ekler, kod verir, rol değiştirir, hesap siler. Eklenti, tema ve WordPress ayarlarına giremez; Administrator hesaplarını düzenleyemez ve kimseye Administrator rolü veremez. |
 | **Case 01 · …** ile **Case 10 · …** (her case için bir rol) | Yalnızca kendi case'inin başlığını, önekini, gündem konusunu, açıklamasını, ekibini ve illüstrasyonunu düzenler. Panelde yalnızca "Case'im" menüsünü görür. Başka case'leri, site ayarlarını ve kullanıcıları göremez. Yeni case ekleyemez, silemez, sırasını veya yayın durumunu değiştiremez. |
 
 - Case rolleri case'lerden **otomatik** oluşur. Yeni case eklenince rolü de oluşur. Case'lerin adı veya sırası değişince rol adı güncellenir; "Case 03" numarası sitedeki numarayla aynı kalır. Bir case **kalıcı olarak silinince** rolü de kaldırılır ve o roldeki kişiler panelde hiçbir şey yapamaz hâle gelir.
-- Bir case'e birden fazla kişi atanabilir. Rol değiştirmek için Kullanıcılar listesindeki **Rolü değiştir** kutusunu kullanın.
+- Bir case'e birden fazla kişi atanabilir. Rol, Ekip sayfasında kişinin sayfasından değiştirilir.
 
 **Güvenlik**
 - Kod kısa olsa da tek başına işe yaramaz; girmek için kişiye özel, tahmin edilemeyen 40 karakterlik bağlantı da gerekir.
