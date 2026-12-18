@@ -208,3 +208,31 @@ add_action( 'init', function () {
 	}
 	update_option( 'kyf_fix_application_email', 1, false );
 }, 20 );
+
+/**
+ * One-time update: the ten cases are replaced with the 2027 Academy Document (titles, agenda items,
+ * briefs, suggested roles and teams). Posts keep their IDs, so case accounts and YF Command sessions stay linked.
+ */
+add_action( 'init', function () {
+	if ( get_option( 'kyf_cases_2027_doc' ) ) {
+		return;
+	}
+	$ids = get_posts( [
+		'post_type'      => 'kyf_committee',
+		'post_status'    => 'any',
+		'posts_per_page' => -1,
+		'orderby'        => [ 'menu_order' => 'ASC', 'ID' => 'ASC' ],
+		'fields'         => 'ids',
+	] );
+	$data = kyf_seed_data();
+	if ( 10 === count( $ids ) && 10 === count( $data['committees'] ) ) {
+		foreach ( $ids as $i => $id ) {
+			$c = $data['committees'][ $i ];
+			wp_update_post( [ 'ID' => $id, 'post_title' => $c['title'], 'post_content' => $c['content'] ] );
+			update_post_meta( $id, 'kyf_prefix', $c['prefix'] );
+			update_post_meta( $id, 'kyf_topic', $c['topic'] );
+			update_post_meta( $id, 'kyf_team', $c['team'] );
+		}
+	}
+	update_option( 'kyf_cases_2027_doc', 1, false );
+}, 21 );
