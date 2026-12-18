@@ -3068,7 +3068,3 @@ html .agenda-art[data-art="08"] img, html .agenda-art img[src*="agenda-08"], htm
 .kroki-pin { pointer-events: none; will-change: transform; }
 /* pages that are not open are skipped entirely by the browser's layout and paint */
 main > section[hidden] { content-visibility: hidden; }
-
-/* ---------- Agenda window: suggested roles ---------- */
-.agenda-sheet__brief p.agenda-roles { margin-top: 6px; padding-top: 16px; border-top: 1px solid var(--c-line); font-size: 14px; line-height: 1.65; }
-.agenda-sheet__brief p.agenda-roles strong { display: block; margin-bottom: 6px; color: var(--c-accent); font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; }
