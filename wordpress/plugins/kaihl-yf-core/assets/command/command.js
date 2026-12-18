@@ -277,13 +277,26 @@
 
   function setMode(s, type, p) {
     p = p || {};
-    finishSpeech(s);
+    // the General Speakers' List is never closed by another mode: its speaker and time
+    // are put on hold and come back exactly as they were when the committee returns to it
+    if (s.mode.type === 'gsl' && type !== 'gsl') {
+      speakerRun(s, false);
+      s.gsl.hold = s.current ? { current: s.current, timer: clone(s.timers.speaker) } : null;
+      s.current = null;
+    } else {
+      finishSpeech(s);
+    }
     tPause(s.timers.total);
     s.mode = Object.assign({ type: type, at: now() }, p);
     s.list = { queue: [], done: [] };
     s.current = null;
     s.timers.speaker = T(type === 'gsl' ? s.gsl.speakerTime : (p.speakerTime || s.gsl.speakerTime));
     s.timers.total = T(p.duration || 0);
+    if (type === 'gsl' && s.gsl.hold) {
+      s.current = s.gsl.hold.current;
+      s.timers.speaker = s.gsl.hold.timer;
+      s.gsl.hold = null;
+    }
     if (type === 'rr') s.list.queue = presentIds().length ? presentIds() : s.delegations.map(function (d) { return d.id; });
     if (type === 'single' && p.by) s.list.queue = [p.by];
     if (type === 'presentation' && p.resolution) {
@@ -597,8 +610,6 @@
         '</div>';
       if (s.mode.type === 'gsl' && s.current) {
         floor += '<div class="yfc-row yfc-row--center yfc-yield"><span class="yfc-muted">Yield</span>' +
-          '<button type="button" class="yfc-btn yfc-btn--sm yfc-btn--ghost" data-act="yield" data-arg="chair">to the Chair</button>' +
-          '<button type="button" class="yfc-btn yfc-btn--sm yfc-btn--ghost" data-act="yield" data-arg="questions">to questions</button>' +
           '<select id="yfc-yield-del" class="yfc-input yfc-input--sm">' + delOptions(eligible().filter(function (id) { return id !== s.current; }), '', 'to a delegate…') + '</select>' +
         '</div>';
       }
@@ -635,10 +646,11 @@
       left = card('', floorHtml(s, MODES.gsl, g.queue), 'yfc-card--floor');
     } else {
       left = card('', '<div class="yfc-floor"><p class="yfc-kicker">' + esc(MODES[s.mode.type].label) + '</p>' +
-        '<p class="yfc-lead">' + (s.mode.type === 'none' ? 'The session has not been opened yet.' : 'The committee is not on the General Speakers\' List right now. You can still keep the list ready.') + '</p>' +
+        (g.hold ? '<p class="yfc-floor__speaker">' + esc(dn(g.hold.current)) + '</p><p class="yfc-timer yfc-timer--total">' + fmtLeft(tLeft(g.hold.timer)) + '</p><p class="yfc-muted">On hold while the committee is in ' + esc(MODES[s.mode.type].label) + '. The speech continues from here when you return.</p>'
+          : '<p class="yfc-lead">' + (s.mode.type === 'none' ? 'The session has not been opened yet.' : 'The list stays open while the committee is in ' + esc(MODES[s.mode.type].label) + '. Keep adding speakers; it continues when you return.') + '</p>') +
         '<button type="button" class="yfc-btn" data-act="startMode" data-arg="gsl" id="yfc-gsl-open">' + (s.mode.type === 'none' ? 'Open General Speakers\' List' : 'Return to the General Speakers\' List') + '</button></div>', 'yfc-card--floor');
     }
-    var addable = eligible().filter(function (id) { return g.queue.indexOf(id) < 0 && !(on && id === s.current); });
+    var addable = eligible().filter(function (id) { return g.queue.indexOf(id) < 0 && !(on && id === s.current) && !(g.hold && id === g.hold.current); });
     var rows = g.queue.map(function (id, i) {
       return '<li><span class="yfc-q__no">' + (i + 1) + '</span><span class="yfc-q__name">' + esc(dn(id)) + '</span>' +
         '<span class="yfc-q__tools"><button type="button" class="yfc-mini" data-act="gUp" data-arg="' + i + '" title="Move up">↑</button><button type="button" class="yfc-mini" data-act="gDown" data-arg="' + i + '" title="Move down">↓</button><button type="button" class="yfc-mini" data-act="gDel" data-arg="' + i + '" title="Remove">✕</button></span></li>';
@@ -1062,6 +1074,7 @@
       commit(function (s) {
         s.delegations = s.delegations.filter(function (d) { return d.id !== id; });
         delete s.roll[id];
+        if (s.gsl.hold && s.gsl.hold.current === id) s.gsl.hold = null;
         s.gsl.queue = s.gsl.queue.filter(function (x) { return x !== id; });
         s.list.queue = s.list.queue.filter(function (x) { return x !== id; });
       }, dn(id) + ' removed');
