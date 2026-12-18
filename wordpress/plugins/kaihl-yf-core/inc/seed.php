@@ -214,7 +214,8 @@ add_action( 'init', function () {
  * briefs, suggested roles and teams). Posts keep their IDs, so case accounts and YF Command sessions stay linked.
  */
 add_action( 'init', function () {
-	if ( get_option( 'kyf_cases_2027_doc' ) ) {
+	// v2: the suggested roles were taken out of the briefs, so sites updated once get the new text again
+	if ( get_option( 'kyf_cases_2027_doc' ) === '2' ) {
 		return;
 	}
 	$ids = get_posts( [
@@ -234,5 +235,5 @@ add_action( 'init', function () {
 			update_post_meta( $id, 'kyf_team', $c['team'] );
 		}
 	}
-	update_option( 'kyf_cases_2027_doc', 1, false );
+	update_option( 'kyf_cases_2027_doc', '2', false );
 }, 21 );
