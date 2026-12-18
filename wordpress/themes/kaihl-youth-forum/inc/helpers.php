@@ -59,8 +59,8 @@ function yf_img( $value ) {
 		}
 		// Sizes written in the original index.html, so the markup stays identical.
 		$original = [
-			'assets/kartal-aihl-logo.png'          => [ 900, 670 ],
-			'assets/kartal-egitim-vakfi-logo.png'  => [ 1200, 640 ],
+			'assets/kartal-aihl-logo.png'          => [ 450, 335 ],
+			'assets/kartal-egitim-vakfi-logo.png'  => [ 600, 321 ],
 			'assets/ozkan-ozturk.jpg'              => [ 720, 900 ],
 			'assets/ebru-izci.jpg'                 => [ 720, 900 ],
 		];
@@ -68,7 +68,13 @@ function yf_img( $value ) {
 			$original[ $value ] = [ 760, 760 ]; // case illustrations are declared 760×760 in index.html
 		}
 		$size = isset( $original[ $value ] ) ? $original[ $value ] : @getimagesize( $path ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- SVGs have no size
-		return [ get_theme_file_uri( $value ), $size ? (int) $size[0] : 0, $size ? (int) $size[1] : 0, 'theme' ];
+		// a lighter WebP copy of the same picture is served when the theme ships one
+		$file = $value;
+		$webp = preg_replace( '/\.(png|jpe?g)$/i', '.webp', $value );
+		if ( $webp !== $value && file_exists( get_theme_file_path( $webp ) ) ) {
+			$file = $webp;
+		}
+		return [ get_theme_file_uri( $file ), $size ? (int) $size[0] : 0, $size ? (int) $size[1] : 0, 'theme' ];
 	}
 	return null;
 }

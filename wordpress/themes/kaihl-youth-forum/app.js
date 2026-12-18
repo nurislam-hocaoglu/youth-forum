@@ -367,8 +367,7 @@ if (heroScene && eagleHost && !reducedMotion && typeof Element.prototype.animate
       <path d="M33 80 L40 96 L47 80" fill="none" stroke="#B08A35" stroke-opacity=".7" stroke-width="2"/>
     </svg>`;
     const px = 418 * Math.cos(a), pz = 418 * Math.sin(a);
-    person.style.setProperty('--x', `${px.toFixed(1)}px`);
-    person.style.setProperty('--z', `${pz.toFixed(1)}px`);
+    person.__pos = `translate3d(${px.toFixed(1)}px, 0, ${pz.toFixed(1)}px)`;
     rstage.appendChild(person);
     people.push(person);
   }
@@ -378,9 +377,10 @@ if (heroScene && eagleHost && !reducedMotion && typeof Element.prototype.animate
   const renderRoom = () => {
     const k = roomScale(); // room is built at desktop size
     rstage.style.transform = `translate3d(0, ${cam.y * k}px, ${cam.z * k}px) rotateX(${cam.rx}deg) rotateY(${cam.ry}deg) scale3d(${k}, ${k}, ${k})`;
-    rstage.style.setProperty('--ry', `${cam.ry}deg`);
-    rstage.style.setProperty('--rx', `${cam.rx}deg`);
-    room.style.opacity = cam.o;
+    // delegates always face the camera: only these twelve figures are restyled, not the whole room
+    const face = ` rotateY(${(-cam.ry).toFixed(2)}deg) rotateX(${(-cam.rx).toFixed(2)}deg)`;
+    people.forEach((p) => setS(p, 'transform', p.__pos + face));
+    setS(room, 'opacity', String(cam.o));
   };
   renderRoom();
 
@@ -496,7 +496,11 @@ if (heroScene && eagleHost && !reducedMotion && typeof Element.prototype.animate
 
   (async () => {
     const settle = () => {
-      // static from here on: release the compositor layers the animation needed
+      // static from here on: the feathers are merged into a single drawing, so the hero keeps
+      // one picture instead of a dozen full-size 3D layers to composite on every page change
+      const art = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, class: 'stage-art', 'aria-hidden': 'true' });
+      layers.forEach(({ el }) => { const path = el.querySelector('path'); if (path) art.appendChild(path); });
+      stage.replaceChildren(art);
       eagleHost.classList.add('is-settled');
       skipEvents.forEach((type) => window.removeEventListener(type, requestSkip));
     };

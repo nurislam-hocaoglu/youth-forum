@@ -26,6 +26,6 @@ defined( 'ABSPATH' ) || exit;
           </div>
           <?php endif; ?>
         </div>
-        <div class="intro-logo" aria-hidden="true"><img src="<?php echo esc_url( get_theme_file_uri( 'assets/yout-logo.svg' ) ); ?>" alt="" width="600" height="600" loading="eager" decoding="async"></div>
+        <div class="intro-logo" aria-hidden="true"><img src="<?php echo esc_url( get_theme_file_uri( 'assets/yout-logo.webp' ) ); ?>" alt="" width="800" height="800" loading="eager" fetchpriority="low" decoding="async"></div>
       </div>
     </section>
