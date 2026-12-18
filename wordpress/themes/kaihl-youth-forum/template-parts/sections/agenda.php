@@ -29,7 +29,7 @@ $yf_committees = yf_items( 'kyf_committee' );
             <div class="agenda-art" data-art="<?php echo esc_attr( $no ); ?>" aria-hidden="true"><?php if ( $art ) : ?><img src="<?php echo esc_url( $art[0] ); ?>" alt=""<?php echo yf_img_size_attrs( $art ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?> loading="eager" decoding="async"><?php endif; ?></div>
             <div class="agenda-card__body">
               <span class="agenda-no"><?php echo esc_html( $no ); ?></span>
-              <h3 class="agenda-card__title"><?php if ( '' !== trim( (string) $c['prefix'] ) ) : ?><span class="title-pre"><?php echo esc_html( trim( $c['prefix'] ) ); ?> </span><?php endif; ?><?php echo esc_html( $c['title'] ); ?></h3>
+              <h3 class="agenda-card__title"><?php echo esc_html( $c['title'] ); ?></h3>
             </div>
             <template class="agenda-brief"><?php if ( '' !== trim( (string) $c['topic'] ) ) : ?><p class="agenda-topic"><?php echo esc_html( $c['topic'] ); ?></p><?php endif; ?><?php echo yf_rich( $c['content'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_kses_post ?><?php if ( $team ) : ?><div class="agenda-team"><?php
 			foreach ( $team as $row ) {

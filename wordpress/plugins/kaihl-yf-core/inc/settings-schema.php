@@ -28,12 +28,12 @@ function kyf_settings_schema() {
 		],
 		'event'    => [
 			'title'  => __( 'Etkinlik ve Geri Sayım', 'kaihl-yf' ),
-			'note'   => __( 'Geri sayım, başlangıç tarihi ve saatine göre çalışır. Tarih metni (ör. "2–4 April 2027") ana sayfa, başvuru bölümü ve footer\'da otomatik oluşturulur.', 'kaihl-yf' ),
+			'note'   => __( 'Geri sayım, başlangıç tarihi ve saatine göre çalışır. Tarih metni (ör. "16–18 April 2027") ana sayfa, başvuru bölümü ve footer\'da otomatik oluşturulur.', 'kaihl-yf' ),
 			'fields' => [
-				'event_start_date' => [ 'date', __( 'Başlangıç tarihi', 'kaihl-yf' ), '2027-04-02' ],
-				'event_start_time' => [ 'time', __( 'Başlangıç saati (geri sayım bu ana göre)', 'kaihl-yf' ), '09:00' ],
+				'event_start_date' => [ 'date', __( 'Başlangıç tarihi', 'kaihl-yf' ), '2027-04-16' ],
+				'event_start_time' => [ 'time', __( 'Başlangıç saati (geri sayım bu ana göre)', 'kaihl-yf' ), '08:00' ],
 				'event_utc_offset' => [ 'text', __( 'Saat dilimi (UTC farkı, Türkiye için +03:00)', 'kaihl-yf' ), '+03:00' ],
-				'event_end_date'   => [ 'date', __( 'Bitiş tarihi', 'kaihl-yf' ), '2027-04-04' ],
+				'event_end_date'   => [ 'date', __( 'Bitiş tarihi', 'kaihl-yf' ), '2027-04-18' ],
 				'event_date_text'  => [ 'text', __( 'Tarih metni (boş bırakılırsa otomatik oluşturulur)', 'kaihl-yf' ), '' ],
 				'countdown_days'   => [ 'text', __( 'Geri sayım: "gün" etiketi', 'kaihl-yf' ), 'days' ],
 				'countdown_hours'  => [ 'text', __( 'Geri sayım: "saat" etiketi', 'kaihl-yf' ), 'hours' ],
@@ -57,9 +57,11 @@ function kyf_settings_schema() {
 		'forum'    => [
 			'title'  => __( 'Youth Forum Bölümü', 'kaihl-yf' ),
 			'fields' => [
-				'forum_title_1'    => [ 'text', __( 'Başlık — 1. satır', 'kaihl-yf' ), 'Ideas Meet' ],
-				'forum_title_2'    => [ 'text', __( 'Başlık — 2. satır (vurgulu)', 'kaihl-yf' ), 'In Dialogue' ],
-				'forum_lead'       => [ 'textarea', __( 'Giriş paragrafı', 'kaihl-yf' ), 'KAIHL Youth Forum brings high-school students together to examine current issues from different perspectives, exchange ideas, and work toward shared solutions.' ],
+				'forum_title_1'    => [ 'text', __( 'Başlık — 1. satır', 'kaihl-yf' ), 'About' ],
+				'forum_title_2'    => [ 'text', __( 'Başlık — 2. satır (vurgulu)', 'kaihl-yf' ), 'Youth Forum' ],
+				'forum_kicker'     => [ 'text', __( 'Üst etiket (başlığın altı, boş bırakılabilir)', 'kaihl-yf' ), '' ],
+				'forum_lead'       => [ 'textarea', __( 'Giriş paragrafı (hakkında, ilk paragraf)', 'kaihl-yf' ), 'KAIHL Youth Forum, organized by students of Kartal Anatolian Imam Hatip High School, is a multidimensional conference platform that invites young people to examine global issues from different perspectives and develop ideas for the future. Held under the motto “Reframing Systems, Redefining Futures,” the forum brings together participants who take on different roles, such as diplomats, lawyers, economists, and decision-makers, to discuss global and historical issues in various fields and develop possible solutions.' ],
+				'forum_body'       => [ 'textarea', __( 'Hakkında — devam paragrafları (paragrafları boş bir satırla ayırın)', 'kaihl-yf' ), "With a particular focus on the reframe of systems, the forum aims to explore the reasons behind the breakdown of political, economic, and social structures, as well as the challenges and opportunities that emerge in their aftermath.\n\nBy bringing academic knowledge together with universal values, ethical responsibility, and a sense of justice, KAIHL Youth Forum aims to help young people develop their skills in diplomacy, critical thinking, leadership, and problem-solving. Ultimately, it seeks to prepare responsible individuals who can approach the challenges of the future from multiple perspectives." ],
 				'forum_principles' => [ 'lines', __( 'İlkeler (her satıra bir ilke; numaralar otomatik)', 'kaihl-yf' ), "Debate\nListen\nBuild together" ],
 				'forum_note'       => [ 'textarea', __( 'Yan not', 'kaihl-yf' ), 'A respectful space for debate, open to different perspectives.' ],
 				'forum_note_sign'  => [ 'text', __( 'Yan not imzası', 'kaihl-yf' ), 'KAIHL Youth Forum' ],

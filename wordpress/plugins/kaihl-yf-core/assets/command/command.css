@@ -83,7 +83,7 @@ html[data-theme="light"] .yfc-menu__list { background: #fff; }
 }
 .yfc-tab:hover { color: var(--fg); }
 .yfc-tab.is-on { color: var(--fg); }
-.yfc-tab.is-on::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: -1px; height: 2px; background: var(--gold); }
+.yfc-tab.is-on::after { content: none; }
 .yfc-badge { display: inline-grid; place-items: center; min-width: 18px; height: 18px; margin-left: 6px; padding: 0 5px; border-radius: 9px; background: var(--gold); color: var(--ink); font-size: 11px; font-weight: 700; }
 .yfc-main { overflow: auto; padding: 22px; }
 
@@ -283,3 +283,96 @@ body.is-screen { overflow: hidden; }
 .yfc-cases__no { font-size: 13px; font-weight: 600; letter-spacing: .12em; color: var(--kicker); }
 .yfc-cases__title { flex: 1; }
 .yfc-back { display: inline-block; margin-top: 28px; color: var(--muted) !important; text-decoration: none; font-size: 14px; }
+
+/* motion result buttons and the General Speakers' List page */
+.yfc-btn--pass { background: transparent; border-color: color-mix(in srgb, var(--ok) 65%, transparent); color: var(--ok) !important; }
+.yfc-btn--pass:hover:not(:disabled) { background: color-mix(in srgb, var(--ok) 16%, transparent); }
+.yfc-btn--fail { background: transparent; border-color: color-mix(in srgb, var(--warn) 65%, transparent); color: var(--warn) !important; }
+.yfc-btn--fail:hover:not(:disabled) { background: color-mix(in srgb, var(--warn) 16%, transparent); }
+.yfc-gsl-tools { flex-wrap: wrap; align-items: center; gap: 14px 18px; margin-top: 14px; }
+.yfc-gsl-tools .yfc-field--inline { margin-left: auto; }
+
+/* ================================================================
+   Motion — interface animations
+   Springy, short and quiet: things rise into place, press down under the finger,
+   and glide between states. Everything here is skipped with reduced motion.
+   ================================================================ */
+:root {
+  --spring: cubic-bezier(.32, .72, 0, 1);              /* glide, settles without overshoot */
+  --bounce: cubic-bezier(.34, 1.36, .64, 1);           /* a small overshoot */
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  :root { --bounce: linear(0, .006, .025 2.8%, .101 6.1%, .539 18.9%, .721 25.3%, .849 31.5%, .937 38.1%, .968 41.8%, .991 45.7%, 1.006 50.1%, 1.015 55%, 1.017 63.9%, 1.001); }
+}
+
+/* sliding line under the open section */
+.yfc-nav { position: relative; }
+.yfc-nav__ind {
+  position: absolute; left: 0; bottom: 0; height: 2px; border-radius: 2px; background: var(--gold); pointer-events: none;
+  transition: transform .5s var(--bounce), width .5s var(--bounce);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* tabs and icons respond to the pointer */
+  .yfc-tab { transition: color .25s ease; }
+  .yfc-icon { transition: transform .35s var(--bounce), background-color .2s ease; }
+  .yfc-icon:active { transform: scale(.88); transition-duration: .1s; }
+
+  /* buttons press in and spring back */
+  .yfc-btn, .yfc-mini, .yfc-link { transition: transform .45s var(--bounce), background-color .2s ease, border-color .2s ease, color .2s ease, opacity .2s ease; }
+  .yfc-btn:active:not(:disabled), .yfc-mini:active { transform: scale(.95); transition-duration: .1s, .2s, .2s, .2s, .2s; }
+  .yfc-link:active { transform: scale(.97); }
+
+  /* a newly opened section: the cards rise in one after another */
+  .yfc-enter .yfc-card { animation: yfc-rise .7s var(--spring) both; animation-delay: calc(var(--i, 0) * 55ms); }
+  @keyframes yfc-rise { from { opacity: 0; transform: translateY(18px) scale(.985); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+
+  /* a new speaker on the floor comes into focus */
+  .yfc-floor__speaker.is-new { animation: yfc-focus .6s var(--spring) both; }
+  @keyframes yfc-focus { from { opacity: 0; transform: translateY(10px); filter: blur(10px); letter-spacing: .04em; } to { opacity: 1; transform: none; filter: none; } }
+
+  /* the floor changes mode */
+  .yfc-card--floor.is-switch { animation: yfc-switch .65s var(--spring) both; }
+  @keyframes yfc-switch { from { opacity: .3; transform: scale(.97); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+
+  /* the clock breathes in when it starts and settles when it stops */
+  .yfc-timer.is-go { animation: yfc-go .55s var(--bounce) both; }
+  .yfc-timer.is-hold { animation: yfc-hold .4s var(--spring) both; }
+  @keyframes yfc-go { from { transform: scale(.96); opacity: .6; } to { transform: none; opacity: 1; } }
+  @keyframes yfc-hold { 40% { transform: scale(.985); } to { transform: none; } }
+  .yfc-timer:not(.is-running) { opacity: .72; transition: opacity .35s ease, color .3s ease; }
+  .yfc-timer.is-running { opacity: 1; }
+
+  /* rows: new ones slide in, removed ones slide out */
+  .yfc-q li.is-new, .yfc-motions li.is-new, .yfc-hist li.is-new { animation: yfc-row .55s var(--spring) both; }
+  @keyframes yfc-row { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
+  li.is-leaving { animation: yfc-leave .24s ease-in both; pointer-events: none; }
+  @keyframes yfc-leave { to { opacity: 0; transform: translateX(16px) scale(.98); filter: blur(3px); } }
+
+  /* motion count in the tab bar */
+  .yfc-badge.is-pop { animation: yfc-pop .5s var(--bounce) both; }
+  @keyframes yfc-pop { from { transform: scale(.4); } to { transform: none; } }
+
+  /* menu opens from its button */
+  .yfc-menu[open] .yfc-menu__list { animation: yfc-menu .38s var(--spring) both; transform-origin: top right; }
+  @keyframes yfc-menu { from { opacity: 0; transform: scale(.92) translateY(-6px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+
+  /* toast rises with a little bounce */
+  .yfc-toast { transition: opacity .3s ease, transform .55s var(--bounce); transform: translate(-50%, 24px) scale(.96); }
+  .yfc-toast.is-on { transform: translate(-50%, 0) scale(1); }
+
+  /* fields */
+  .yfc-input { transition: border-color .2s ease, box-shadow .25s ease, background-color .2s ease; }
+  .yfc-input:focus { box-shadow: 0 0 0 4px color-mix(in srgb, var(--gold) 22%, transparent); }
+
+  /* light / dark: the new theme spreads out from the switch */
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+  ::view-transition-new(root) { animation: yfc-reveal .6s var(--spring) both; }
+  @keyframes yfc-reveal { from { clip-path: circle(0 at var(--vt-x, 100%) var(--vt-y, 0)); } to { clip-path: circle(150vmax at var(--vt-x, 100%) var(--vt-y, 0)); } }
+}
+
+/* frosted toast and menu */
+.yfc-toast, .yfc-menu__list { -webkit-backdrop-filter: saturate(1.6) blur(18px); backdrop-filter: saturate(1.6) blur(18px); }
+.yfc-toast { background: color-mix(in srgb, var(--ink-2) 82%, transparent); }
+.yfc-menu__list { background: color-mix(in srgb, var(--ink-2) 86%, transparent); }
+html[data-theme="light"] .yfc-menu__list { background: color-mix(in srgb, #fff 86%, transparent); }

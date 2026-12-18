@@ -132,43 +132,43 @@ ACAS | Yusuf Alim Yıldız · Zeynep Nur Nazlı',
   'faq' => [
     [
       'title' => 'Are meals and refreshments included? Are special dietary needs taken into account?',
-      'content' => 'Catering details will be shared with delegates before the conference. If you have a dietary requirement or an allergy, let us know at <a href="mailto:kaihlyouthforum@gmail.com">kaihlyouthforum@gmail.com</a>.',
+      'content' => 'Yes. Meals and refreshments are served at breakfast and during the lunch breaks on all three days, and special dietary preferences are taken into account.',
     ],
     [
       'title' => 'Who can attend? (high school, university, graduates, professionals)',
-      'content' => 'The forum is designed for high-school students. Full eligibility details will be shared with the application announcement.',
+      'content' => 'Our event is aimed at high-school students.',
     ],
     [
       'title' => 'Is previous diplomacy or MUN experience required?',
-      'content' => 'Any experience requirements will be set out in the application announcement. Each case has its own brief on the <a href="#agenda">Agenda</a> page to help you get started.',
+      'content' => 'No, previous conference experience is not required. Committee allocations will be made according to the number of conferences each applicant has attended.',
     ],
     [
       'title' => 'Will there be training or preparatory sessions?',
-      'content' => 'Any training or preparatory sessions will be announced to delegates ahead of the conference.',
+      'content' => 'Yes. At the start of the conference, every delegate will attend a workshop for their own committee.',
     ],
     [
       'title' => 'Is there a dress code for the event?',
-      'content' => 'Dress code details will be shared with delegates before the conference.',
+      'content' => 'Yes, formal attire is required. Details will be announced on our social media accounts as the process continues: follow us on Instagram at <a href="https://www.instagram.com/kaihlyouthforum/" target="_blank" rel="noopener">@kaihlyouthforum</a>.',
     ],
     [
       'title' => 'Will participants receive a certificate?',
-      'content' => 'Certificate details will be announced together with the conference programme.',
+      'content' => 'Yes. All of our delegates and participants will receive a certificate of participation, and delegates who stand out in their committees will also receive a certificate of achievement.',
     ],
     [
       'title' => 'How do I get to the venue?',
-      'content' => 'The forum takes place at Kartal Anadolu İmam Hatip Lisesi, Pamuk Sk. No:3, Kartal / İstanbul. There is an İETT bus stop right behind the school: from Kartal Marmaray station take the KM34 bus, or from Başak Marmaray station take the Esenkent minibus. See the <a href="#location">Location</a> page for the map and directions.',
+      'content' => 'The event takes place at our school, Kartal Anadolu İmam Hatip Lisesi. You can reach it via Soğanlık station on the M4 metro line, Başak station on the Marmaray line, and the Kartal Anadolu İmam Hatip Lisesi stop of the KM34 bus. See the <a href="#location">Location</a> page for the map.',
     ],
     [
       'title' => 'Can I attend from outside Istanbul? Will accommodation be provided?',
-      'content' => 'Details on participation from other cities and accommodation will be shared with the application announcement. For specific questions, write to <a href="mailto:kaihlyouthforum@gmail.com">kaihlyouthforum@gmail.com</a>.',
+      'content' => 'Yes, participants from outside Istanbul are welcome, and dormitory accommodation will be provided for a limited number of places. The dormitory application form will be shared on our social media accounts at a later date (<a href="https://www.instagram.com/kaihlyouthforum/" target="_blank" rel="noopener">@kaihlyouthforum</a>).',
     ],
     [
       'title' => 'How can we prepare for the committee topics?',
-      'content' => 'Start with the case briefs on the <a href="#agenda">Agenda</a> page: read your committee’s brief, research the background and the main actors, and prepare your position before the sessions.',
+      'content' => 'You can prepare with the study guides that will be sent to you, together with the academic references listed in their bibliography sections.',
     ],
     [
       'title' => 'How will application results be announced?',
-      'content' => 'Applicants will be contacted using the details given in their application, and announcements are also shared on Instagram at <a href="https://www.instagram.com/kaihlyouthforum/" rel="noopener" target="_blank">@kaihlyouthforum</a>.',
+      'content' => 'Acceptance or rejection emails will be sent to the email address you give in the application form, on dates that will be announced.',
     ],
   ],
   'contact_groups' => [

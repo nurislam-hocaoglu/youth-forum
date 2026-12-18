@@ -39,6 +39,12 @@
   function tStart(t) { if (!t.s) t.s = now(); }
   function tPause(t) { if (t.s) { t.e += now() - t.s; t.s = null; } }
   function tToggle(t) { if (t.s) tPause(t); else tStart(t); }
+  // in a caucus with speakers (moderated, consultation) the caucus clock runs while someone speaks
+  function linked(s) { var m = MODES[s.mode.type]; return !!(m && m.speakers && m.total && s.timers.total.d); }
+  function speakerRun(s, on) {
+    if (on) tStart(s.timers.speaker); else tPause(s.timers.speaker);
+    if (linked(s)) { if (on) tStart(s.timers.total); else tPause(s.timers.total); }
+  }
 
   /* ================================================================
    * Procedure data
@@ -139,6 +145,7 @@
     toastT: null
   };
   try { S.tab = sessionStorage.getItem('yfc-tab-' + C.caseId) || 'session'; } catch (e) { /* ignore */ }
+  if (S.tab === 'resolutions') S.tab = 'session'; // the Resolutions page was removed
 
   function st() { return S.st; }
   function dn(id) {
@@ -262,7 +269,7 @@
   function finishSpeech(s, yieldTo) {
     if (!s.current) return;
     var secs = Math.round(tElapsed(s.timers.speaker) / 1000);
-    tPause(s.timers.speaker);
+    speakerRun(s, false);
     s.speeches.push({ id: uid(), del: s.current, mode: s.mode.type, secs: secs, at: now(), yield: yieldTo || '' });
     if (s.mode.type !== 'gsl') s.list.done.push(s.current);
     s.current = null;
@@ -391,10 +398,10 @@
 
   var TABS = [
     ['session', 'Session'],
+    ['gsl', "General Speakers' List"],
     ['roll', 'Roll Call'],
     ['motions', 'Motions'],
     ['voting', 'Voting'],
-    ['resolutions', 'Resolutions'],
     ['stats', 'Statistics'],
     ['settings', 'Settings']
   ];
@@ -406,6 +413,7 @@
     // keep the scroll position while working in a section; start at the top of a newly opened one
     var place = S.tab + '|' + (S.res || '');
     var scroll = place === S.place ? ((document.querySelector('.yfc-main') || {}).scrollTop || 0) : 0;
+    var entering = place !== S.place;
     S.place = place;
     var c = counts(), s = st();
     var pend = pendingMotions().length;
@@ -438,7 +446,7 @@
           '</div></details>' +
         '</div>' +
       '</header>' +
-      '<nav class="yfc-nav" aria-label="Sections">' + nav + '</nav>' +
+      '<nav class="yfc-nav" aria-label="Sections">' + nav + '<span class="yfc-nav__ind" aria-hidden="true"></span></nav>' +
       '<main class="yfc-main" id="yfc-main">' + renderTab() + '</main>' +
       '<div id="yfc-toast" class="yfc-toast" role="status"></div>';
 
@@ -450,14 +458,79 @@
     }
     var main = document.querySelector('.yfc-main');
     if (main) main.scrollTop = scroll;
+    motion(entering, s, pend);
+  }
+
+  /* ================================================================
+   * Motion — interface animations
+   * The app redraws its HTML on every change, so animations are only started
+   * for what actually changed: a newly opened section, a new speaker, a new
+   * row in a list, a new motion count. Nothing moves for people who ask for less motion.
+   * ============================================================== */
+
+  var calm = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+
+  function motion(entering, s, pend) {
+    placeIndicator();
+    var main = document.querySelector('.yfc-main');
+    if (!main || calm.matches) { S.mv = snapshot(s, pend); return; }
+    var was = S.mv || {};
+    if (entering) {
+      main.classList.add('yfc-enter');
+      main.querySelectorAll('.yfc-card').forEach(function (c, i) { c.style.setProperty('--i', Math.min(i, 8)); });
+    } else {
+      if (was.current !== s.current) pop(main.querySelector('.yfc-floor__speaker'), 'is-new');
+      if (was.mode !== s.mode.type) pop(main.querySelector('.yfc-card--floor'), 'is-switch');
+      main.querySelectorAll('.yfc-q, .yfc-motions, .yfc-hist').forEach(function (list, n) {
+        var key = 'len' + n, len = list.children.length;
+        if (was[key] != null && len > was[key]) pop(list.classList.contains('yfc-hist') ? list.firstElementChild : list.lastElementChild, 'is-new');
+      });
+    }
+    if (was.pend != null && pend > was.pend) document.querySelectorAll('.yfc-tab .yfc-badge').forEach(function (b) { pop(b, 'is-pop'); });
+    if (was.running !== !!s.timers.speaker.s) pop(main.querySelector('.yfc-timer[data-timer="speaker"]'), s.timers.speaker.s ? 'is-go' : 'is-hold');
+    S.mv = snapshot(s, pend);
+  }
+  function snapshot(s, pend) {
+    var o = { current: s.current, mode: s.mode.type, pend: pend, running: !!s.timers.speaker.s };
+    document.querySelectorAll('.yfc-main .yfc-q, .yfc-main .yfc-motions, .yfc-main .yfc-hist').forEach(function (list, n) { o['len' + n] = list.children.length; });
+    return o;
+  }
+  function pop(el, cls) { if (el) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); } }
+
+  // the gold line under the open section glides from the last one
+  function placeIndicator() {
+    var ind = document.querySelector('.yfc-nav__ind'), on = document.querySelector('.yfc-tab.is-on');
+    if (!ind || !on) return;
+    var to = { x: on.offsetLeft + 14, w: on.offsetWidth - 28 };
+    var from = S.ind || to;
+    ind.style.transition = 'none';
+    ind.style.transform = 'translateX(' + from.x + 'px)';
+    ind.style.width = from.w + 'px';
+    if (from.x !== to.x || from.w !== to.w) {
+      void ind.offsetWidth;
+      ind.style.transition = '';
+      ind.style.transform = 'translateX(' + to.x + 'px)';
+      ind.style.width = to.w + 'px';
+    }
+    S.ind = to;
+  }
+  window.addEventListener('resize', function () { S.ind = null; placeIndicator(); });
+
+  // a row slides away before the list is redrawn without it
+  var LEAVE = { voteMotion: 1, motionStatus: 1, qDel: 1, gDel: 1 };
+  function leaveThen(el, fn) {
+    var row = el.closest('li');
+    if (!row || calm.matches) { fn(); return; }
+    row.classList.add('is-leaving');
+    setTimeout(fn, 230);
   }
 
   function renderTab() {
     switch (S.tab) {
+      case 'gsl': return viewGsl();
       case 'roll': return viewRoll();
       case 'motions': return viewMotions();
       case 'voting': return viewVoting();
-      case 'resolutions': return viewResolutions();
       case 'stats': return viewStats();
       case 'settings': return viewSettings();
       default: return viewSession();
@@ -483,6 +556,32 @@
     if (!s.delegations.length) {
       return card('Welcome', '<p class="yfc-lead">Start by adding the delegations of this case and taking the roll call.</p><button type="button" class="yfc-btn" data-act="tab" data-arg="roll">Go to Roll Call</button>');
     }
+    var floor = floorHtml(s, m, q);
+
+    var listCard = '';
+    if (m.speakers) {
+      var title = s.mode.type === 'gsl' ? 'Speakers\' List <span class="yfc-pill ' + (s.gsl.open ? 'is-ok' : 'is-warn') + '">' + (s.gsl.open ? 'Open' : 'Closed') + '</span>' : 'Speakers';
+      var canAdd = s.mode.type !== 'gsl' || s.gsl.open;
+      var addable = eligible().filter(function (id) { return q.indexOf(id) < 0 && id !== s.current; });
+      var rows = q.map(function (id, i) {
+        return '<li><span class="yfc-q__no">' + (i + 1) + '</span><span class="yfc-q__name">' + esc(dn(id)) + '</span>' +
+          '<span class="yfc-q__tools"><button type="button" class="yfc-mini" data-act="qUp" data-arg="' + i + '" title="Move up">↑</button><button type="button" class="yfc-mini" data-act="qDown" data-arg="' + i + '" title="Move down">↓</button><button type="button" class="yfc-mini" data-act="qDel" data-arg="' + i + '" title="Remove">✕</button></span></li>';
+      }).join('');
+      listCard = card(title,
+        (canAdd ? '<div class="yfc-row"><select id="yfc-add-speaker" class="yfc-input">' + delOptions(addable, '', 'Add a speaker…') + '</select><button type="button" class="yfc-btn yfc-btn--ghost" data-act="qAdd" id="yfc-add-speaker-btn">Add</button></div>' : '<p class="yfc-muted">The list is closed.</p>') +
+        (rows ? '<ol class="yfc-q">' + rows + '</ol>' : empty('No speakers waiting.')) +
+        (s.mode.type === 'gsl' ? '<p class="yfc-row"><button type="button" class="yfc-link" data-act="gslOpen">' + (s.gsl.open ? 'Close the list' : 'Open the list') + '</button><span class="yfc-muted">Speaking time ' + s.gsl.speakerTime + 's</span></p>' : ''));
+    }
+
+    var pend = pendingMotions();
+    var motionsCard = card('Motions on the floor' + (pend.length ? ' <span class="yfc-badge">' + pend.length + '</span>' : ''),
+      (pend.length ? '<ol class="yfc-mlist">' + pend.slice(0, 4).map(function (mo) { return '<li><strong>' + esc(motionText(mo)) + '</strong><span class="yfc-muted">' + esc(dn(mo.by)) + '</span></li>'; }).join('') + '</ol>' : empty('No motions.')) +
+      '<button type="button" class="yfc-btn yfc-btn--ghost yfc-btn--sm" data-act="tab" data-arg="motions">Open Motions</button>');
+
+    return '<div class="yfc-grid yfc-grid--session"><div>' + card('', floor, 'yfc-card--floor') + '</div><div>' + listCard + motionsCard + '</div></div>';
+  }
+
+  function floorHtml(s, m, q) {
     var floor = '<div class="yfc-floor">' +
       '<p class="yfc-kicker">' + esc(m.label) + (s.mode.extended ? ' · extended' : '') + '</p>' +
       (s.mode.topic ? '<p class="yfc-floor__topic">' + esc(s.mode.topic) + '</p>' : (s.topic && s.mode.type === 'gsl' ? '<p class="yfc-floor__topic">' + esc(s.topic) + '</p>' : ''));
@@ -521,43 +620,40 @@
       floor += '<p class="yfc-floor__end"><button type="button" class="yfc-link" data-act="startMode" data-arg="gsl" id="yfc-back-gsl">End ' + esc(m.label.toLowerCase()) + ' and return to the General Speakers\' List</button></p>';
     }
     floor += '</div>';
-
-    var listCard = '';
-    if (m.speakers) {
-      var title = s.mode.type === 'gsl' ? 'Speakers\' List <span class="yfc-pill ' + (s.gsl.open ? 'is-ok' : 'is-warn') + '">' + (s.gsl.open ? 'Open' : 'Closed') + '</span>' : 'Speakers';
-      var canAdd = s.mode.type !== 'gsl' || s.gsl.open;
-      var addable = eligible().filter(function (id) { return q.indexOf(id) < 0 && id !== s.current; });
-      var rows = q.map(function (id, i) {
-        return '<li><span class="yfc-q__no">' + (i + 1) + '</span><span class="yfc-q__name">' + esc(dn(id)) + '</span>' +
-          '<span class="yfc-q__tools"><button type="button" class="yfc-mini" data-act="qUp" data-arg="' + i + '" title="Move up">↑</button><button type="button" class="yfc-mini" data-act="qDown" data-arg="' + i + '" title="Move down">↓</button><button type="button" class="yfc-mini" data-act="qDel" data-arg="' + i + '" title="Remove">✕</button></span></li>';
-      }).join('');
-      listCard = card(title,
-        (canAdd ? '<div class="yfc-row"><select id="yfc-add-speaker" class="yfc-input">' + delOptions(addable, '', 'Add a speaker…') + '</select><button type="button" class="yfc-btn yfc-btn--ghost" data-act="qAdd" id="yfc-add-speaker-btn">Add</button></div>' : '<p class="yfc-muted">The list is closed.</p>') +
-        (rows ? '<ol class="yfc-q">' + rows + '</ol>' : empty('No speakers waiting.')) +
-        (s.mode.type === 'gsl' ? '<p class="yfc-row"><button type="button" class="yfc-link" data-act="gslOpen">' + (s.gsl.open ? 'Close the list' : 'Open the list') + '</button><span class="yfc-muted">Speaking time ' + s.gsl.speakerTime + 's</span></p>' : ''));
-    }
-
-    var pend = pendingMotions();
-    var motionsCard = card('Motions on the floor' + (pend.length ? ' <span class="yfc-badge">' + pend.length + '</span>' : ''),
-      (pend.length ? '<ol class="yfc-mlist">' + pend.slice(0, 4).map(function (mo) { return '<li><strong>' + esc(motionText(mo)) + '</strong><span class="yfc-muted">' + esc(dn(mo.by)) + '</span></li>'; }).join('') + '</ol>' : empty('No motions.')) +
-      '<button type="button" class="yfc-btn yfc-btn--ghost yfc-btn--sm" data-act="tab" data-arg="motions">Open Motions</button>');
-
-    var change = card('Change mode', modeForm(), 'yfc-card--quiet');
-
-    return '<div class="yfc-grid yfc-grid--session"><div>' + card('', floor, 'yfc-card--floor') + '</div><div>' + listCard + motionsCard + change + '</div></div>';
+    return floor;
   }
 
-  function modeForm() {
-    var opts = ['gsl', 'mod', 'unmod', 'rr', 'single', 'cotw', 'voting', 'suspended'].map(function (k) {
-      return '<option value="' + k + '">' + esc(MODES[k].label) + '</option>';
+  /* ---------- General Speakers' List ---------- */
+
+  function viewGsl() {
+    var s = st(), g = s.gsl, on = s.mode.type === 'gsl';
+    if (!s.delegations.length) {
+      return card("General Speakers' List", '<p class="yfc-lead">Add the delegations of this case first.</p><button type="button" class="yfc-btn" data-act="tab" data-arg="roll">Go to Roll Call</button>');
+    }
+    var left;
+    if (on) {
+      left = card('', floorHtml(s, MODES.gsl, g.queue), 'yfc-card--floor');
+    } else {
+      left = card('', '<div class="yfc-floor"><p class="yfc-kicker">' + esc(MODES[s.mode.type].label) + '</p>' +
+        '<p class="yfc-lead">' + (s.mode.type === 'none' ? 'The session has not been opened yet.' : 'The committee is not on the General Speakers\' List right now. You can still keep the list ready.') + '</p>' +
+        '<button type="button" class="yfc-btn" data-act="startMode" data-arg="gsl" id="yfc-gsl-open">' + (s.mode.type === 'none' ? 'Open General Speakers\' List' : 'Return to the General Speakers\' List') + '</button></div>', 'yfc-card--floor');
+    }
+    var addable = eligible().filter(function (id) { return g.queue.indexOf(id) < 0 && !(on && id === s.current); });
+    var rows = g.queue.map(function (id, i) {
+      return '<li><span class="yfc-q__no">' + (i + 1) + '</span><span class="yfc-q__name">' + esc(dn(id)) + '</span>' +
+        '<span class="yfc-q__tools"><button type="button" class="yfc-mini" data-act="gUp" data-arg="' + i + '" title="Move up">↑</button><button type="button" class="yfc-mini" data-act="gDown" data-arg="' + i + '" title="Move down">↓</button><button type="button" class="yfc-mini" data-act="gDel" data-arg="' + i + '" title="Remove">✕</button></span></li>';
     }).join('');
-    return '<p class="yfc-muted">For the Chair\'s discretion. Motions passed in Motions change the mode automatically.</p>' +
-      '<div class="yfc-form">' +
-      '<label class="yfc-field"><span>Mode</span><select id="yfc-mode-type" class="yfc-input">' + opts + '</select></label>' +
-      '<label class="yfc-field"><span>Topic</span><input id="yfc-mode-topic" class="yfc-input" type="text" placeholder="For moderated caucus"></label>' +
-      '<div class="yfc-row"><label class="yfc-field"><span>Duration (min)</span><input id="yfc-mode-duration" class="yfc-input" type="number" min="1" step="0.5" value="10"></label>' +
-      '<label class="yfc-field"><span>Speaker (s)</span><input id="yfc-mode-speaker" class="yfc-input" type="number" min="10" step="5" value="60"></label></div>' +
-      '<button type="button" class="yfc-btn yfc-btn--ghost" data-act="startModeForm">Start</button></div>';
+    var list = card('Speakers <span class="yfc-pill ' + (g.open ? 'is-ok' : 'is-warn') + '">' + (g.open ? 'Open' : 'Closed') + '</span>',
+      (g.open ? '<div class="yfc-row"><select id="yfc-gsl-add" class="yfc-input">' + delOptions(addable, '', 'Add a speaker…') + '</select><button type="button" class="yfc-btn yfc-btn--ghost" data-act="gAdd">Add</button></div>' : '<p class="yfc-muted">The list is closed.</p>') +
+      (rows ? '<ol class="yfc-q">' + rows + '</ol>' : empty('No speakers waiting.')) +
+      '<div class="yfc-row yfc-gsl-tools"><button type="button" class="yfc-link" data-act="gslOpen">' + (g.open ? 'Close the list' : 'Open the list') + '</button>' +
+      (g.queue.length ? '<button type="button" class="yfc-link" data-act="gClear">Clear the list</button>' : '') +
+      '<label class="yfc-field yfc-field--inline"><span>Speaking time (s)</span><input class="yfc-input yfc-input--num" type="number" min="10" step="5" id="yfc-gsl-speaker" data-field="speakerTime" value="' + g.speakerTime + '"></label></div>');
+    var spoken = s.speeches.filter(function (x) { return x.mode === 'gsl'; }).slice().reverse().slice(0, 40).map(function (x) {
+      var y = x.yield === 'chair' ? ' · yielded to the Chair' : x.yield === 'questions' ? ' · yielded to questions' : x.yield === 'delegate' ? ' · yielded to a delegate' : '';
+      return '<li><strong>' + esc(dn(x.del)) + '</strong> <span class="yfc-muted">' + mmss(x.secs) + y + ' · ' + clock(x.at) + '</span></li>';
+    }).join('');
+    return '<div class="yfc-grid yfc-grid--session"><div>' + left + (spoken ? card('Spoken', '<ul class="yfc-hist">' + spoken + '</ul>', 'yfc-card--quiet') : '') + '</div><div>' + list + '</div></div>';
   }
 
   /* ---------- Roll call ---------- */
@@ -598,7 +694,7 @@
 
   function viewMotions() {
     var s = st(), pend = pendingMotions(), c = counts();
-    var types = MOTIONS.map(function (m) { return '<option value="' + m[0] + '">' + esc(m[1]) + '</option>'; }).join('');
+    var types = MOTIONS.filter(function (m) { return m[4].indexOf('resolution') < 0 && m[4].indexOf('amendment') < 0; }).map(function (m) { return '<option value="' + m[0] + '">' + esc(m[1]) + '</option>'; }).join('');
     var resOpts = s.resolutions.map(function (r) { return '<option value="' + r.id + '">' + esc((r.number ? r.number + ' · ' : '') + (r.title || 'Untitled draft')) + '</option>'; }).join('');
     var amOpts = [];
     s.resolutions.forEach(function (r) { (r.amendments || []).forEach(function (a) { if (a.status === 'pending' || a.status === 'introduced') amOpts.push('<option value="' + a.id + '">' + esc(amendmentLabel(r, a)) + '</option>'); }); });
@@ -616,17 +712,17 @@
       var d = MOTION[m.type];
       return '<li class="yfc-motion' + (i === 0 ? ' is-first' : '') + '" id="motion-' + m.id + '">' +
         '<div class="yfc-motion__head"><span class="yfc-q__no">' + (i + 1) + '</span><div><strong>' + esc(motionText(m)) + '</strong><span class="yfc-muted">' + esc(dn(m.by)) + ' · ' + esc(MAJ[d.majority]) + '</span></div></div>' +
-        '<div class="yfc-motion__vote"><label class="yfc-field yfc-field--inline"><span>For</span><input class="yfc-input yfc-input--num" type="number" min="0" id="mfor-' + m.id + '" value=""></label>' +
-        '<label class="yfc-field yfc-field--inline"><span>Against</span><input class="yfc-input yfc-input--num" type="number" min="0" id="magainst-' + m.id + '" value=""></label>' +
-        '<button type="button" class="yfc-btn yfc-btn--sm" data-act="voteMotion" data-arg="' + m.id + '">Record vote</button>' +
+        '<div class="yfc-motion__vote">' +
+        '<button type="button" class="yfc-btn yfc-btn--sm yfc-btn--pass" data-act="voteMotion" data-arg="' + m.id + '|passed">Passed</button>' +
+        '<button type="button" class="yfc-btn yfc-btn--sm yfc-btn--fail" data-act="voteMotion" data-arg="' + m.id + '|failed">Failed</button>' +
         '<button type="button" class="yfc-btn yfc-btn--sm yfc-btn--ghost" data-act="motionStatus" data-arg="' + m.id + '|withdrawn">Withdrawn</button>' +
         '<button type="button" class="yfc-btn yfc-btn--sm yfc-btn--ghost" data-act="motionStatus" data-arg="' + m.id + '|dilatory">Out of order</button></div></li>';
-    }).join('') + '</ol><p class="yfc-muted">Ordered from most to least disruptive; vote from the top. Majorities with ' + c.present + ' present: simple ' + c.simple + ', two-thirds ' + c.two + '. When a motion passes, the others fall.</p>'
+    }).join('') + '</ol><p class="yfc-muted">Ordered from most to least disruptive; vote from the top and mark the result. Majorities with ' + c.present + ' present: simple ' + c.simple + ', two-thirds ' + c.two + '. When a motion passes, the others fall.</p>'
       : empty('No motions on the floor.');
 
     var hist = s.motions.filter(function (m) { return m.status !== 'pending'; }).slice().reverse().slice(0, 30).map(function (m) {
       var cls = m.status === 'passed' ? 'is-ok' : (m.status === 'failed' ? 'is-warn' : '');
-      return '<li><span class="yfc-pill ' + cls + '">' + esc(m.status) + '</span> ' + esc(motionText(m)) + ' <span class="yfc-muted">' + esc(dn(m.by)) + (m.votes ? ' · ' + m.votes.for + '–' + m.votes.against : '') + ' · ' + clock(m.at) + '</span></li>';
+      return '<li><span class="yfc-pill ' + cls + '">' + esc(m.status) + '</span> ' + esc(motionText(m)) + ' <span class="yfc-muted">' + esc(dn(m.by)) + (m.votes && m.votes.for != null ? ' · ' + m.votes.for + '–' + m.votes.against : '') + ' · ' + clock(m.at) + '</span></li>';
     }).join('');
 
     return '<div class="yfc-grid"><div>' + card('Motions on the floor', floor) + (hist ? card('Decided', '<ul class="yfc-hist">' + hist + '</ul>', 'yfc-card--quiet') : '') + '</div><div>' + card('Entertain a motion', form, 'yfc-card--quiet') + '</div></div>';
@@ -668,9 +764,9 @@
         '<button type="button" class="yfc-btn" data-act="openVote" id="yfc-open-vote">Open the vote</button></div>';
       var hist = s.votes.slice().reverse().slice(0, 30).map(function (x) {
         return '<li><span class="yfc-pill ' + (x.result === 'passed' ? 'is-ok' : 'is-warn') + '">' + esc(x.result) + '</span> ' + esc(x.label) +
-          ' <span class="yfc-muted">' + (x.kind === 'procedural' ? x.yes + '–' + x.no : x.yes + ' yes · ' + x.no + ' no · ' + x.abstain + ' abst.') + (x.vetoBy && x.vetoBy.length ? ' · vetoed by ' + esc(x.vetoBy.map(dn).join(', ')) : '') + ' · ' + clock(x.at) + '</span></li>';
+          ' <span class="yfc-muted">' + (x.kind === 'procedural' ? (x.yes != null ? x.yes + '–' + x.no : 'procedural') : x.yes + ' yes · ' + x.no + ' no · ' + x.abstain + ' abst.') + (x.vetoBy && x.vetoBy.length ? ' · vetoed by ' + esc(x.vetoBy.map(dn).join(', ')) : '') + ' · ' + clock(x.at) + '</span></li>';
       }).join('');
-      return '<div class="yfc-grid"><div>' + card('Substantive vote', (s.mode.type !== 'voting' ? '<p class="yfc-muted">Tip: votes on draft resolutions are usually taken in voting procedure (motion to close debate).</p>' : '') + start) + '</div><div>' +
+      return '<div class="yfc-grid"><div>' + card('Substantive vote', (s.mode.type !== 'voting' ? '<p class="yfc-muted">Tip: substantive votes are usually taken in voting procedure (motion to close debate).</p>' : '') + start) + '</div><div>' +
         card('Results', hist ? '<ul class="yfc-hist">' + hist + '</ul>' : empty('No votes yet.'), 'yfc-card--quiet') + '</div></div>';
     }
 
@@ -899,15 +995,19 @@
 
   var A = {
     tab: function (arg) { S.tab = arg; S.res = arg === 'resolutions' ? S.res : null; try { sessionStorage.setItem('yfc-tab-' + C.caseId, arg); } catch (e) { /* ignore */ } render(); },
-    theme: function () {
-      var next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
-      document.documentElement.dataset.theme = next;
-      try { localStorage.setItem('yf-theme', next); } catch (e) { /* ignore */ }
+    theme: function (arg, el) {
+      var root = document.documentElement, next = root.dataset.theme === 'light' ? 'dark' : 'light';
+      var flip = function () { root.dataset.theme = next; try { localStorage.setItem('yf-theme', next); } catch (e) { /* ignore */ } };
+      if (!document.startViewTransition || calm.matches || !el) { flip(); return; }
+      var b = el.getBoundingClientRect();
+      root.style.setProperty('--vt-x', (b.left + b.width / 2) + 'px');
+      root.style.setProperty('--vt-y', (b.top + b.height / 2) + 'px');
+      document.startViewTransition(flip);
     },
 
     /* floor */
-    speakerToggle: function () { commit(function (s) { tToggle(s.timers.speaker); }); },
-    speakerReset: function () { commit(function (s) { s.timers.speaker = T(s.timers.speaker.d); }); },
+    speakerToggle: function () { commit(function (s) { speakerRun(s, !s.timers.speaker.s); }); },
+    speakerReset: function () { commit(function (s) { if (linked(s)) tPause(s.timers.total); s.timers.speaker = T(s.timers.speaker.d); }); },
     totalToggle: function () { commit(function (s) { tToggle(s.timers.total); }); },
     totalReset: function () { commit(function (s) { s.timers.total = T(s.timers.total.d); }); },
     next: function () {
@@ -932,16 +1032,17 @@
     qDel: function (i) { commit(function (s) { queue(s).splice(+i, 1); }); },
     qUp: function (i) { i = +i; if (!i) return; commit(function (s) { var q = queue(s); q.splice(i - 1, 0, q.splice(i, 1)[0]); }); },
     qDown: function (i) { i = +i; commit(function (s) { var q = queue(s); if (i < q.length - 1) q.splice(i + 1, 0, q.splice(i, 1)[0]); }); },
+    gAdd: function () {
+      var id = val('yfc-gsl-add');
+      if (!id) return;
+      commit(function (s) { if (s.gsl.queue.indexOf(id) < 0) s.gsl.queue.push(id); }, dn(id) + ' added to the speakers\' list');
+    },
+    gDel: function (i) { commit(function (s) { s.gsl.queue.splice(+i, 1); }); },
+    gUp: function (i) { i = +i; if (!i) return; commit(function (s) { var q = s.gsl.queue; q.splice(i - 1, 0, q.splice(i, 1)[0]); }); },
+    gDown: function (i) { i = +i; commit(function (s) { var q = s.gsl.queue; if (i < q.length - 1) q.splice(i + 1, 0, q.splice(i, 1)[0]); }); },
+    gClear: function () { if (!confirm('Remove everyone from the speakers\' list?')) return; commit(function (s) { s.gsl.queue = []; }, 'Speakers\' list cleared'); },
     gslOpen: function () { commit(function (s) { s.gsl.open = !s.gsl.open; }, 'Speakers\' list ' + (st().gsl.open ? 'closed' : 'opened')); },
     startMode: function (arg) { commit(function (s) { setMode(s, arg); }, MODES[arg].label + ' opened'); },
-    startModeForm: function () {
-      var type = val('yfc-mode-type');
-      var p = { topic: val('yfc-mode-topic'), duration: Math.round(num('yfc-mode-duration', 10) * 60), speakerTime: Math.round(num('yfc-mode-speaker', 60)) };
-      if (!MODES[type].total) delete p.duration;
-      if (!MODES[type].speakers || type === 'gsl') delete p.speakerTime;
-      if (type !== 'mod' && type !== 'cotw') delete p.topic;
-      commit(function (s) { setMode(s, type, p); }, modeSummary(Object.assign({ type: type }, p)) + ' started by the Chair');
-    },
 
     /* roll call */
     roll: function (arg) { var b = arg.split('|'); commit(function (s) { if (b[1]) s.roll[b[0]] = b[1]; else delete s.roll[b[0]]; }); },
@@ -979,21 +1080,19 @@
       var m = { id: uid(), type: type, by: by, p: p, status: 'pending', at: now() };
       commit(function (s) { s.motions.push(m); }, dn(by) + ' moved: ' + motionText(m));
     },
-    voteMotion: function (id) {
-      var f = num('mfor-' + id, NaN), a = num('magainst-' + id, NaN);
-      if (isNaN(f) || isNaN(a)) { toast('Enter the votes for and against.'); return; }
+    voteMotion: function (arg) {
+      var b = String(arg).split('|'), id = b[0], ok = b[1] === 'passed';
       var m = st().motions.find(function (x) { return x.id === id; });
-      var ok = passes(MOTION[m.type].majority, f, a);
+      if (!m) return;
       commit(function (s) {
         var mo = s.motions.find(function (x) { return x.id === id; });
         mo.status = ok ? 'passed' : 'failed';
-        mo.votes = { for: f, against: a };
-        s.votes.push({ id: uid(), kind: 'procedural', label: motionText(mo), majority: MOTION[mo.type].majority, yes: f, no: a, abstain: 0, result: ok ? 'passed' : 'failed', at: now() });
+        s.votes.push({ id: uid(), kind: 'procedural', label: motionText(mo), majority: MOTION[mo.type].majority, yes: null, no: null, abstain: 0, result: ok ? 'passed' : 'failed', at: now() });
         if (ok) {
           s.motions.forEach(function (x) { if (x.status === 'pending' && x.id !== id) x.status = 'dropped'; });
           applyMotion(s, mo);
         }
-      }, motionText(m) + ' — ' + (ok ? 'passed' : 'failed') + ' (' + f + '–' + a + ')');
+      }, motionText(m) + ' — ' + (ok ? 'passed' : 'failed'));
       if (ok && ['unmod', 'mod', 'rr', 'single', 'cotw', 'extend', 'set_agenda', 'suspend', 'presentation'].indexOf(m.type) >= 0) A.tab('session');
     },
     motionStatus: function (arg) {
@@ -1132,8 +1231,11 @@
   app.addEventListener('click', function (e) {
     var el = e.target.closest('[data-act]');
     if (!el || el.disabled) return;
-    var fn = A[el.getAttribute('data-act')];
-    if (fn) { e.preventDefault(); fn(el.getAttribute('data-arg'), el); }
+    var act = el.getAttribute('data-act'), fn = A[act];
+    if (!fn) return;
+    e.preventDefault();
+    if (LEAVE[act]) { el.disabled = true; leaveThen(el, function () { fn(el.getAttribute('data-arg'), el); }); return; }
+    fn(el.getAttribute('data-arg'), el);
   });
   app.addEventListener('change', function (e) {
     var el = e.target;
@@ -1153,7 +1255,7 @@
   });
   document.addEventListener('keydown', function (e) {
     if (C.screen || e.target.closest('input, textarea, select') || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (S.tab !== 'session') return;
+    if (S.tab !== 'session' && !(S.tab === 'gsl' && st().mode.type === 'gsl')) return;
     if (e.code === 'Space' && st().current) { e.preventDefault(); A.speakerToggle(); }
     if (e.key === 'n' || e.key === 'N') { e.preventDefault(); A.next(); }
   });

@@ -1,6 +1,6 @@
 <?php
 /**
- * "Youth Forum" page: heading, lead, principles and the side note.
+ * "Youth Forum" page: heading, about text (kicker, lead, further paragraphs).
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -10,17 +10,19 @@ defined( 'ABSPATH' ) || exit;
       <div class="page-width section-grid">
         <div class="intro-content">
           <h2 id="intro-title"><?php echo esc_html( yf( 'forum_title_1' ) ); ?><br><span><?php echo esc_html( yf( 'forum_title_2' ) ); ?></span></h2>
+          <?php if ( '' !== trim( yf( 'forum_kicker' ) ) ) : ?>
+          <span class="intro-kicker"><?php echo esc_html( yf( 'forum_kicker' ) ); ?></span>
+          <?php endif; ?>
           <p class="intro-lead"><?php echo esc_html( yf( 'forum_lead' ) ); ?></p>
-          <div class="principles" aria-label="Our approach">
-            <?php foreach ( yf_lines( 'forum_principles' ) as $i => $principle ) : ?>
-            <div><span><?php echo esc_html( sprintf( '%02d /', $i + 1 ) ); ?></span><strong><?php echo esc_html( $principle ); ?></strong></div>
+          <?php $yf_body = array_filter( array_map( 'trim', preg_split( '/\R\s*\R/', yf( 'forum_body' ) ) ), 'strlen' ); ?>
+          <?php if ( $yf_body ) : ?>
+          <div class="intro-body">
+            <?php foreach ( $yf_body as $yf_p ) : ?>
+            <p><?php echo esc_html( $yf_p ); ?></p>
             <?php endforeach; ?>
           </div>
+          <?php endif; ?>
         </div>
-        <div class="intro-note">
-          <span class="note-rule"></span>
-          <p><?php echo esc_html( yf( 'forum_note' ) ); ?></p>
-          <span class="note-sign"><?php echo esc_html( yf( 'forum_note_sign' ) ); ?></span>
-        </div>
+        <div class="intro-logo" aria-hidden="true"><img src="<?php echo esc_url( get_theme_file_uri( 'assets/yout-logo.svg' ) ); ?>" alt="" width="600" height="600" loading="eager" decoding="async"></div>
       </div>
     </section>
