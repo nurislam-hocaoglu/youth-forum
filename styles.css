@@ -3068,3 +3068,12 @@ html .agenda-art[data-art="08"] img, html .agenda-art img[src*="agenda-08"], htm
 .kroki-pin { pointer-events: none; will-change: transform; }
 /* pages that are not open are skipped entirely by the browser's layout and paint */
 main > section[hidden] { content-visibility: hidden; }
+
+/* ---------- Home: what is Youth Forum, above Leadership ---------- */
+.home-about { max-width: 680px; margin: 0 auto clamp(56px, 8vw, 96px); padding-bottom: clamp(48px, 7vw, 80px); border-bottom: 1px solid var(--c-line); text-align: center; }
+.home-about__title { margin: 0 0 18px; color: var(--c-text); font-size: clamp(26px, 3.2vw, 36px); font-weight: 500; letter-spacing: -.02em; line-height: 1.15; }
+.home-about p { margin: 0 auto; color: var(--c-muted); font-size: 16px; line-height: 1.75; }
+.home-about__link { display: inline-flex; align-items: center; gap: 8px; margin-top: 22px; color: var(--c-accent); font-size: 14px; font-weight: 600; text-decoration: none; }
+.home-about__link span { transition: transform .25s ease; }
+.home-about__link:hover span { transform: translateX(4px); }
+@media (max-width: 680px) { .home-about p { font-size: 15px; } }

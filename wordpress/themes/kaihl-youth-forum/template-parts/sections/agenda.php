@@ -40,7 +40,7 @@ $yf_committees = yf_items( 'kyf_committee' );
           <?php endforeach; ?>
         </div>
         </div>
-        <div class="topics-bottom"><span><?php echo esc_html( yf( 'agenda_bottom_left' ) ); ?></span><span><?php echo esc_html( yf( 'agenda_bottom_right' ) ); ?></span></div>
+        <div class="topics-bottom"><span><?php echo esc_html( yf( 'agenda_bottom_left' ) ); ?></span></div>
       </div>
     </section>
 

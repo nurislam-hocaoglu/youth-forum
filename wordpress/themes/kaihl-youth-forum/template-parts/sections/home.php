@@ -39,6 +39,13 @@ $yf_date = yf_date_text( true );
     <!-- Leadership: shown under the countdown, part of the home page -->
     <div class="home-leaders" aria-labelledby="leaders-title">
       <div class="page-width">
+        <?php if ( '' !== trim( yf( 'home_about_text' ) ) ) : ?>
+        <div class="home-about">
+          <?php if ( '' !== trim( yf( 'home_about_title' ) ) ) : ?><h2 class="home-about__title"><?php echo esc_html( yf( 'home_about_title' ) ); ?></h2><?php endif; ?>
+          <p><?php echo esc_html( yf( 'home_about_text' ) ); ?></p>
+          <?php if ( '' !== trim( yf( 'home_about_link' ) ) ) : ?><a class="home-about__link" href="#forum"><?php echo esc_html( yf( 'home_about_link' ) ); ?> <span aria-hidden="true">→</span></a><?php endif; ?>
+        </div>
+        <?php endif; ?>
         <h2 id="leaders-title" class="leaders-kicker"><?php echo esc_html( yf( 'leaders_title' ) ); ?></h2>
         <?php
         foreach ( yf_items( 'kyf_leader' ) as $i => $leader ) :
