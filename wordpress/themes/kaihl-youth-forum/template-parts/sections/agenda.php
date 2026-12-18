@@ -22,7 +22,7 @@ $yf_committees = yf_items( 'kyf_committee' );
           <?php
           foreach ( $yf_committees as $i => $c ) :
 				$no   = sprintf( '%02d', $i + 1 );
-				$art  = $c['image'] ? yf_img( $c['image'] ) : null;
+				$art  = $c['image'] ? yf_img( $c['image'] ) : yf_img( 'assets/agenda-' . $no . '.webp' ); // theme illustration by case order when none is uploaded
 				$team = array_filter( array_map( 'trim', preg_split( '/\R/', (string) $c['team'] ) ), 'strlen' );
 				?>
           <article class="agenda-card">
