@@ -73,7 +73,6 @@ function kyf_settings_schema() {
 			'note'   => __( 'Komitelerin kendisi "Komiteler" menüsünden eklenir ve düzenlenir.', 'kaihl-yf' ),
 			'fields' => [
 				'agenda_title'        => [ 'text', __( 'Bölüm başlığı', 'kaihl-yf' ), 'Case Agendas' ],
-				'agenda_lead'         => [ 'textarea', __( 'Bölüm açıklaması', 'kaihl-yf' ), 'Ten cases, from historical turning points to contemporary crises.' ],
 				'agenda_chair_title'  => [ 'text', __( 'Ortadaki kürsü yazısı (sayı otomatik)', 'kaihl-yf' ), 'Cases, One Forum' ],
 				'agenda_bottom_left'  => [ 'text', __( 'Alt satır — sol', 'kaihl-yf' ), '{count} cases' ],
 				'agenda_bottom_right' => [ 'text', __( 'Alt satır — sağ', 'kaihl-yf' ), 'One forum, many perspectives' ],
@@ -85,7 +84,6 @@ function kyf_settings_schema() {
 			'title'  => __( 'Konum', 'kaihl-yf' ),
 			'fields' => [
 				'location_title'         => [ 'text', __( 'Bölüm başlığı', 'kaihl-yf' ), 'Getting Here' ],
-				'location_lead'          => [ 'textarea', __( 'Bölüm açıklaması', 'kaihl-yf' ), 'The forum takes place at our school in Kartal, on Istanbul’s Asian side.' ],
 				'location_kicker'        => [ 'text', __( 'Küçük etiket', 'kaihl-yf' ), 'Venue' ],
 				'location_name'          => [ 'text', __( 'Mekân adı', 'kaihl-yf' ), 'Kartal Anadolu İmam Hatip Lisesi' ],
 				'location_address'       => [ 'lines', __( 'Adres (her satır ayrı satırda görünür)', 'kaihl-yf' ), "Esentepe, Pamuk Sk. No:3\n34870 Kartal / İstanbul" ],
@@ -105,7 +103,6 @@ function kyf_settings_schema() {
 			'note'   => __( 'İletişim kartları "İletişim Kartları", sorular "SSS" menüsünden yönetilir.', 'kaihl-yf' ),
 			'fields' => [
 				'contact_title' => [ 'text', __( 'İletişim başlığı', 'kaihl-yf' ), 'Contact' ],
-				'contact_lead'  => [ 'textarea', __( 'İletişim açıklaması', 'kaihl-yf' ), 'Write directly to the forum or to the person you need.' ],
 				'faq_title'     => [ 'text', __( 'SSS başlığı', 'kaihl-yf' ), 'Frequently Asked Questions' ],
 			],
 		],

@@ -13,7 +13,6 @@ $yf_committees = yf_items( 'kyf_committee' );
       <div class="page-width">
         <div class="topics-heading">
           <h2 id="topics-title"><?php echo esc_html( yf( 'agenda_title' ) ); ?></h2>
-          <p><?php echo esc_html( yf( 'agenda_lead' ) ); ?></p>
         </div>
         <div class="agenda-chamber">
           <svg class="chamber-arcs" viewBox="0 0 1060 452" preserveAspectRatio="none" aria-hidden="true"><path d="M0 452 A530 400 0 0 1 1060 452"/><path d="M200 452 A330 250 0 0 1 860 452"/></svg>

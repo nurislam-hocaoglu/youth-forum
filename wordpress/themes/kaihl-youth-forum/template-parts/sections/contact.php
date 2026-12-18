@@ -10,7 +10,6 @@ defined( 'ABSPATH' ) || exit;
       <div class="page-width">
         <div class="topics-heading contact-heading">
           <h2 id="contact-title"><?php echo esc_html( yf( 'contact_title' ) ); ?></h2>
-          <p><?php echo esc_html( yf( 'contact_lead' ) ); ?></p>
         </div>
         <?php foreach ( kyf_contact_groups() as $group ) : ?>
         <h3 class="contact-group"><?php echo esc_html( $group['title'] ); ?></h3>

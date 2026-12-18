@@ -12,7 +12,6 @@ $yf_map = yf( 'location_map_image' ) ? yf_img( yf( 'location_map_image' ) ) : nu
       <div class="page-width">
         <div class="topics-heading location-heading">
           <h2 id="location-title"><?php echo esc_html( yf( 'location_title' ) ); ?></h2>
-          <p><?php echo esc_html( yf( 'location_lead' ) ); ?></p>
         </div>
         <div class="location-layout">
           <div class="location-info">
