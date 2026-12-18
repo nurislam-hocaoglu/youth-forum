@@ -2962,3 +2962,12 @@ html[data-theme="light"] .location-map { --k-major: #ffffff; --k-minor: #fbf8f1;
 /* links inside FAQ answers */
 .faq-list p a { color: var(--c-accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .faq-list p a:hover { text-decoration-thickness: 2px; }
+
+/* ---------- Case illustrations ----------
+   Cut-out drawings sit whole inside the card's art panel (never cropped), on the panel's soft glow. */
+.agenda-art img { object-fit: contain; padding: 5% 8%; box-sizing: border-box; filter: drop-shadow(0 10px 18px rgba(8,5,16,.35)); }
+html[data-theme="light"] .agenda-art img { filter: drop-shadow(0 8px 14px rgba(58,46,30,.18)); }
+.agenda-card:hover .agenda-art img { transform: scale(1.06) translateY(-2px); }
+.agenda-sheet__art { background: radial-gradient(ellipse 70% 70% at 50% 50%, rgba(201,163,79,.12), transparent 70%), var(--c-raised, #241e3c) !important; }
+html[data-theme="light"] .agenda-sheet__art { background: radial-gradient(ellipse 70% 70% at 50% 50%, rgba(98,89,131,.12), transparent 70%), var(--paper-3, #e6dcc7) !important; }
+.agenda-sheet__art img { object-fit: contain !important; padding: 6% 8%; box-sizing: border-box; filter: drop-shadow(0 12px 22px rgba(8,5,16,.35)); }
