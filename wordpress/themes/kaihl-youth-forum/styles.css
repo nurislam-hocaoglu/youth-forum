@@ -2992,3 +2992,15 @@ html[data-theme="light"] .agenda-card .agenda-art { opacity: 1; box-shadow: inse
 @media (max-width: 1000px) {
   .agenda-chamber .chair-no::before { content: "Case"; margin-right: .3em; font-size: .38em; font-weight: 500; letter-spacing: .02em; vertical-align: .55em; }
 }
+
+/* ---------- Case illustrations: same size, dead centre ----------
+   Each drawing sits in an identical square, centred in its panel: the longer side of every drawing
+   is the same length, whatever its shape (medallion, anchor, wide scene). */
+html .agenda-art img, html .agenda-sheet__art img {
+  position: absolute; inset: 0; margin: auto; padding: 0;
+  width: auto; height: 82%; max-width: 92%; aspect-ratio: 1 / 1; object-fit: contain !important;
+}
+@media (max-width: 1000px) {
+  /* the tenth card's panel matches the others on phones and tablets */
+  .agenda-chamber .agenda-card:last-child:nth-child(3n + 1) .agenda-art { aspect-ratio: 16 / 9; }
+}
