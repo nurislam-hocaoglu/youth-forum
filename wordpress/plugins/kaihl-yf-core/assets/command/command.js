@@ -26,10 +26,10 @@
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function clock(ts) { var d = new Date(ts); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
   function mmss(sec) { sec = Math.max(0, Math.round(sec)); return Math.floor(sec / 60) + ':' + pad(sec % 60); }
+  // clocks count down to 0:00 and stop there
   function fmtLeft(ms) {
-    var over = ms < 0, s = Math.ceil(Math.abs(ms) / 1000);
-    if (over) s = Math.floor(Math.abs(ms) / 1000);
-    return (over ? '+' : '') + Math.floor(s / 60) + ':' + pad(s % 60);
+    var s = Math.ceil(Math.max(0, ms) / 1000);
+    return Math.floor(s / 60) + ':' + pad(s % 60);
   }
 
   /* timers */
@@ -982,6 +982,19 @@
   function tick() {
     var s = S.st;
     if (!s) return;
+    // a clock that reaches zero stops at 0:00; when the caucus time runs out the speaker stops too
+    if (!C.screen) {
+      var spk = s.timers.speaker, tot = s.timers.total;
+      var spkDone = spk.s && spk.d && tLeft(spk) <= 0, totDone = tot.s && tot.d && tLeft(tot) <= 0;
+      if (spkDone || totDone) {
+        commit(function (st) {
+          var a = st.timers.speaker, b = st.timers.total;
+          if (a.s && a.d && tLeft(a) <= 0) { tPause(a); a.e = a.d * 1000; if (linked(st)) tPause(b); }
+          if (b.s && b.d && tLeft(b) <= 0) { tPause(b); b.e = b.d * 1000; tPause(a); }
+        }, (totDone ? 'Caucus time' : 'Speaking time') + ' ran out');
+        return;
+      }
+    }
     document.querySelectorAll('[data-timer]').forEach(function (el) {
       var t = s.timers[el.getAttribute('data-timer')];
       var left = tLeft(t);

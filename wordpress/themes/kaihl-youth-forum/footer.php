@@ -15,7 +15,7 @@ $yf_emblem = yf_img( yf( 'emblem' ) );
     <div class="page-width footer-grid">
       <a class="footer-brand" href="#top" aria-label="KAIHL Youth Forum home">
         <span class="footer-brand__tile footer-brand__mark"><?php if ( $yf_emblem ) : ?><img class="brand-logo brand-logo-footer" src="<?php echo esc_url( $yf_emblem[0] ); ?>" loading="eager" decoding="async" alt=""<?php echo yf_img_size_attrs( $yf_emblem, 240, 162 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>><?php endif; ?></span>
-        <span class="footer-brand__text"><strong><?php echo esc_html( yf( 'footer_title' ) ); ?></strong><span><?php echo esc_html( yf( 'footer_tagline' ) ); ?></span></span>
+        <span class="footer-brand__text"><strong><?php echo esc_html( yf( 'footer_title' ) ); ?></strong></span>
       </a>
       <nav class="footer-col" aria-label="Footer">
         <span class="footer-kicker"><?php echo esc_html( yf( 'footer_explore' ) ); ?></span>

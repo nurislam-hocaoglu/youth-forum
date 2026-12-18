@@ -123,7 +123,6 @@ function kyf_settings_schema() {
 			'note'   => __( 'Footer bağlantıları Görünüm → Menüler altındaki "Footer" menüsünden, sponsor logoları "Sponsorlar" menüsünden yönetilir.', 'kaihl-yf' ),
 			'fields' => [
 				'footer_title'      => [ 'text', __( 'Marka adı', 'kaihl-yf' ), 'KAIHL Youth Forum' ],
-				'footer_tagline'    => [ 'text', __( 'Marka alt yazısı', 'kaihl-yf' ), 'Ten cases, one forum' ],
 				'footer_explore'    => [ 'text', __( 'Bağlantılar sütunu başlığı', 'kaihl-yf' ), 'Explore' ],
 				'footer_conference' => [ 'text', __( 'Konferans sütunu başlığı', 'kaihl-yf' ), 'Conference' ],
 				'footer_conf_lines' => [ 'lines', __( 'Konferans sütunu satırları', 'kaihl-yf' ), "{date}\n{count} cases" ],
