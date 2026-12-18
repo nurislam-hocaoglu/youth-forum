@@ -3060,3 +3060,11 @@ html .agenda-art[data-art="08"] img, html .agenda-art img[src*="agenda-08"], htm
 /* ---------- Page headings arrive with the rest of the page, without an animation of their own ---------- */
 .reveal h2, .reveal.is-visible h2 { clip-path: none !important; transform: none !important; transition: none !important; }
 .stay-section .stay-title, .stay-section:not([hidden]) .stay-title { animation: none !important; }
+
+/* ---------- Performance ---------- */
+/* the settled hero emblem is one flat drawing */
+.eagle-3d .stage-art { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; display: block; }
+/* the map pin pulses on its own small layer, so the street sketch under it is never redrawn */
+.kroki-pin { pointer-events: none; will-change: transform; }
+/* pages that are not open are skipped entirely by the browser's layout and paint */
+main > section[hidden] { content-visibility: hidden; }
