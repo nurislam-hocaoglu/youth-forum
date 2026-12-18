@@ -13,6 +13,9 @@ defined( 'ABSPATH' ) || exit;
           <?php if ( '' !== trim( yf( 'forum_kicker' ) ) ) : ?>
           <span class="intro-kicker"><?php echo esc_html( yf( 'forum_kicker' ) ); ?></span>
           <?php endif; ?>
+          <?php if ( '' !== trim( yf( 'forum_question' ) ) ) : ?>
+          <h3 class="intro-question"><?php echo esc_html( yf( 'forum_question' ) ); ?></h3>
+          <?php endif; ?>
           <p class="intro-lead"><?php echo esc_html( yf( 'forum_lead' ) ); ?></p>
           <?php $yf_body = array_filter( array_map( 'trim', preg_split( '/\R\s*\R/', yf( 'forum_body' ) ) ), 'strlen' ); ?>
           <?php if ( $yf_body ) : ?>

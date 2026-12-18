@@ -3051,3 +3051,12 @@ html .agenda-art img, html .agenda-sheet__art img {
 
 /* ---------- Case 08: a wide drawing, so it gets a larger frame to read the same size as the others ---------- */
 html .agenda-art[data-art="08"] img, html .agenda-art img[src*="agenda-08"], html .agenda-sheet__art img[src*="agenda-08"] { height: 100%; max-width: 100%; }
+
+/* ---------- About: the question under the heading ---------- */
+.intro-question { margin: 26px 0 0; max-width: 680px; color: var(--c-ink, inherit); font-size: 19px; font-weight: 500; line-height: 1.45; letter-spacing: -.005em; }
+.intro-content .intro-question + .intro-lead { margin-top: 14px; }
+@media (max-width: 680px) { .intro-question { margin-top: 18px; font-size: 17px; } }
+
+/* ---------- Page headings arrive with the rest of the page, without an animation of their own ---------- */
+.reveal h2, .reveal.is-visible h2 { clip-path: none !important; transform: none !important; transition: none !important; }
+.stay-section .stay-title, .stay-section:not([hidden]) .stay-title { animation: none !important; }
