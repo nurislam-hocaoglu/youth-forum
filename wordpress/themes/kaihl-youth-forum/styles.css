@@ -2982,3 +2982,13 @@ html[data-theme="light"] .agenda-card .agenda-art { opacity: 1; box-shadow: inse
 .agenda-sheet__art, html[data-theme="light"] .agenda-sheet__art { background: #fff !important; }
 .agenda-sheet__art img { filter: drop-shadow(0 10px 18px rgba(25,19,41,.16)); }
 .agenda-sheet__art span { color: var(--ink, #191329); opacity: .07; }
+
+/* ---------- Agenda card titles ----------
+   Light titles, the "Reframing" line above them in italics, and the case number read as "Case 02".
+   "Case" is added with CSS only: the scripts read the bare number from the markup. */
+.agenda-card__title, .agenda-chamber .agenda-card__title { font-weight: 300; }
+.agenda-card .title-pre, .agenda-chamber .title-pre { font-style: italic; }
+.agenda-card .agenda-no::before { content: "Case "; }
+@media (max-width: 1000px) {
+  .agenda-chamber .chair-no::before { content: "Case"; margin-right: .3em; font-size: .38em; font-weight: 500; letter-spacing: .02em; vertical-align: .55em; }
+}
