@@ -1,5 +1,5 @@
 // Update this date when the final event date is confirmed.
-const EVENT_DATE = new Date('2027-04-02T09:00:00+03:00');
+const EVENT_DATE = new Date('2027-04-16T08:00:00+03:00');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Animate agenda disclosures with their measured content height for a smooth,
@@ -640,7 +640,12 @@ if (pageMain && pageViews.length > 1 && activePage) {
     }
   };
   setHeaderContrast(activePage);
+  // first placement (page load or refresh on any page): put the highlight on the current page at once,
+  // instead of letting it glide over from Home; transitions come back once layout and fonts have settled
+  navigation?.classList.add('route-instant');
   updateRouteSelection();
+  const releaseRouteInstant = () => requestAnimationFrame(() => requestAnimationFrame(() => navigation?.classList.remove('route-instant')));
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => { updateRouteSelection(); releaseRouteInstant(); });
   window.addEventListener('resize', () => updateRouteSelection(), { passive: true });
   pageViews.forEach((page) => {
     const isActive = page === activePage;
