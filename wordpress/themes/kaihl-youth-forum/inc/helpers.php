@@ -64,6 +64,9 @@ function yf_img( $value ) {
 			'assets/ozkan-ozturk.jpg'              => [ 720, 900 ],
 			'assets/ebru-izci.jpg'                 => [ 720, 900 ],
 		];
+		if ( preg_match( '#^assets/agenda-\d{2}\.webp$#', $value ) ) {
+			$original[ $value ] = [ 760, 760 ]; // case illustrations are declared 760×760 in index.html
+		}
 		$size = isset( $original[ $value ] ) ? $original[ $value ] : @getimagesize( $path ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- SVGs have no size
 		return [ get_theme_file_uri( $value ), $size ? (int) $size[0] : 0, $size ? (int) $size[1] : 0, 'theme' ];
 	}
