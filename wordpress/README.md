@@ -86,7 +86,7 @@ WordPress'in Editör, Yazar, Katkıda Bulunan ve Abone rolleri kaldırılmışt�
 |---|---|
 | **Administrator** | Her şey (site sahibi). Şifreyle giriş yapar. |
 | **Üst Yönetici** | Sitenin bütün içeriğini yönetir: Forum Ayarları, bütün case'ler, liderler, iletişim kartları, SSS, sponsorlar ve menüler. Bütün kullanıcı işlerini yapar: ekip üyesi ekler, kod verir, rol değiştirir, hesap siler. Eklenti, tema ve WordPress ayarlarına giremez; Administrator hesaplarını düzenleyemez ve kimseye Administrator rolü veremez. |
-| **Case 01 · …** ile **Case 10 · …** (her case için bir rol) | Yalnızca kendi case'inin başlığını, önekini, gündem konusunu, açıklamasını, ekibini ve illüstrasyonunu düzenler. Panelde yalnızca "Case'im" menüsünü görür. Başka case'leri, site ayarlarını ve kullanıcıları göremez. Yeni case ekleyemez, silemez, sırasını veya yayın durumunu değiştiremez. |
+| **Case 01 · …** ile **Case 10 · …** (her case için bir rol) | Kendi case'inin YF Command uygulamasını yönetir ve case'in sitedeki içeriğini (başlık, önek, gündem konusu, açıklama, ekip, illüstrasyon) düzenler. Panelde yalnızca "YF Command" ve "Case içeriği" menülerini görür. Başka case'leri, site ayarlarını ve kullanıcıları göremez. Yeni case ekleyemez, silemez, sırasını veya yayın durumunu değiştiremez. |
 
 - Case rolleri case'lerden **otomatik** oluşur. Yeni case eklenince rolü de oluşur. Case'lerin adı veya sırası değişince rol adı güncellenir; "Case 03" numarası sitedeki numarayla aynı kalır. Bir case **kalıcı olarak silinince** rolü de kaldırılır ve o roldeki kişiler panelde hiçbir şey yapamaz hâle gelir.
 - Bir case'e birden fazla kişi atanabilir. Rol, Ekip sayfasında kişinin sayfasından değiştirilir.
@@ -97,6 +97,24 @@ WordPress'in Editör, Yazar, Katkıda Bulunan ve Abone rolleri kaldırılmışt�
 - Bir hesapta 5 hatalı koddan sonra hesap 15 dakika kilitlenir. Bir IP adresinden 20 hatalı denemeden sonra o adres 1 saat bekletilir. Yeni kod oluşturmak kilidi kaldırır.
 - Administrator dışındaki bütün hesaplarda şifreyle giriş, şifre sıfırlama ve uygulama şifreleri kapalıdır.
 - Bağlantı ve kod HTTPS üzerinden iletilmelidir; canlı sitede SSL sertifikası açık olmalıdır.
+
+## YF Command: case yönetim uygulaması
+
+Her case'in kendi oturumunu yönettiği, sitenin tasarımında tam ekran bir uygulama. MUN terimleri delegelerin de gördüğü projeksiyon ekranıyla uyumlu olsun diye uygulama İngilizcedir.
+
+- **Açılış:** Case sorumluları giriş yapınca doğrudan kendi case'lerinin uygulamasına girer. Panelde "YF Command" ve "Case içeriği" menüleri vardır. Üst Yönetici ve Administrator, **Youth Forum → YF Command** ekranından istediği case'i seçer.
+- **Kayıt:** Her case'in oturumu ayrı saklanır ve otomatik kaydedilir; üst bardaki "Saved" işareti bunu gösterir. Bağlantı koparsa uygulama tekrar dener ve cihazda bir yedek tutar. Aynı case iki cihazda açılırsa sonradan kaydeden, öncekini habersiz silmek yerine güncel hâli görür.
+- **Projeksiyon:** Üst bardaki **Projector view** yeni bir pencerede delegelere yansıtılacak büyük ekranı açar: mod, gündem, konuşan delegasyon, sayaç, sıradaki konuşmacılar ve oylama sonucu. Bu ekran başkanın ekranını canlı izler.
+
+| Bölüm | Neler var |
+|---|---|
+| **Session** | O anki mod ve gündem; konuşan delegasyon; büyük konuşmacı sayacı ve süre çubuğu; caucus sayacı; sıradaki konuşmacılar (ekle, sırala, çıkar); söz devri (Chair'e, sorulara, başka delegasyona); Chair'in doğrudan mod değiştirmesi. Kısayollar: **Space** sayacı başlatır/durdurur, **N** sıradaki konuşmacıya geçer. |
+| **Roll Call** | Case'e özel delegasyon listesi (alt alta yazarak toplu ekleme, ad değiştirme, sıralama, silme); Absent / Present / Present & voting; yeter sayı, basit ve üçte iki çoğunluk hesabı. |
+| **Motions** | 21 önerge türü (Suspend, Adjourn, Close Debate, Moderated/Unmoderated Caucus, Round Robin, Single Speaker, Consultation of the Whole, Introduce Draft Resolution/Amendment, Set Speaking Time, Open/Close Speakers' List, Set the Agenda …). Önergeler bozuculuk sırasına göre dizilir. Lehte/aleyhte oylar girilir; gereken çoğunluk otomatik hesaplanır. Önerge geçerse mod kendiliğinden değişir ve diğer önergeler düşer. |
+| **Voting** | Karar tasarısı, değişiklik önergesi veya serbest konu üzerine esas oylama; Yes / No / Abstain, yoklamalı oylamada Pass. "Present & voting" delegasyonlar çekimser kalamaz. İsteğe bağlı P5 tarzı veto vardır. |
+| **Resolutions** | Karar tasarısı editörü: başlık, sponsorlar, imzacılar, giriş ve işlem maddeleri. Açılış ifadesi önerileri vardır; maddeler otomatik 1., 2., a) şeklinde numaralanır. Tasarı sunulunca numara alır (ör. `C03/DR/1`) ve kilitlenir; sonrasında değişiklik önergeleriyle değişir. Kabul edilen değişiklik metne işlenir. Resmî başlıklı baskı / PDF çıktısı alınabilir. |
+| **Statistics** | Konuşma sayısı ve süresi, önergeler, oylamalar; delegasyon bazında tablo; zaman çizelgesi. |
+| **Settings** | Gündem, GSL konuşma süresi, yeter sayı yüzdesi, veto; oturum yedeğini indirme/yükleme; yeni oturum (delegasyonlar ve tasarılar kalır) ve her şeyi silme. |
 
 ### Bilerek sabit bırakılanlar
 

@@ -217,7 +217,7 @@ function kyf_case_edit_url( $case_id ) {
 function kyf_landing_url( $user ) {
 	$case = kyf_user_case_id( $user );
 	if ( $case ) {
-		return kyf_case_edit_url( $case );
+		return kyf_command_url( $case ); // case teams start in YF Command
 	}
 	return user_can( $user, 'edit_pages' ) ? admin_url( 'admin.php?page=kyf' ) : admin_url();
 }
@@ -230,7 +230,7 @@ add_action( 'admin_menu', function () {
 	foreach ( [ 'index.php', 'upload.php', 'edit-comments.php', 'tools.php', 'kyf' ] as $slug ) {
 		remove_menu_page( $slug );
 	}
-	add_menu_page( __( 'Case\'im', 'kaihl-yf' ), __( 'Case\'im', 'kaihl-yf' ), 'edit_kyf_committees', 'post.php?post=' . $case . '&action=edit', '', 'dashicons-portfolio', 2 );
+	add_menu_page( __( 'Case içeriği', 'kaihl-yf' ), __( 'Case içeriği', 'kaihl-yf' ), 'edit_kyf_committees', 'post.php?post=' . $case . '&action=edit', '', 'dashicons-portfolio', 2 );
 }, 999 );
 
 add_action( 'admin_init', function () {
@@ -240,7 +240,11 @@ add_action( 'admin_init', function () {
 		return;
 	}
 	$type = isset( $_GET['post_type'] ) ? sanitize_key( wp_unslash( $_GET['post_type'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-	if ( 'index.php' === $pagenow || ( 'edit.php' === $pagenow && 'kyf_committee' === $type ) ) {
+	if ( 'index.php' === $pagenow ) {
+		wp_safe_redirect( kyf_command_url( $case ) );
+		exit;
+	}
+	if ( 'edit.php' === $pagenow && 'kyf_committee' === $type ) {
 		wp_safe_redirect( kyf_case_edit_url( $case ) );
 		exit;
 	}
