@@ -185,3 +185,26 @@ add_action( 'admin_post_kyf_seed', function () {
 	wp_safe_redirect( admin_url( 'admin.php?page=kyf&tab=tools&settings-updated=1' ) );
 	exit;
 } );
+
+/**
+ * One-time fix: the "Applications & other" card was imported with a placeholder address.
+ * Sites that still show it get the real application address; a changed address is left alone.
+ */
+add_action( 'init', function () {
+	if ( get_option( 'kyf_fix_application_email' ) ) {
+		return;
+	}
+	$old = 'applications@kaihlyouthforum.example';
+	$ids = get_posts( [
+		'post_type'      => 'kyf_contact',
+		'post_status'    => 'any',
+		'posts_per_page' => -1,
+		'fields'         => 'ids',
+		'meta_key'       => 'kyf_email', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+		'meta_value'     => $old,        // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+	] );
+	foreach ( $ids as $id ) {
+		update_post_meta( $id, 'kyf_email', 'kaihlyfapplication@gmail.com' );
+	}
+	update_option( 'kyf_fix_application_email', 1, false );
+}, 20 );

@@ -124,7 +124,7 @@ Bunlar içerik değil tasarımın parçası olduğu için panelden değiştirilm
 
 - **Komite sayısı:** Telefondaki koltuk yayı 10 koltuğa göre çizilmiştir (her koltuk 20°). 10'dan fazla komite eklenirse mobil koltuk haritası taşar.
 - **Menüye yeni bağlantı:** Menü bağlantıları sayfadaki bölümlere (`#top`, `#forum`, `#agenda`, `#location`, `#contact`, `#faq`, `#apply`) gitmelidir. Sitenin sayfa geçiş sistemi yalnızca bu bölümleri tanır.
-- **Yer tutucu e-posta:** "Applications & other" kartındaki `applications@kaihlyouthforum.example` adresi orijinal sitede de yer tutucudur; yayına almadan önce İletişim Kartları'ndan güncelleyin.
+- **Başvuru e-postası:** "Applications & other" kartı kaihlyfapplication@gmail.com adresini gösterir; eski yer tutucu adres (applications@kaihlyouthforum.example) eklenti güncellenince bu adresle değiştirilir.
 - **Tek sayfa:** Site tek sayfadır. Tema, başka bir adrese gelen ziyaretçiyi ana sayfaya yönlendirir. Yeni bölüm, sayfa veya menü öğesi oluşturmaz.
 
 ## Orijinal dosyalarla senkron
