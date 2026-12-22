@@ -249,3 +249,8 @@ html[data-theme="light"] .agenda-sheet { box-shadow: 0 30px 80px rgba(58, 46, 30
 @media (max-width: 1000px) {
   .agenda-chamber .agenda-card, .agenda-chamber .agenda-card:last-child:nth-child(3n + 1) { scroll-snap-stop: always; }
 }
+/* the glass blur is redrawn every frame while the lens moves, which stutters on phones:
+   it is switched off during motion and comes back when the lens rests */
+@media (max-width: 1000px) {
+  .chamber-lens.is-moving { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
