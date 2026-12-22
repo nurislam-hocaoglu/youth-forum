@@ -22,7 +22,7 @@
 .kyf-hub .kh-none { margin: 0 0 14px; }
 .kyf-hub .kh-case__links { display: flex; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 16px; border-top: 1px solid var(--line); }
 .kyf-hub .kh-case__links a { font-size: 13px; font-weight: 600; color: var(--gold-soft); text-decoration: none; }
-.kyf-hub .kh-case__links a:last-child { font-weight: 400; color: var(--muted); }
+.kyf-hub .kh-case__links a + a { font-weight: 400; color: var(--muted); }
 .kyf-hub .kh-case__links a:hover { color: var(--paper); }
 
 /* member lines */
@@ -53,4 +53,24 @@
   .kyf-hub .kh-member__tools { margin-left: 0; width: 100%; }
   .kyf-hub .kh-member__tools form:first-child { flex: 1; min-width: 0; }
   .kyf-hub select.kh-move { width: 100%; max-width: none; }
+}
+
+/* full-screen frame (no WordPress menu or toolbar) */
+html { background: #120d1f; }
+body.kyf-shell { margin: 0; min-height: 100vh; background: #120d1f; color: #eee7d8; font-family: 'Inter', Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+.kyf-shell .screen-reader-text { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); border: 0; white-space: nowrap; }
+.kh-bar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px clamp(16px, 3vw, 36px); border-bottom: 1px solid rgba(238, 231, 216, .1); background: rgba(18, 13, 31, .88); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.kh-bar__brand { display: flex; align-items: center; gap: 10px; min-width: 0; color: #eee7d8; font-size: 12px; letter-spacing: .22em; text-transform: uppercase; text-decoration: none; }
+.kh-bar__brand img { width: 30px; height: 30px; object-fit: contain; }
+.kh-bar__brand strong { font-weight: 700; }
+.kh-bar__links { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 18px; font-size: 13px; }
+.kh-bar__links a { color: #c7bfd2; text-decoration: none; }
+.kh-bar__links a:hover, .kh-bar__links a:focus-visible { color: #d3b875; }
+.kh-bar__user { color: #d3b875; font-weight: 600; }
+.kh-main { max-width: 1360px; margin: 0 auto; padding: clamp(12px, 2.4vw, 28px); }
+.kh-main .kyf-team { margin: 0; min-height: calc(100vh - 120px); }
+@media (max-width: 782px) {
+  .kh-bar__brand span { display: none; }
+  .kh-main { padding: 10px; }
+  .kh-main .kyf-team { margin: 0; }
 }

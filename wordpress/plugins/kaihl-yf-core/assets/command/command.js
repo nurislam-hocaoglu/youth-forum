@@ -474,7 +474,7 @@
             '<svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7"/></svg>' +
             '<svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6Z"/></svg></button>' +
           '<details class="yfc-menu"><summary class="yfc-icon" title="Menu" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary><div class="yfc-menu__list">' +
-            '<a href="' + esc(C.urls.edit) + '">Edit case content</a>' +
+            (C.urls.edit ? '<a href="' + esc(C.urls.edit) + '">Edit case content</a>' : '') +
             (C.urls.cases ? '<a href="' + esc(C.urls.cases) + '">Other cases</a>' : '') +
             '<a href="' + esc(C.urls.panel) + '">Panel</a>' +
             '<a href="' + esc(C.urls.logout) + '">Log out</a>' +

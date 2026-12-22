@@ -1,6 +1,8 @@
 <?php
 /**
- * "Yönetim" — Üst Yönetici's home screen, in the site's look. Opens right after sign-in.
+ * "Yönetim" — Üst Yönetici's home screen, in the site's look. Opens right after sign-in, full screen
+ * (no WordPress menu or toolbar). It is the only admin screen Üst Yönetici can open: every other
+ * wp-admin address sends them back here. YF Command stays open to them for running a case.
  *
  * One page for people and cases:
  * - every published case as a card: logo, number, its members (code state, move to another case,
@@ -40,21 +42,42 @@ function kyf_hub_case_logo( $case_id, $number ) {
 	return '';
 }
 
-/* ---------- menu, landing ---------- */
+/** "Back to the panel" for the current user: Yönetim for Üst Yönetici, Forum Ayarları otherwise. */
+function kyf_panel_url() {
+	return kyf_is_super( wp_get_current_user() ) ? kyf_hub_url() : admin_url( 'admin.php?page=kyf' );
+}
+
+/* ---------- menu, landing, lock ---------- */
 
 add_action( 'admin_menu', function () {
-	add_menu_page( __( 'Yönetim', 'kaihl-yf' ), __( 'Yönetim', 'kaihl-yf' ), 'list_users', 'kyf-hub', 'kyf_render_hub', 'dashicons-groups', 2 );
-	if ( kyf_is_super( wp_get_current_user() ) ) {
-		remove_menu_page( 'index.php' ); // the Yönetim page is their home
-	}
+	add_menu_page( __( 'Yönetim', 'kaihl-yf' ), __( 'Yönetim', 'kaihl-yf' ), 'list_users', 'kyf-hub', '__return_null', 'dashicons-groups', 2 );
 }, 20 );
 
-// The WordPress dashboard sends Üst Yönetici to their home screen.
-add_action( 'load-index.php', function () {
-	if ( kyf_is_super( wp_get_current_user() ) ) {
-		wp_safe_redirect( kyf_hub_url() );
+// Üst Yönetici may open only this page and YF Command; form posts and background requests still work.
+// Runs where WordPress would show "not allowed" (before admin_init) and again on admin_init.
+function kyf_hub_lock() {
+	global $pagenow;
+	if ( ! kyf_is_super( wp_get_current_user() ) || wp_doing_ajax() || in_array( $pagenow, [ 'admin-post.php', 'admin-ajax.php' ], true ) ) {
+		return;
+	}
+	$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	if ( 'admin.php' === $pagenow && in_array( $page, [ 'kyf-hub', 'kyf-command' ], true ) ) {
+		return;
+	}
+	if ( 'kyf-team' === $page ) { // old address of the user screens
+		$keep = array_intersect_key( wp_unslash( $_GET ), [ 'view' => 1, 'user' => 1, 'msg' => 1, 'err' => 1 ] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		wp_safe_redirect( kyf_team_url( array_map( 'sanitize_key', $keep ) ) );
 		exit;
 	}
+	wp_safe_redirect( kyf_hub_url() );
+	exit;
+}
+add_action( 'admin_page_access_denied', 'kyf_hub_lock' );
+add_action( 'admin_init', 'kyf_hub_lock', 0 );
+
+// No WordPress toolbar for them on the site either.
+add_filter( 'show_admin_bar', function ( $show ) {
+	return kyf_is_super( wp_get_current_user() ) ? false : $show;
 } );
 
 // Signing in with a password (e.g. from wp-login.php) lands there too.
@@ -78,16 +101,69 @@ add_action( 'admin_post_kyf_hub_unassign', function () {
 	exit;
 } );
 
-/* ---------- screen ---------- */
+/* ---------- full-screen page ---------- */
 
-add_action( 'admin_enqueue_scripts', function ( $hook ) {
-	if ( 'toplevel_page_kyf-hub' !== $hook ) {
+add_action( 'admin_init', function () {
+	global $pagenow;
+	if ( 'admin.php' !== $pagenow || ! isset( $_GET['page'] ) || 'kyf-hub' !== $_GET['page'] || wp_doing_ajax() ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		return;
 	}
-	wp_enqueue_style( 'kyf-inter', 'https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap&subset=latin-ext', [], null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion
-	wp_enqueue_style( 'kyf-team', KYF_URL . 'assets/team.css', [ 'kyf-inter' ], KYF_VERSION );
-	wp_enqueue_style( 'kyf-hub', KYF_URL . 'assets/hub.css', [ 'kyf-team' ], KYF_VERSION );
-} );
+	if ( ! current_user_can( 'list_users' ) ) {
+		wp_die( esc_html__( 'Bu sayfa için yetkiniz yok.', 'kaihl-yf' ), 403 );
+	}
+	$view = isset( $_GET['view'] ) ? sanitize_key( wp_unslash( $_GET['view'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	kyf_hub_shell( $view );
+	exit;
+}, 1 );
+
+function kyf_hub_shell( $view ) {
+	nocache_headers();
+	header( 'X-Robots-Tag: noindex, nofollow' );
+	$brand = function_exists( 'kyf_command_brand' ) ? kyf_command_brand() : [ 'emblem' => '', 'strong' => 'KAIHL', 'rest' => 'YOUTH FORUM' ];
+	$me    = wp_get_current_user();
+	$title = in_array( $view, [ 'team', 'add', 'member' ], true ) ? __( 'Kullanıcılar', 'kaihl-yf' ) : __( 'Yönetim', 'kaihl-yf' );
+	?><!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#191329">
+<title><?php echo esc_html( $title . ' · ' . $brand['strong'] . ' ' . $brand['rest'] ); ?></title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&amp;display=swap&amp;subset=latin-ext">
+<link rel="stylesheet" href="<?php echo esc_url( KYF_URL . 'assets/team.css?ver=' . KYF_VERSION ); ?>">
+<link rel="stylesheet" href="<?php echo esc_url( KYF_URL . 'assets/hub.css?ver=' . KYF_VERSION ); ?>">
+</head>
+<body class="kyf-shell">
+<header class="kh-bar">
+	<a class="kh-bar__brand" href="<?php echo esc_url( kyf_hub_url() ); ?>">
+		<?php if ( $brand['emblem'] ) : ?><img src="<?php echo esc_url( $brand['emblem'] ); ?>" alt=""><?php endif; ?>
+		<span><strong><?php echo esc_html( $brand['strong'] ); ?></strong> <?php echo esc_html( $brand['rest'] ); ?></span>
+	</a>
+	<nav class="kh-bar__links" aria-label="<?php esc_attr_e( 'Hesap', 'kaihl-yf' ); ?>">
+		<span class="kh-bar__user"><?php echo esc_html( $me->user_login ); ?></span>
+		<a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'Siteyi gör', 'kaihl-yf' ); ?></a>
+		<?php if ( current_user_can( 'manage_options' ) ) : ?>
+			<a href="<?php echo esc_url( admin_url() ); ?>"><?php esc_html_e( 'WordPress paneli', 'kaihl-yf' ); ?></a>
+		<?php endif; ?>
+		<a href="<?php echo esc_url( wp_logout_url( home_url( '/' ) ) ); ?>"><?php esc_html_e( 'Çıkış', 'kaihl-yf' ); ?></a>
+	</nav>
+</header>
+<main class="kh-main">
+	<?php
+	if ( in_array( $view, [ 'team', 'add', 'member' ], true ) ) {
+		kyf_render_team();
+	} else {
+		kyf_render_hub();
+	}
+	?>
+</main>
+</body>
+</html>
+	<?php
+}
 
 /** Hidden fields + nonce for a form that posts a team action and comes back here. */
 function kyf_hub_fields( $action, $user_id = 0 ) {
@@ -200,7 +276,6 @@ function kyf_render_hub() {
 	];
 	$me = wp_get_current_user();
 	?>
-	<div class="wrap kyf-team-wrap"><h1 class="screen-reader-text"><?php esc_html_e( 'Yönetim', 'kaihl-yf' ); ?></h1>
 	<div class="kyf-team kyf-hub">
 		<p class="kt-kicker">KAIHL Youth Forum</p>
 		<div class="kt-head">
@@ -264,7 +339,9 @@ function kyf_render_hub() {
 					<?php kyf_hub_add_form( kyf_case_role( $cid ), 'kh-add-' . $cid, __( 'Üye ekle', 'kaihl-yf' ) ); ?>
 					<footer class="kh-case__links">
 						<a href="<?php echo esc_url( kyf_command_url( $cid ) ); ?>">YF Command →</a>
-						<a href="<?php echo esc_url( kyf_case_edit_url( $cid ) ); ?>"><?php esc_html_e( 'Case içeriği', 'kaihl-yf' ); ?></a>
+						<?php if ( ! kyf_is_super( $me ) ) : ?>
+							<a href="<?php echo esc_url( kyf_case_edit_url( $cid ) ); ?>"><?php esc_html_e( 'Case içeriği', 'kaihl-yf' ); ?></a>
+						<?php endif; ?>
 					</footer>
 				</section>
 			<?php endforeach; ?>
@@ -302,7 +379,7 @@ function kyf_render_hub() {
 				<?php endif; ?>
 			</section>
 		</div>
-	</div></div>
+	</div>
 	<script>
 	document.querySelectorAll('[data-kh-autosubmit]').forEach(function (s) {
 		var start = s.value;

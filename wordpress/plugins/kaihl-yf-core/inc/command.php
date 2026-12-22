@@ -121,8 +121,8 @@ function kyf_command_render_app( $case_id, $screen ) {
 		'brand'    => kyf_command_brand(),
 		'urls'     => [
 			'screen' => kyf_command_url( $case_id, [ 'screen' => 1 ] ),
-			'edit'   => admin_url( 'post.php?post=' . $case_id . '&action=edit' ),
-			'panel'  => $own ? admin_url( 'post.php?post=' . $case_id . '&action=edit' ) : admin_url( 'admin.php?page=kyf' ),
+			'edit'   => kyf_is_super( wp_get_current_user() ) ? '' : admin_url( 'post.php?post=' . $case_id . '&action=edit' ),
+			'panel'  => $own ? admin_url( 'post.php?post=' . $case_id . '&action=edit' ) : kyf_panel_url(),
 			'cases'  => $own ? '' : kyf_command_url(),
 			'logout' => wp_logout_url( home_url( '/' ) ),
 		],
@@ -144,7 +144,7 @@ function kyf_command_render_picker() {
 	?>
 <body class="is-picker">
 <main class="yfc-picker">
-	<a class="yfc-brand" href="<?php echo esc_url( admin_url( 'admin.php?page=kyf' ) ); ?>">
+	<a class="yfc-brand" href="<?php echo esc_url( kyf_panel_url() ); ?>">
 		<?php if ( $brand['emblem'] ) : ?><img src="<?php echo esc_url( $brand['emblem'] ); ?>" alt=""><?php endif; ?>
 		<span><strong><?php echo esc_html( $brand['strong'] ); ?></strong><?php echo esc_html( $brand['rest'] ); ?></span>
 	</a>
@@ -156,7 +156,7 @@ function kyf_command_render_picker() {
 		<li><a href="<?php echo esc_url( kyf_command_url( $id ) ); ?>"><span class="yfc-cases__no"><?php echo esc_html( sprintf( '%02d', $c[0] ) ); ?></span><span class="yfc-cases__title"><?php echo esc_html( $c[1] ); ?></span><span aria-hidden="true">→</span></a></li>
 		<?php endforeach; ?>
 	</ul>
-	<a class="yfc-back" href="<?php echo esc_url( admin_url( 'admin.php?page=kyf' ) ); ?>">← <?php esc_html_e( 'Panele dön', 'kaihl-yf' ); ?></a>
+	<a class="yfc-back" href="<?php echo esc_url( kyf_panel_url() ); ?>">← <?php esc_html_e( 'Panele dön', 'kaihl-yf' ); ?></a>
 </main>
 </body>
 </html>

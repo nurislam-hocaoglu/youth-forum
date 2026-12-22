@@ -1,9 +1,9 @@
 <?php
 /**
  * Roller:
- * - "Üst Yönetici" (kyf_super): sitenin bütün içeriğini yönetir (Forum Ayarları, bütün listeler,
- *   menüler), ekip üyesi ekler, kod verir ve rol atar. Eklenti, tema ve WordPress ayarlarına erişemez;
- *   Administrator hesaplarını düzenleyemez.
+ * - "Üst Yönetici" (kyf_super): yalnızca Yönetim sayfasını (kullanıcılar ve case ekipleri) ve
+ *   YF Command'ı kullanır. WordPress panelinin hiçbir ekranına giremez; site içeriği, medya ve
+ *   ayarlar Administrator'dadır. Administrator hesaplarını düzenleyemez.
  * - Her case (komite) için bir rol (kyf_case_{ID}, ör. "Case 03 · …"): yalnızca kendi case'inin
  *   kaydını düzenler. Yeni case ekleyemez, silemez, sırasını veya yayın durumunu değiştiremez.
  *
@@ -17,7 +17,7 @@
 defined( 'ABSPATH' ) || exit;
 
 const KYF_SUPER_ROLE = 'kyf_super';
-const KYF_ROLES_REV  = '3'; // bump when role capabilities change, so they are rewritten
+const KYF_ROLES_REV  = '5'; // bump when role capabilities change, so they are rewritten
 
 function kyf_committee_caps() {
 	return [
@@ -84,16 +84,14 @@ function kyf_sync_roles() {
 		}
 	}
 
-	// Üst Yönetici: what a WordPress editor can do with content, plus team members and menus.
+	// Üst Yönetici: only people and cases (the Yönetim page and YF Command). No WordPress content,
+	// media, menus or settings; those stay with Administrator.
 	$caps = [];
-	foreach ( array_merge( [
-		'read', 'upload_files', 'unfiltered_html', 'moderate_comments', 'manage_categories', 'manage_links',
-		'edit_posts', 'edit_others_posts', 'edit_published_posts', 'edit_private_posts', 'publish_posts', 'read_private_posts',
-		'delete_posts', 'delete_others_posts', 'delete_published_posts', 'delete_private_posts',
-		'edit_pages', 'edit_others_pages', 'edit_published_pages', 'edit_private_pages', 'publish_pages', 'read_private_pages',
-		'delete_pages', 'delete_others_pages', 'delete_published_pages', 'delete_private_pages',
-		'list_users', 'create_users', 'edit_users', 'promote_users', 'delete_users', 'remove_users', 'edit_theme_options',
-	], kyf_committee_caps() ) as $cap ) {
+	foreach ( [
+		'read', 'list_users', 'create_users', 'edit_users', 'promote_users', 'delete_users', 'remove_users',
+		// enough to open every case in YF Command; not to create, delete or publish cases
+		'edit_kyf_committees', 'edit_others_kyf_committees', 'edit_published_kyf_committees',
+	] as $cap ) {
 		$caps[ $cap ] = true;
 	}
 	kyf_put_role( KYF_SUPER_ROLE, 'Üst Yönetici', $caps );

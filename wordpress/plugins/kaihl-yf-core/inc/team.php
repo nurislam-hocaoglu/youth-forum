@@ -13,8 +13,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
+/** Ekip screens are views of the full-screen Yönetim page (view=team|add|member). */
 function kyf_team_url( $args = [] ) {
-	return add_query_arg( array_merge( [ 'page' => 'kyf-team' ], $args ), admin_url( 'users.php' ) );
+	return add_query_arg( array_merge( [ 'page' => 'kyf-hub', 'view' => 'team' ], $args ), admin_url( 'admin.php' ) );
 }
 
 function kyf_member_url( $user_id ) {
@@ -69,12 +70,19 @@ function kyf_team_members() {
  * ==================================================================== */
 
 add_action( 'admin_menu', function () {
-	add_users_page( __( 'Ekip', 'kaihl-yf' ), __( 'Ekip', 'kaihl-yf' ), 'list_users', 'kyf-team', 'kyf_render_team' );
-	add_submenu_page( 'kyf', __( 'Ekip', 'kaihl-yf' ), __( 'Ekip', 'kaihl-yf' ), 'list_users', 'users.php?page=kyf-team' );
+	add_users_page( __( 'Ekip', 'kaihl-yf' ), __( 'Ekip', 'kaihl-yf' ), 'list_users', 'kyf-team', '__return_null' );
+	add_submenu_page( 'kyf', __( 'Ekip', 'kaihl-yf' ), __( 'Ekip', 'kaihl-yf' ), 'list_users', 'admin.php?page=kyf-hub&view=team' );
 	if ( ! current_user_can( 'manage_options' ) ) {
 		remove_submenu_page( 'users.php', 'users.php' );
 		remove_submenu_page( 'users.php', 'user-new.php' );
 	}
+} );
+
+// Old address of the Ekip screen.
+add_action( 'load-users_page_kyf-team', function () {
+	$keep = array_intersect_key( wp_unslash( $_GET ), [ 'view' => 1, 'user' => 1, 'msg' => 1, 'err' => 1 ] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	wp_safe_redirect( kyf_team_url( array_map( 'sanitize_key', $keep ) ) );
+	exit;
 } );
 
 // Üst Yönetici works only in "Ekip"; administrators keep the WordPress screens too.
@@ -275,7 +283,7 @@ function kyf_render_team() {
 		'self'   => __( 'Kendi hesabınızı silemezsiniz.', 'kaihl-yf' ),
 		'fail'   => __( 'Hesap oluşturulamadı.', 'kaihl-yf' ),
 	];
-	echo '<div class="wrap kyf-team-wrap"><h1 class="screen-reader-text">' . esc_html__( 'Ekip', 'kaihl-yf' ) . '</h1><div class="kyf-team">';
+	echo '<div class="kyf-team">';
 	echo '<p class="kt-kicker">KAIHL Youth Forum</p>';
 	if ( isset( $messages[ $msg ] ) ) {
 		$notice = '<p class="kt-notice" role="status">' . esc_html( $messages[ $msg ] ) . '</p>';
@@ -291,7 +299,7 @@ function kyf_render_team() {
 	} else {
 		kyf_team_view_list( $notice );
 	}
-	echo '</div></div>';
+	echo '</div>';
 	?>
 	<script>
 	document.querySelectorAll('[data-kyf-copy]').forEach(function (b) {
@@ -313,8 +321,9 @@ function kyf_render_team() {
 function kyf_team_view_list( $notice ) {
 	$members = kyf_team_members();
 	?>
+	<a class="kt-back" href="<?php echo esc_url( kyf_hub_url() ); ?>">← <?php esc_html_e( 'Yönetim', 'kaihl-yf' ); ?></a>
 	<div class="kt-head">
-		<h1><?php esc_html_e( 'Ekip', 'kaihl-yf' ); ?></h1>
+		<h1><?php esc_html_e( 'Tüm kullanıcılar', 'kaihl-yf' ); ?></h1>
 		<?php if ( current_user_can( 'create_users' ) ) : ?>
 			<a class="kt-btn" href="<?php echo esc_url( kyf_team_url( [ 'view' => 'add' ] ) ); ?>">+ <?php esc_html_e( 'Ekip üyesi ekle', 'kaihl-yf' ); ?></a>
 		<?php endif; ?>
@@ -354,8 +363,8 @@ function kyf_team_view_add( $notice ) {
 	$login = isset( $_GET['login'] ) ? sanitize_user( wp_unslash( $_GET['login'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 	$role  = isset( $_GET['role'] ) ? sanitize_key( wp_unslash( $_GET['role'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 	?>
-	<a class="kt-back" href="<?php echo esc_url( kyf_team_url() ); ?>">← <?php esc_html_e( 'Ekip', 'kaihl-yf' ); ?></a>
-	<h1><?php esc_html_e( 'Ekip üyesi ekle', 'kaihl-yf' ); ?></h1>
+	<a class="kt-back" href="<?php echo esc_url( kyf_hub_url() ); ?>">← <?php esc_html_e( 'Yönetim', 'kaihl-yf' ); ?></a>
+	<h1><?php esc_html_e( 'Kullanıcı ekle', 'kaihl-yf' ); ?></h1>
 	<span class="kt-rule" aria-hidden="true"></span>
 	<?php echo $notice; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped when built ?>
 	<form class="kt-card kt-narrow" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
@@ -385,7 +394,7 @@ function kyf_team_view_member( $notice ) {
 	$user_id = isset( $_GET['user'] ) ? absint( $_GET['user'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 	$user    = get_userdata( $user_id );
 	if ( ! $user || ! kyf_is_member( $user ) ) {
-		echo '<a class="kt-back" href="' . esc_url( kyf_team_url() ) . '">← ' . esc_html__( 'Ekip', 'kaihl-yf' ) . '</a><h1>' . esc_html__( 'Kullanıcı bulunamadı', 'kaihl-yf' ) . '</h1>';
+		echo '<a class="kt-back" href="' . esc_url( kyf_hub_url() ) . '">← ' . esc_html__( 'Yönetim', 'kaihl-yf' ) . '</a><h1>' . esc_html__( 'Kullanıcı bulunamadı', 'kaihl-yf' ) . '</h1>';
 		return;
 	}
 	$info     = kyf_access_info( $user_id );
@@ -401,7 +410,7 @@ function kyf_team_view_member( $notice ) {
 	<?php if ( $hub ) : ?>
 		<a class="kt-back" href="<?php echo esc_url( kyf_hub_url() ); ?>">← <?php esc_html_e( 'Yönetim', 'kaihl-yf' ); ?></a>
 	<?php else : ?>
-		<a class="kt-back" href="<?php echo esc_url( kyf_team_url() ); ?>">← <?php esc_html_e( 'Ekip', 'kaihl-yf' ); ?></a>
+		<a class="kt-back" href="<?php echo esc_url( kyf_team_url() ); ?>">← <?php esc_html_e( 'Tüm kullanıcılar', 'kaihl-yf' ); ?></a>
 	<?php endif; ?>
 	<h1><?php echo esc_html( $user->user_login ); ?></h1>
 	<p class="kt-sub"><?php echo esc_html( kyf_member_role_name( $user ) ); ?></p>
