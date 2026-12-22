@@ -63,6 +63,17 @@ $yf_date = yf_date_text( true );
           </ul>
         </div>
         <?php endif; ?>
+        <?php if ( '' !== trim( yf( 'home_contact_title' ) ) ) : ?>
+        <div class="home-contact" aria-labelledby="home-contact-title">
+          <?php if ( '' !== trim( yf( 'home_contact_kicker' ) ) ) : ?><p class="home-contact__kicker"><?php echo esc_html( yf( 'home_contact_kicker' ) ); ?></p><?php endif; ?>
+          <h2 id="home-contact-title" class="home-contact__title"><?php echo esc_html( yf( 'home_contact_title' ) ); ?></h2>
+          <?php if ( '' !== trim( yf( 'home_contact_text' ) ) ) : ?><p class="home-contact__text"><?php echo esc_html( yf( 'home_contact_text' ) ); ?></p><?php endif; ?>
+          <div class="home-contact__actions">
+            <a class="hero-btn hero-btn-primary" href="#contact"><?php echo esc_html( yf( 'home_contact_button' ) ); ?> <span aria-hidden="true">→</span></a>
+            <?php if ( is_email( yf( 'nav_email' ) ) ) : ?><a class="hero-btn" href="<?php echo esc_url( 'mailto:' . yf( 'nav_email' ) ); ?>"><?php echo esc_html( yf( 'nav_email' ) ); ?></a><?php endif; ?>
+          </div>
+        </div>
+        <?php endif; ?>
         <h2 id="leaders-title" class="leaders-kicker"><?php echo esc_html( yf( 'leaders_title' ) ); ?></h2>
         <?php
         foreach ( yf_items( 'kyf_leader' ) as $i => $leader ) :
