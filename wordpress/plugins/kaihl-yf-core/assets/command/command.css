@@ -376,3 +376,15 @@ body.is-screen { overflow: hidden; }
 .yfc-toast { background: color-mix(in srgb, var(--ink-2) 82%, transparent); }
 .yfc-menu__list { background: color-mix(in srgb, var(--ink-2) 86%, transparent); }
 html[data-theme="light"] .yfc-menu__list { background: color-mix(in srgb, #fff 86%, transparent); }
+
+/* ---------- voting rules ---------- */
+.yfc-motion__head > div { flex: 1; }
+.yfc-motion__maj { display: grid; gap: 4px; flex: none; }
+.yfc-motion__maj .yfc-input--sm { min-width: 170px; }
+.yfc-motion__quick { margin-top: 8px; }
+.yfc-live { flex-basis: 100%; }
+.yfc-rules { margin: 0; }
+.yfc-rules dt { margin: 0 0 4px; font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--kicker); }
+.yfc-rules dd { margin: 0 0 14px; color: var(--muted); font-size: 14px; line-height: 1.55; }
+.yfc-rules dd:last-child { margin-bottom: 0; }
+@media (max-width: 760px) { .yfc-motion__head { flex-wrap: wrap; } .yfc-motion__maj { flex-basis: 100%; } .yfc-motion__vote { margin-left: 0; } }

@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       KAIHL Youth Forum — İçerik Yönetimi
  * Description:       Youth Forum sitesindeki bütün metin ve görselleri yönetim panelinden düzenlenebilir yapar: Forum Ayarları, Komiteler, Liderler, İletişim Kartları, SSS ve Sponsorlar. Ekip hesapları yalnızca panelden açılır ve kişiye özel bağlantı + kodla giriş yapar.
- * Version:           1.5.10
+ * Version:           1.5.11
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Author:            KAIHL Youth Forum
@@ -13,7 +13,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'KYF_VERSION', '1.5.10' );
+define( 'KYF_VERSION', '1.5.11' );
 define( 'KYF_DIR', plugin_dir_path( __FILE__ ) );
 define( 'KYF_URL', plugin_dir_url( __FILE__ ) );
 

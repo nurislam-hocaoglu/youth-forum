@@ -94,7 +94,15 @@
   var PRE = ['Acknowledging', 'Affirming', 'Alarmed by', 'Aware of', 'Bearing in mind', 'Believing', 'Concerned by', 'Considering', 'Deeply concerned', 'Deeply disturbed', 'Emphasizing', 'Expressing its appreciation', 'Fully aware', 'Guided by', 'Having considered', 'Having examined', 'Keeping in mind', 'Noting', 'Noting with concern', 'Observing', 'Reaffirming', 'Realizing', 'Recalling', 'Recognizing', 'Seeking', 'Taking into account', 'Welcoming'];
   var OPS = ['Accepts', 'Affirms', 'Approves', 'Authorizes', 'Calls upon', 'Condemns', 'Declares accordingly', 'Designates', 'Encourages', 'Endorses', 'Expresses its hope', 'Further invites', 'Further recommends', 'Invites', 'Notes', 'Proclaims', 'Reaffirms', 'Recommends', 'Regrets', 'Requests', 'Solemnly affirms', 'Strongly condemns', 'Supports', 'Takes note of', 'Trusts', 'Urges'];
 
-  var MAJ = { simple: 'Simple majority', twothirds: 'Two-thirds majority' };
+  var MAJ = { simple: 'Simple majority', twothirds: 'Two-thirds majority', consensus: 'Consensus' };
+  var MAJ_RULE = {
+    simple: 'more than 50% of the votes cast',
+    twothirds: 'at least two-thirds of the votes cast',
+    consensus: 'no delegation objects'
+  };
+  function majOptions(selected) {
+    return Object.keys(MAJ).map(function (k) { return '<option value="' + k + '"' + (k === selected ? ' selected' : '') + '>' + MAJ[k] + '</option>'; }).join('');
+  }
 
   /* ================================================================
    * State
@@ -165,9 +173,23 @@
     return { total: total, present: p, voting: v, need: need, quorum: total > 0 && p >= need, simple: Math.floor(p / 2) + 1, two: Math.ceil(p * 2 / 3) };
   }
 
+  /* Votes cast = in favour + against. Abstentions are not counted. */
   function passes(majority, yes, no) {
+    if (majority === 'consensus') return no === 0 && yes > 0;   // no objection
     if (yes + no === 0) return false;
-    return majority === 'twothirds' ? yes * 3 >= (yes + no) * 2 : yes > no;
+    return majority === 'twothirds' ? yes * 3 >= (yes + no) * 2 : yes * 2 > yes + no;
+  }
+  /* In favour votes needed out of the votes cast. */
+  function needed(majority, cast) {
+    if (majority === 'twothirds') return Math.ceil(cast * 2 / 3);
+    if (majority === 'consensus') return cast;
+    return Math.floor(cast / 2) + 1;
+  }
+  function verdictText(majority, yes, no) {
+    var ok = passes(majority, yes, no), cast = yes + no;
+    if (majority === 'consensus') return (ok ? 'Passes' : 'Does not pass') + ' — ' + (no ? no + ' objection' + (no > 1 ? 's' : '') : (yes ? 'no objection' : 'no votes yet'));
+    if (!cast) return 'No votes cast yet';
+    return (ok ? 'Passes' : 'Does not pass') + ' — ' + yes + ' of ' + cast + ' votes cast in favour (needs ' + needed(majority, cast) + ')';
   }
 
   function log(text) { st().log.push({ at: now(), text: text }); if (st().log.length > 3000) st().log.shift(); }
@@ -721,20 +743,29 @@
       '<button type="button" class="yfc-btn" data-act="addMotion" id="yfc-add-motion">Add to the floor</button></div>';
 
     var floor = pend.length ? '<ol class="yfc-motions">' + pend.map(function (m, i) {
-      var d = MOTION[m.type];
+      var d = MOTION[m.type], maj = m.majority || d.majority;
+      var count = maj === 'consensus'
+        ? '<button type="button" class="yfc-btn yfc-btn--sm" data-act="voteMotion" data-arg="' + m.id + '|passed">No objection — passes</button>' +
+          '<button type="button" class="yfc-btn yfc-btn--sm yfc-btn--ghost" data-act="voteMotion" data-arg="' + m.id + '|failed">Objection — fails</button>'
+        : '<label class="yfc-field yfc-field--inline"><span>In favour</span><input class="yfc-input yfc-input--num" type="number" min="0" id="mfor-' + m.id + '" data-motion="' + m.id + '"></label>' +
+          '<label class="yfc-field yfc-field--inline"><span>Against</span><input class="yfc-input yfc-input--num" type="number" min="0" id="magainst-' + m.id + '" data-motion="' + m.id + '"></label>' +
+          '<button type="button" class="yfc-btn yfc-btn--sm" data-act="countMotion" data-arg="' + m.id + '">Record vote</button>' +
+          '<span class="yfc-muted yfc-live" id="mlive-' + m.id + '">Procedural vote: in favour or against, no abstentions.</span>';
       return '<li class="yfc-motion' + (i === 0 ? ' is-first' : '') + '" id="motion-' + m.id + '">' +
-        '<div class="yfc-motion__head"><span class="yfc-q__no">' + (i + 1) + '</span><div><strong>' + esc(motionText(m)) + '</strong><span class="yfc-muted">' + esc(dn(m.by)) + ' · ' + esc(MAJ[d.majority]) + '</span></div></div>' +
-        '<div class="yfc-motion__vote">' +
+        '<div class="yfc-motion__head"><span class="yfc-q__no">' + (i + 1) + '</span><div><strong>' + esc(motionText(m)) + '</strong><span class="yfc-muted">' + esc(dn(m.by)) + '</span></div>' +
+        '<label class="yfc-motion__maj"><span class="yfc-label">Majority</span><select class="yfc-input yfc-input--sm" data-field="motionMaj" data-arg="' + m.id + '">' + majOptions(maj) + '</select></label></div>' +
+        '<div class="yfc-motion__vote">' + count + '</div>' +
+        '<div class="yfc-motion__vote yfc-motion__quick"><span class="yfc-muted">Chair\'s call:</span>' +
         '<button type="button" class="yfc-btn yfc-btn--sm yfc-btn--pass" data-act="voteMotion" data-arg="' + m.id + '|passed">Passed</button>' +
         '<button type="button" class="yfc-btn yfc-btn--sm yfc-btn--fail" data-act="voteMotion" data-arg="' + m.id + '|failed">Failed</button>' +
         '<button type="button" class="yfc-btn yfc-btn--sm yfc-btn--ghost" data-act="motionStatus" data-arg="' + m.id + '|withdrawn">Withdrawn</button>' +
         '<button type="button" class="yfc-btn yfc-btn--sm yfc-btn--ghost" data-act="motionStatus" data-arg="' + m.id + '|dilatory">Out of order</button></div></li>';
-    }).join('') + '</ol><p class="yfc-muted">Ordered from most to least disruptive; vote from the top and mark the result. Majorities with ' + c.present + ' present: simple ' + c.simple + ', two-thirds ' + c.two + '. When a motion passes, the others fall.</p>'
+    }).join('') + '</ol><p class="yfc-muted">Ordered from most to least disruptive; vote from the top. Motions are procedural: delegates vote in favour or against, abstention is not permitted. Simple majority: more than 50% of the votes cast · Two-thirds: at least 2/3 of the votes cast · Consensus: no delegation objects. When a motion passes, the others fall.</p>'
       : empty('No motions on the floor.');
 
     var hist = s.motions.filter(function (m) { return m.status !== 'pending'; }).slice().reverse().slice(0, 30).map(function (m) {
       var cls = m.status === 'passed' ? 'is-ok' : (m.status === 'failed' ? 'is-warn' : '');
-      return '<li><span class="yfc-pill ' + cls + '">' + esc(m.status) + '</span> ' + esc(motionText(m)) + ' <span class="yfc-muted">' + esc(dn(m.by)) + (m.votes && m.votes.for != null ? ' · ' + m.votes.for + '–' + m.votes.against : '') + ' · ' + clock(m.at) + '</span></li>';
+      return '<li><span class="yfc-pill ' + cls + '">' + esc(m.status) + '</span> ' + esc(motionText(m)) + ' <span class="yfc-muted">' + esc(dn(m.by)) + (m.votes && m.votes.for != null ? ' · ' + m.votes.for + '–' + m.votes.against : '') + (m.majority ? ' · ' + esc(MAJ[m.majority]) : '') + ' · ' + clock(m.at) + '</span></li>';
     }).join('');
 
     return '<div class="yfc-grid"><div>' + card('Motions on the floor', floor) + (hist ? card('Decided', '<ul class="yfc-hist">' + hist + '</ul>', 'yfc-card--quiet') : '') + '</div><div>' + card('Entertain a motion', form, 'yfc-card--quiet') + '</div></div>';
@@ -758,7 +789,7 @@
       if (b === 'yes') t.yes++; else if (b === 'no') t.no++; else if (b === 'abstain') t.abstain++; else if (b === 'pass') t.pass++; else t.missing++;
       if (b === 'no' && v.veto && v.veto.indexOf(id) >= 0) t.veto.push(id);
     });
-    t.passes = passes(v.majority, t.yes, t.no) && !t.veto.length;
+    t.passes = passes(v.majority || 'simple', t.yes, t.no) && !t.veto.length;
     return t;
   }
 
@@ -770,35 +801,42 @@
       var start = '<div class="yfc-form">' +
         '<label class="yfc-field"><span>Vote on</span><select id="yfc-v-subject" class="yfc-input"><option value="other|">Other (type below)</option>' + opts + '</select></label>' +
         '<label class="yfc-field"><span>Description (for "Other")</span><input id="yfc-v-label" class="yfc-input" type="text" placeholder="e.g. Division of operative clause 3"></label>' +
-        '<div class="yfc-row"><label class="yfc-field"><span>Majority</span><select id="yfc-v-majority" class="yfc-input"><option value="simple">Simple majority</option><option value="twothirds">Two-thirds majority</option></select></label>' +
+        '<div class="yfc-row"><label class="yfc-field"><span>Type</span><select id="yfc-v-type" class="yfc-input"><option value="substantive">Substantive (in favour / against / abstain)</option><option value="procedural">Procedural (in favour / against)</option></select></label>' +
+        '<label class="yfc-field"><span>Majority</span><select id="yfc-v-majority" class="yfc-input">' + majOptions('simple') + '</select></label></div><div class="yfc-row">' +
         '<label class="yfc-check"><input type="checkbox" id="yfc-v-roll"' + (s.nextRollCall ? ' checked' : '') + '> Roll call vote</label></div>' +
         (s.settings.veto ? '<p class="yfc-muted">Veto powers are on: a "No" from a veto delegation defeats the proposal.</p>' : '') +
         '<button type="button" class="yfc-btn" data-act="openVote" id="yfc-open-vote">Open the vote</button></div>';
       var hist = s.votes.slice().reverse().slice(0, 30).map(function (x) {
         return '<li><span class="yfc-pill ' + (x.result === 'passed' ? 'is-ok' : 'is-warn') + '">' + esc(x.result) + '</span> ' + esc(x.label) +
-          ' <span class="yfc-muted">' + (x.kind === 'procedural' ? (x.yes != null ? x.yes + '–' + x.no : 'procedural') : x.yes + ' yes · ' + x.no + ' no · ' + x.abstain + ' abst.') + (x.vetoBy && x.vetoBy.length ? ' · vetoed by ' + esc(x.vetoBy.map(dn).join(', ')) : '') + ' · ' + clock(x.at) + '</span></li>';
+          ' <span class="yfc-muted">' + (x.kind === 'procedural' ? (x.yes != null ? x.yes + ' in favour · ' + x.no + ' against' : 'procedural') : x.yes + ' in favour · ' + x.no + ' against · ' + x.abstain + ' abst.') + (x.majority ? ' · ' + esc(MAJ[x.majority] || x.majority) : '') + (x.vetoBy && x.vetoBy.length ? ' · vetoed by ' + esc(x.vetoBy.map(dn).join(', ')) : '') + ' · ' + clock(x.at) + '</span></li>';
       }).join('');
-      return '<div class="yfc-grid"><div>' + card('Substantive vote', (s.mode.type !== 'voting' ? '<p class="yfc-muted">Tip: substantive votes are usually taken in voting procedure (motion to close debate).</p>' : '') + start) + '</div><div>' +
+      var rules = '<dl class="yfc-rules">' +
+        '<dt>Substantive voting</dt><dd>On the content of the committee, especially draft resolutions. Delegates vote in favour, against or abstain. Abstentions are not counted when the majority is calculated. A draft resolution needs a simple majority unless the Rules of Procedure say otherwise.</dd>' +
+        '<dt>Procedural voting</dt><dd>On how the committee works, such as motions. Delegates vote in favour or against; abstention is not permitted.</dd>' +
+        '<dt>Majorities</dt><dd>Simple: more than 50% of the votes cast · Two-thirds: at least 2/3 of the votes cast · Consensus: no delegation objects.</dd></dl>';
+      return '<div class="yfc-grid"><div>' + card('Open a vote', (s.mode.type !== 'voting' ? '<p class="yfc-muted">Tip: substantive votes are usually taken in voting procedure (motion to close debate).</p>' : '') + start) + '</div><div>' +
+        card('Voting rules', rules, 'yfc-card--quiet') +
         card('Results', hist ? '<ul class="yfc-hist">' + hist + '</ul>' : empty('No votes yet.'), 'yfc-card--quiet') + '</div></div>';
     }
 
     var t = tally(v);
     var rows = v.voters.map(function (id) {
       var b = v.ballots[id] || '';
-      var canAbstain = s.roll[id] !== 'voting';
+      var canAbstain = v.type !== 'procedural' && s.roll[id] !== 'voting';
       function btn(val, label) {
         var dis = (val === 'abstain' && !canAbstain) || (val === 'pass' && !v.rollCall);
         return '<button type="button" class="yfc-seg__b' + (b === val ? ' is-on is-' + val : '') + '" data-act="ballot" data-arg="' + id + '|' + val + '"' + (dis ? ' disabled' : '') + '>' + label + '</button>';
       }
       return '<li class="yfc-del"><span class="yfc-del__name">' + esc(dn(id)) + (v.veto.indexOf(id) >= 0 ? ' <span class="yfc-pill is-gold">Veto</span>' : '') + '</span><span class="yfc-seg">' +
-        btn('yes', 'Yes') + btn('no', 'No') + btn('abstain', 'Abstain') + (v.rollCall ? btn('pass', 'Pass') : '') + '</span></li>';
+        btn('yes', 'In favour') + btn('no', 'Against') + (v.type === 'procedural' ? '' : btn('abstain', 'Abstain')) + (v.rollCall ? btn('pass', 'Pass') : '') + '</span></li>';
     }).join('');
-    var result = '<div class="yfc-stats">' + stat(t.yes, 'Yes') + stat(t.no, 'No') + stat(t.abstain, 'Abstain') + (v.rollCall ? stat(t.pass, 'Pass') : '') + stat(t.missing, 'Not voted') + '</div>' +
-      '<p class="yfc-verdict ' + (t.passes ? 'is-ok' : 'is-warn') + '">' + (t.veto.length ? 'Vetoed by ' + esc(t.veto.map(dn).join(', ')) : (t.passes ? 'Passes' : 'Does not pass')) + ' <span class="yfc-muted">· ' + esc(MAJ[v.majority]) + '</span></p>' +
+    var result = '<div class="yfc-stats">' + stat(t.yes, 'In favour') + stat(t.no, 'Against') + (v.type === 'procedural' ? '' : stat(t.abstain, 'Abstain')) + (v.rollCall ? stat(t.pass, 'Pass') : '') + stat(t.missing, 'Not voted') + '</div>' +
+      '<p class="yfc-verdict ' + (t.passes ? 'is-ok' : 'is-warn') + '">' + (t.veto.length ? 'Vetoed by ' + esc(t.veto.map(dn).join(', ')) : esc(verdictText(v.majority, t.yes, t.no))) + '</p>' +
+      '<p class="yfc-muted">' + esc(MAJ[v.majority]) + ': ' + esc(MAJ_RULE[v.majority]) + '.' + (v.type === 'procedural' ? ' Procedural vote: no abstentions.' : ' Abstentions are not counted.') + '</p>' +
       (t.pass ? '<p class="yfc-muted">Delegations that passed must vote Yes or No in the second round.</p>' : '') +
       '<div class="yfc-row"><button type="button" class="yfc-btn" data-act="closeVote" id="yfc-close-vote">Close the vote</button><button type="button" class="yfc-btn yfc-btn--ghost" data-act="cancelVote">Cancel</button>' +
       '<button type="button" class="yfc-btn yfc-btn--ghost yfc-btn--sm" data-act="ballotAll" data-arg="yes">All yes</button></div>';
-    return '<div class="yfc-grid"><div>' + card(esc(v.label) + (v.rollCall ? ' <span class="yfc-pill">Roll call</span>' : ''), '<ul class="yfc-dels">' + rows + '</ul>') + '</div><div>' + card('Tally', result) + '</div></div>';
+    return '<div class="yfc-grid"><div>' + card(esc(v.label) + ' <span class="yfc-pill">' + (v.type === 'procedural' ? 'Procedural' : 'Substantive') + '</span>' + (v.rollCall ? ' <span class="yfc-pill">Roll call</span>' : ''), '<ul class="yfc-dels">' + rows + '</ul>') + '</div><div>' + card('Tally', result) + '</div></div>';
   }
 
   /* ---------- Resolutions ---------- */
@@ -956,8 +994,8 @@
     if (s.vote) {
       var t = tally(s.vote);
       body = '<p class="yfs-kicker">Voting</p><h1 class="yfs-title">' + esc(s.vote.label) + '</h1>' +
-        '<div class="yfs-tally"><div><strong>' + t.yes + '</strong><span>Yes</span></div><div><strong>' + t.no + '</strong><span>No</span></div><div><strong>' + t.abstain + '</strong><span>Abstain</span></div></div>' +
-        '<p class="yfs-note">' + esc(MAJ[s.vote.majority]) + (t.veto.length ? ' · Vetoed by ' + esc(t.veto.map(dn).join(', ')) : '') + '</p>';
+        '<div class="yfs-tally"><div><strong>' + t.yes + '</strong><span>In favour</span></div><div><strong>' + t.no + '</strong><span>Against</span></div>' + (s.vote.type === 'procedural' ? '' : '<div><strong>' + t.abstain + '</strong><span>Abstain</span></div>') + '</div>' +
+        '<p class="yfs-note">' + esc(MAJ[s.vote.majority] + ' — ' + MAJ_RULE[s.vote.majority]) + (t.veto.length ? ' · Vetoed by ' + esc(t.veto.map(dn).join(', ')) : '') + '</p>';
     } else {
       body = '<p class="yfs-kicker">' + esc(m.label) + '</p>' +
         ((s.mode.topic || s.topic) ? '<h1 class="yfs-title">' + esc(s.mode.topic || s.topic) + '</h1>' : '');
@@ -1106,19 +1144,29 @@
       var m = { id: uid(), type: type, by: by, p: p, status: 'pending', at: now() };
       commit(function (s) { s.motions.push(m); }, dn(by) + ' moved: ' + motionText(m));
     },
-    voteMotion: function (arg) {
+    countMotion: function (id) {
+      var f = num('mfor-' + id, NaN), a = num('magainst-' + id, NaN);
+      if (isNaN(f) || isNaN(a) || f < 0 || a < 0) { toast('Enter the votes in favour and against.'); return; }
+      var m = st().motions.find(function (x) { return x.id === id; });
+      var ok = passes(m.majority || MOTION[m.type].majority, f, a);
+      A.voteMotion(id + '|' + (ok ? 'passed' : 'failed'), null, [f, a]);
+    },
+    voteMotion: function (arg, el, counted) {
       var b = String(arg).split('|'), id = b[0], ok = b[1] === 'passed';
       var m = st().motions.find(function (x) { return x.id === id; });
       if (!m) return;
       commit(function (s) {
         var mo = s.motions.find(function (x) { return x.id === id; });
         mo.status = ok ? 'passed' : 'failed';
-        s.votes.push({ id: uid(), kind: 'procedural', label: motionText(mo), majority: MOTION[mo.type].majority, yes: null, no: null, abstain: 0, result: ok ? 'passed' : 'failed', at: now() });
+        var maj = mo.majority || MOTION[mo.type].majority;
+        if (counted) mo.votes = { for: counted[0], against: counted[1] };
+        mo.majority = maj;
+        s.votes.push({ id: uid(), kind: 'procedural', label: motionText(mo), majority: maj, yes: counted ? counted[0] : null, no: counted ? counted[1] : null, abstain: 0, result: ok ? 'passed' : 'failed', at: now() });
         if (ok) {
           s.motions.forEach(function (x) { if (x.status === 'pending' && x.id !== id) x.status = 'dropped'; });
           applyMotion(s, mo);
         }
-      }, motionText(m) + ' — ' + (ok ? 'passed' : 'failed'));
+      }, motionText(m) + ' — ' + (ok ? 'passed' : 'failed') + (counted ? ' (' + counted[0] + ' in favour, ' + counted[1] + ' against; ' + MAJ[m.majority || MOTION[m.type].majority] + ')' : (m.majority === 'consensus' ? (ok ? ' (no objection)' : ' (objection)') : '')));
       if (ok && ['unmod', 'mod', 'rr', 'single', 'cotw', 'extend', 'set_agenda', 'suspend', 'presentation'].indexOf(m.type) >= 0) A.tab('session');
     },
     motionStatus: function (arg) {
@@ -1135,7 +1183,7 @@
       var voters = rollTaken() ? presentIds() : st().delegations.map(function (d) { return d.id; });
       if (!voters.length) { toast('Add delegations and take the roll call first.'); return; }
       var veto = st().settings.veto ? st().delegations.filter(function (d) { return d.veto; }).map(function (d) { return d.id; }) : [];
-      var v = { id: uid(), kind: subj[0], target: subj[1], label: label, majority: val('yfc-v-majority') || 'simple', rollCall: !!(document.getElementById('yfc-v-roll') || {}).checked, voters: voters, veto: veto, ballots: {}, at: now() };
+      var v = { id: uid(), kind: subj[0], type: val('yfc-v-type') || 'substantive', target: subj[1], label: label, majority: val('yfc-v-majority') || 'simple', rollCall: !!(document.getElementById('yfc-v-roll') || {}).checked, voters: voters, veto: veto, ballots: {}, at: now() };
       commit(function (s) { s.vote = v; s.nextRollCall = false; }, 'Vote opened: ' + label);
     },
     ballot: function (arg) { var b = arg.split('|'); commit(function (s) { if (s.vote.ballots[b[0]] === b[1]) delete s.vote.ballots[b[0]]; else s.vote.ballots[b[0]] = b[1]; }); },
@@ -1143,15 +1191,16 @@
     cancelVote: function () { commit(function (s) { s.vote = null; }, 'Vote cancelled'); },
     closeVote: function () {
       var v = st().vote, t = tally(v);
+      if (v.majority === 'consensus' && !t.no && !t.yes && !confirm('No votes recorded. Close the vote as failed?')) return;
       if (t.missing && !confirm(t.missing + ' delegation(s) have not voted. Close anyway?')) return;
       if (t.pass) { toast('Some delegations passed: record their second-round vote first.'); return; }
       var result = t.passes ? 'passed' : 'failed';
       commit(function (s) {
-        s.votes.push({ id: v.id, kind: 'substantive', label: v.label, majority: v.majority, rollCall: v.rollCall, yes: t.yes, no: t.no, abstain: t.abstain, ballots: v.ballots, vetoBy: t.veto, result: result, at: now() });
+        s.votes.push({ id: v.id, kind: v.type === 'procedural' ? 'procedural' : 'substantive', label: v.label, majority: v.majority, rollCall: v.rollCall, yes: t.yes, no: t.no, abstain: t.abstain, ballots: v.ballots, vetoBy: t.veto, result: result, at: now() });
         if (v.kind === 'resolution') { var r = s.resolutions.find(function (x) { return x.id === v.target; }); if (r) { r.status = t.passes ? 'adopted' : 'failed'; r.result = { yes: t.yes, no: t.no, abstain: t.abstain }; } }
         if (v.kind === 'amendment') { var f = findAmendment(s, v.target); if (f) { f.a.status = t.passes ? 'adopted' : 'failed'; if (t.passes) applyAmendment(f.r, f.a); } }
         s.vote = null;
-      }, v.label + ' — ' + (t.veto.length ? 'failed (veto)' : result) + ' (' + t.yes + ' yes, ' + t.no + ' no, ' + t.abstain + ' abstentions)');
+      }, v.label + ' — ' + (t.veto.length ? 'failed (veto)' : result) + ' (' + MAJ[v.majority] + '; ' + t.yes + ' in favour, ' + t.no + ' against' + (v.type === 'procedural' ? '' : ', ' + t.abstain + ' abstentions') + ')');
     },
 
     /* resolutions */
@@ -1219,6 +1268,7 @@
   };
 
   var F = {
+    motionMaj: function (el) { commit(function (s) { s.motions.find(function (x) { return x.id === el.dataset.arg; }).majority = el.value; }); },
     delName: function (el) { var v = el.value.trim(); if (!v) return; commit(function (s) { s.delegations.find(function (d) { return d.id === el.dataset.arg; }).name = v; }, '', true); },
     delVeto: function (el) { commit(function (s) { s.delegations.find(function (d) { return d.id === el.dataset.arg; }).veto = el.checked; }); },
     clause: function (el) {
@@ -1262,6 +1312,13 @@
     e.preventDefault();
     if (LEAVE[act]) { el.disabled = true; leaveThen(el, function () { fn(el.getAttribute('data-arg'), el); }); return; }
     fn(el.getAttribute('data-arg'), el);
+  });
+  app.addEventListener('input', function (e) {
+    var id = e.target.dataset && e.target.dataset.motion;
+    if (!id) return;
+    var m = st().motions.find(function (x) { return x.id === id; }), out = document.getElementById('mlive-' + id);
+    var f = num('mfor-' + id, 0), a = num('magainst-' + id, 0);
+    if (m && out) out.textContent = verdictText(m.majority || MOTION[m.type].majority, f, a);
   });
   app.addEventListener('change', function (e) {
     var el = e.target;
