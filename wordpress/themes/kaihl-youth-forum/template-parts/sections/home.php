@@ -46,6 +46,23 @@ $yf_date = yf_date_text( true );
           <?php if ( '' !== trim( yf( 'home_about_link' ) ) ) : ?><a class="home-about__link" href="#forum"><?php echo esc_html( yf( 'home_about_link' ) ); ?> <span aria-hidden="true">→</span></a><?php endif; ?>
         </div>
         <?php endif; ?>
+        <?php
+        // The cases at a glance: illustration and name of every committee; a click opens the Agenda.
+        $yf_cases = yf_items( 'kyf_committee' );
+        if ( $yf_cases ) :
+			?>
+        <div class="home-cases" aria-labelledby="home-cases-title">
+          <h2 id="home-cases-title" class="home-cases__title"><?php echo esc_html( yf( 'home_cases_title' ) ); ?></h2>
+          <ul class="home-cases__list">
+            <?php
+            foreach ( $yf_cases as $i => $c ) :
+				$logo = $c['image'] ? yf_img( $c['image'] ) : yf_img( 'assets/agenda-' . sprintf( '%02d', $i + 1 ) . '.webp' );
+				?>
+            <li><a class="home-case" href="#agenda"><span class="home-case__logo"><?php if ( $logo ) : ?><img src="<?php echo esc_url( $logo[0] ); ?>" alt=""<?php echo yf_img_size_attrs( $logo ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?> loading="lazy" decoding="async"><?php endif; ?></span><span class="home-case__name"><?php echo esc_html( $c['title'] ); ?></span></a></li>
+            <?php endforeach; ?>
+          </ul>
+        </div>
+        <?php endif; ?>
         <h2 id="leaders-title" class="leaders-kicker"><?php echo esc_html( yf( 'leaders_title' ) ); ?></h2>
         <?php
         foreach ( yf_items( 'kyf_leader' ) as $i => $leader ) :

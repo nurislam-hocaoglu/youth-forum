@@ -3077,3 +3077,32 @@ main > section[hidden] { content-visibility: hidden; }
 .home-about__link span { transition: transform .25s ease; }
 .home-about__link:hover span { transform: translateX(4px); }
 @media (max-width: 680px) { .home-about p { font-size: 15px; } }
+
+/* ---------- Home: the cases at a glance ----------
+   Under "What Is Youth Forum?": each case by its illustration and name; a click opens the Agenda. */
+.home-cases { margin: 0 auto clamp(56px, 8vw, 96px); padding-bottom: clamp(48px, 7vw, 80px); border-bottom: 1px solid var(--c-line); }
+.home-cases__title { margin: 0 0 clamp(30px, 4vw, 48px); color: var(--c-accent); font-size: 13px; font-weight: 600; letter-spacing: .32em; text-transform: uppercase; text-align: center; }
+.home-cases__list {
+  --cols: 5; --gx: clamp(16px, 2.6vw, 34px);
+  display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(30px, 3.6vw, 46px) var(--gx);
+  max-width: 1040px; margin: 0 auto; padding: 0; list-style: none;
+}
+.home-cases__list > li { flex: 0 0 calc((100% - (var(--cols) - 1) * var(--gx)) / var(--cols)); min-width: 0; }
+.home-case { display: flex; flex-direction: column; align-items: center; gap: 14px; color: var(--c-text); text-align: center; text-decoration: none; }
+.home-case__logo {
+  position: relative; display: block; width: clamp(84px, 9vw, 118px); aspect-ratio: 1 / 1; border-radius: 50%; background: #fff;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .22), inset 0 0 0 1px var(--c-line);
+  transition: transform .35s cubic-bezier(.2, .7, .2, 1), box-shadow .35s ease;
+}
+.home-case__logo img { position: absolute; inset: 0; width: 70%; height: 70%; margin: auto; object-fit: contain; filter: drop-shadow(0 4px 8px rgba(25, 19, 41, .14)); }
+.home-case__name { max-width: 15em; color: var(--c-muted); font-size: 14px; font-weight: 400; line-height: 1.4; transition: color .25s ease; }
+.home-case:hover .home-case__logo, .home-case:focus-visible .home-case__logo { transform: translateY(-4px); box-shadow: 0 16px 32px rgba(0, 0, 0, .28), inset 0 0 0 1px var(--c-line-accent); }
+.home-case:hover .home-case__name, .home-case:focus-visible .home-case__name { color: var(--c-text); }
+.home-case:focus-visible { outline: none; }
+.home-case:focus-visible .home-case__logo { outline: 2px solid var(--c-accent); outline-offset: 4px; }
+html[data-theme="light"] .home-case__logo { box-shadow: 0 8px 22px rgba(25, 19, 41, .10), inset 0 0 0 1px var(--c-line); }
+html[data-theme="light"] .home-case:hover .home-case__logo { box-shadow: 0 14px 28px rgba(25, 19, 41, .14), inset 0 0 0 1px var(--c-line-accent); }
+@media (max-width: 1000px) { .home-cases__list { --cols: 4; } }
+@media (max-width: 760px) { .home-cases__list { --cols: 3; } }
+@media (max-width: 480px) { .home-cases__list { --cols: 2; --gx: 14px; } .home-case__name { font-size: 13px; } }
+@media (prefers-reduced-motion: reduce) { .home-case__logo { transition: none; } }

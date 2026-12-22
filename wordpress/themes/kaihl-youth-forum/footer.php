@@ -40,7 +40,7 @@ $yf_emblem = yf_img( yf( 'emblem' ) );
 			if ( ! $logo ) {
 				continue;
 			}
-			$img = '<img src="' . esc_url( $logo[0] ) . '" loading="eager" decoding="async" alt="' . esc_attr( $partner['title'] ) . '"' . yf_img_size_attrs( $logo ) . '>';
+			$img = '<img src="' . esc_url( $logo[0] ) . '" loading="eager" fetchpriority="low" decoding="async" alt="' . esc_attr( $partner['title'] ) . '"' . yf_img_size_attrs( $logo ) . '>';
 			if ( ! empty( $partner['url'] ) ) {
 				$img = '<a href="' . esc_url( $partner['url'] ) . '" target="_blank" rel="noopener" style="display:block;width:100%;height:100%">' . $img . '</a>';
 			}

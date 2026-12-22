@@ -54,6 +54,7 @@ function kyf_settings_schema() {
 				'home_about_title' => [ 'text', __( 'Ana sayfa tanıtım başlığı (Leadership\'in üstü)', 'kaihl-yf' ), 'What Is Youth Forum?' ],
 				'home_about_text'  => [ 'textarea', __( 'Ana sayfa tanıtım paragrafı (boş bırakılırsa bölüm gizlenir)', 'kaihl-yf' ), 'KAIHL Youth Forum is a conference organized by students of Kartal Anadolu Imam Hatip High School. Under the slogan “Reframing Systems, Redefining Futures,” participants step into the roles of diplomats, lawyers, economists and policymakers, and work through ten cases on global and historical challenges to build solutions together.' ],
 				'home_about_link'  => [ 'text', __( 'Ana sayfa tanıtım bağlantısı (Youth Forum sayfasına gider)', 'kaihl-yf' ), 'More about the forum' ],
+				'home_cases_title' => [ 'text', __( 'Ana sayfa case listesi başlığı (case adları ve logoları Komiteler\'den gelir)', 'kaihl-yf' ), 'The Cases' ],
 				'leaders_title'    => [ 'text', __( 'Liderler bölümü başlığı', 'kaihl-yf' ), 'Leadership' ],
 			],
 		],
