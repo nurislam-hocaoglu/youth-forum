@@ -219,6 +219,9 @@ function kyf_landing_url( $user ) {
 	if ( $case ) {
 		return kyf_command_url( $case ); // case teams start in YF Command
 	}
+	if ( function_exists( 'kyf_is_super' ) && kyf_is_super( $user ) ) {
+		return kyf_hub_url(); // Üst Yönetici starts on the Yönetim page
+	}
 	return user_can( $user, 'edit_pages' ) ? admin_url( 'admin.php?page=kyf' ) : admin_url();
 }
 

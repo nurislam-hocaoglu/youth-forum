@@ -137,7 +137,29 @@ function kyf_code_state( $user_id ) {
  * Actions
  * ==================================================================== */
 
+/** Where an action was started: 'hub' = a form on the Yönetim page, 'from' = a member page opened from it. */
+function kyf_team_origin( $key ) {
+	return isset( $_REQUEST[ $key ] ) && 'hub' === sanitize_key( wp_unslash( $_REQUEST[ $key ] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only picks the page to return to
+}
+
 function kyf_team_back( $args ) {
+	$member = isset( $args['view'] ) && 'member' === $args['view'];
+	if ( function_exists( 'kyf_hub_url' ) && ( kyf_team_origin( 'back' ) || kyf_team_origin( 'from' ) ) ) {
+		// a new member opens on their page (link, code, message); a member page stays a member page
+		if ( $member && ( kyf_team_origin( 'from' ) || ( isset( $args['msg'] ) && 'added' === $args['msg'] ) ) ) {
+			$args['from'] = 'hub';
+		} else {
+			$case = 0;
+			if ( isset( $args['user'] ) ) {
+				$case = kyf_user_case_id( get_userdata( (int) $args['user'] ) );
+			} elseif ( isset( $_POST['kyf_role'] ) && preg_match( '/^kyf_case_(\d+)$/', sanitize_key( wp_unslash( $_POST['kyf_role'] ) ), $m ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked by the action
+				$case = (int) $m[1];
+			}
+			$keep = array_intersect_key( $args, [ 'msg' => 1, 'err' => 1 ] );
+			wp_safe_redirect( kyf_hub_url( $keep ) . ( $case ? '#case-' . $case : '' ) );
+			exit;
+		}
+	}
 	wp_safe_redirect( kyf_team_url( $args ) );
 	exit;
 }
@@ -373,8 +395,14 @@ function kyf_team_view_member( $notice ) {
 	$can_del  = ! $is_self && current_user_can( 'delete_user', $user_id );
 	$current  = isset( $user->roles[0] ) ? $user->roles[0] : '';
 	$fmt      = get_option( 'date_format' ) . ' H:i';
+	$hub      = kyf_team_origin( 'from' ) && function_exists( 'kyf_hub_url' );
+	$from     = $hub ? '<input type="hidden" name="from" value="hub">' : '';
 	?>
-	<a class="kt-back" href="<?php echo esc_url( kyf_team_url() ); ?>">← <?php esc_html_e( 'Ekip', 'kaihl-yf' ); ?></a>
+	<?php if ( $hub ) : ?>
+		<a class="kt-back" href="<?php echo esc_url( kyf_hub_url() ); ?>">← <?php esc_html_e( 'Yönetim', 'kaihl-yf' ); ?></a>
+	<?php else : ?>
+		<a class="kt-back" href="<?php echo esc_url( kyf_team_url() ); ?>">← <?php esc_html_e( 'Ekip', 'kaihl-yf' ); ?></a>
+	<?php endif; ?>
 	<h1><?php echo esc_html( $user->user_login ); ?></h1>
 	<p class="kt-sub"><?php echo esc_html( kyf_member_role_name( $user ) ); ?></p>
 	<span class="kt-rule" aria-hidden="true"></span>
@@ -429,6 +457,7 @@ function kyf_team_view_member( $notice ) {
 				<input type="hidden" name="action" value="kyf_team_code">
 				<input type="hidden" name="user" value="<?php echo (int) $user_id; ?>">
 				<?php wp_nonce_field( 'kyf_team_code_' . $user_id ); ?>
+				<?php echo $from; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed markup ?>
 				<button type="submit" id="kyf-new-code" class="kt-btn <?php echo '' !== $info['code'] ? 'kt-btn--ghost' : ''; ?>" <?php echo '' !== $info['code'] ? 'onclick="return confirm(' . esc_attr( wp_json_encode( __( 'Yeni kod oluşturulsun mu? Mevcut kod geçersiz olur.', 'kaihl-yf' ) ) ) . ')"' : ''; ?>><?php esc_html_e( 'Yeni kod oluştur', 'kaihl-yf' ); ?></button>
 			</form>
 			<?php endif; ?>
@@ -439,6 +468,7 @@ function kyf_team_view_member( $notice ) {
 				<input type="hidden" name="action" value="kyf_team_role">
 				<input type="hidden" name="user" value="<?php echo (int) $user_id; ?>">
 				<?php wp_nonce_field( 'kyf_team_role_' . $user_id ); ?>
+				<?php echo $from; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed markup ?>
 				<div class="kt-field">
 					<label class="screen-reader-text" for="kyf-role"><?php esc_html_e( 'Rol', 'kaihl-yf' ); ?></label>
 					<select id="kyf-role" name="kyf_role">
@@ -458,6 +488,7 @@ function kyf_team_view_member( $notice ) {
 				<input type="hidden" name="action" value="kyf_team_delete">
 				<input type="hidden" name="user" value="<?php echo (int) $user_id; ?>">
 				<?php wp_nonce_field( 'kyf_team_delete_' . $user_id ); ?>
+				<?php echo $from; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed markup ?>
 				<button type="submit" id="kyf-delete" class="kt-btn kt-btn--danger"><?php esc_html_e( 'Hesabı sil', 'kaihl-yf' ); ?></button>
 			</form>
 			<?php endif; ?>
