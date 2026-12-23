@@ -195,3 +195,20 @@ add_action( 'init', function () {
 	}
 	update_option( 'kyf_apply_five_forms', 1, false );
 }, 27 );
+
+/** One-time update: the five form links now ship as defaults, so a link field saved empty before that uses them. */
+add_action( 'init', function () {
+	if ( get_option( 'kyf_apply_form_links' ) ) {
+		return;
+	}
+	$saved = get_option( KYF_OPTION, [] );
+	if ( is_array( $saved ) ) {
+		foreach ( array_keys( kyf_apply_forms() ) as $key ) {
+			if ( isset( $saved[ 'apply_url_' . $key ] ) && '' === trim( (string) $saved[ 'apply_url_' . $key ] ) ) {
+				unset( $saved[ 'apply_url_' . $key ] );
+			}
+		}
+		update_option( KYF_OPTION, $saved );
+	}
+	update_option( 'kyf_apply_form_links', 1, false );
+}, 28 );
