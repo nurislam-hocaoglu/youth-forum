@@ -21,11 +21,12 @@
 
   const show = (n, t) => {
     if (no.textContent === n && title.textContent === t) return;
+    // restart the little chair animation on the next frame instead of forcing a layout
+    // in the middle of a swipe (reading offsetWidth here made the row stutter)
     chamber.classList.remove('is-switching');
-    void chamber.offsetWidth;
     no.textContent = n; title.textContent = t;
     chamber.classList.toggle('chair-long', t.length > 48);
-    chamber.classList.add('is-switching');
+    requestAnimationFrame(() => requestAnimationFrame(() => chamber.classList.add('is-switching')));
   };
 
   // seat map (compact only, hidden on wide screens by CSS)
@@ -107,14 +108,21 @@
     };
     let pos = 180, vel = 0, goal = 180;       // along the arc, in degrees
     let size = 1, sizeVel = 0, sizeGoal = 1;  // swell while held
-    let raf = 0, last = 0, shown = '';
+    let raf = 0, last = 0, shown = '', tracking = false;
     const frame = (now) => {
       const dt = Math.min(.032, (now - last) / 1000 || .016);
       last = now;
       // springs: a touch under-damped, so the drop overshoots a hair and settles like liquid
-      const k = scrubbing ? 520 : 240, c = scrubbing ? 38 : 21;
-      vel += (k * (goal - pos) - c * vel) * dt;
-      pos += vel * dt;
+      if (tracking && !scrubbing) {
+        // riding with the swiped row: glide straight after it (no spring lag), keep the speed for the stretch
+        const next = pos + (goal - pos) * (1 - Math.exp(-dt * 34));
+        vel = vel * .6 + ((next - pos) / dt) * .4;
+        pos = next;
+      } else {
+        const k = scrubbing ? 520 : 240, c = scrubbing ? 38 : 21;
+        vel += (k * (goal - pos) - c * vel) * dt;
+        pos += vel * dt;
+      }
       sizeVel += (320 * (sizeGoal - size) - 18 * sizeVel) * dt;
       size += sizeVel * dt;
       const [x, y] = at(pos);
@@ -127,12 +135,12 @@
       const n = info[Math.max(0, Math.min(LAST, Math.round((180 - pos) / 20)))].n;
       if (n !== shown) { shown = n; label.textContent = n; }
       const settled = Math.abs(goal - pos) < .05 && speed < .5 && Math.abs(sizeGoal - size) < .002 && Math.abs(sizeVel) < .01;
-      if (settled && !scrubbing) { raf = 0; return; }
+      if (settled && !scrubbing && !tracking) { raf = 0; el.classList.remove('is-moving'); return; }
       raf = requestAnimationFrame(frame);
     };
     const kick = () => {
       if (still.matches) { pos = goal; vel = 0; size = sizeGoal; last = performance.now(); frame(last); return; }
-      if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+      if (!raf) { el.classList.add('is-moving'); last = performance.now(); raf = requestAnimationFrame(frame); }
     };
     measure();
     return {
@@ -140,6 +148,9 @@
       follow: (deg) => { goal = deg; kick(); },
       lift: (on) => { sizeGoal = on ? 1.22 : 1; kick(); },
       jump: (i) => { goal = pos = 180 - i * 20; vel = 0; kick(); },
+      // ride along with the card row while it is being swiped, then settle on a seat
+      track: (deg) => { tracking = true; goal = deg; kick(); },
+      untrack: () => { tracking = false; kick(); },
     };
   })();
 
@@ -150,7 +161,8 @@
     seatBtns.forEach((b, k) => b.setAttribute('aria-current', k === i ? 'true' : 'false'));
     cards.forEach((c, k) => c.classList.toggle('is-current', k === i));
     show(info[i].n, info[i].t);
-    if (!scrubbing) lens.to(i);
+    if (!scrubbing && target !== null) lens.to(i);
+    else if (!scrubbing && still.matches) lens.to(i);
   };
   // While a tapped seat glides its card into view, the cards passed on the way must not
   // take the chair: the target stays put until the row comes to rest on it.
@@ -170,15 +182,26 @@
   grid.addEventListener('touchstart', release, { passive: true });
 
   let ticking = false;
+  let trackEnd = 0;
+  const settleLens = () => { window.clearTimeout(trackEnd); lens.untrack(); if (!scrubbing) lens.to(current); };
+  // settle a moment after the row stops, so a brief pause mid-swipe doesn't yank the lens
+  grid.addEventListener('scrollend', () => { window.clearTimeout(trackEnd); trackEnd = window.setTimeout(settleLens, 70); });
   grid.addEventListener('scroll', () => {
     if (!compact.matches || ticking) return;
     ticking = true;
     requestAnimationFrame(() => {
       ticking = false;
-      const i = Math.max(0, Math.min(cards.length - 1, Math.round(grid.scrollLeft / step()) || 0));
+      const at = grid.scrollLeft / step();
+      const i = Math.max(0, Math.min(cards.length - 1, Math.round(at) || 0));
       if (target !== null) {
         if (Math.abs(grid.scrollLeft - target * step()) < 2) release();
         return;
+      }
+      // the lens follows the row continuously instead of hopping when a card snaps over
+      if (!scrubbing && !still.matches) {
+        lens.track(180 - Math.max(0, Math.min(LAST, at)) * 20);
+        window.clearTimeout(trackEnd);
+        trackEnd = window.setTimeout(settleLens, 160); // where scrollend is missing
       }
       if (i !== current) setCurrent(i);
     });
