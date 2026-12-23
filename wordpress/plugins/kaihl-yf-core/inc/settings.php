@@ -104,6 +104,9 @@ function kyf_sanitize_settings( $input ) {
 			case 'time':
 				$saved[ $key ] = preg_match( '/^\d{2}:\d{2}$/', $value ) ? $value : $field[2];
 				break;
+			case 'select':
+				$saved[ $key ] = isset( $field[3][ $value ] ) ? $value : $field[2];
+				break;
 			default:
 				$saved[ $key ] = sanitize_text_field( $value );
 		}
@@ -168,10 +171,17 @@ function kyf_render_field( $key, $field ) {
 		case 'time':
 			printf( '<input type="%s" id="%s" name="%s" value="%s">', esc_attr( $type ), esc_attr( $id ), esc_attr( $name ), esc_attr( $value ) );
 			break;
+		case 'select':
+			printf( '<select id="%s" name="%s">', esc_attr( $id ), esc_attr( $name ) );
+			foreach ( $field[3] as $opt => $opt_label ) {
+				printf( '<option value="%s"%s>%s</option>', esc_attr( $opt ), selected( $value, $opt, false ), esc_html( $opt_label ) );
+			}
+			echo '</select>';
+			break;
 		default:
 			printf( '<input type="text" class="large-text" id="%s" name="%s" value="%s">', esc_attr( $id ), esc_attr( $name ), esc_attr( $value ) );
 	}
-	if ( '' !== $default && 'image' !== $type && $value !== $default ) {
+	if ( '' !== $default && ! in_array( $type, [ 'image', 'select' ], true ) && $value !== $default ) {
 		echo '<p class="description">' . esc_html__( 'Orijinal metin:', 'kaihl-yf' ) . ' <code>' . esc_html( $default ) . '</code></p>';
 	}
 	echo '</td></tr>';
