@@ -3147,27 +3147,24 @@ html[data-theme="light"] .home-case:hover .home-case__logo { box-shadow: 0 14px 
 .apply-help { margin: 26px 0 0; color: var(--c-muted); font-size: 14px; }
 .apply-help a { color: var(--c-accent); text-decoration: none; border-bottom: 1px solid var(--c-line-accent); }
 
-.apply-card { position: relative; overflow: hidden; padding: clamp(28px, 3.6vw, 48px); border: 1px solid var(--c-line); border-radius: 24px; background: var(--c-surface); }
-.apply-card::before { content: ''; position: absolute; inset: auto -30% -55% auto; width: 80%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(176,138,53,.16), transparent 68%); pointer-events: none; }
-.apply-card > * { position: relative; }
-.apply-card__kicker { margin: 0; color: var(--c-accent); font-size: 11px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; }
-.apply-card__title { margin: 14px 0 0; font-size: clamp(28px, 3vw, 38px); font-weight: 400; letter-spacing: -.02em; line-height: 1.1; }
-.apply-card__text { margin: 16px 0 0; color: var(--c-muted); font-size: 15px; line-height: 1.7; }
-.apply-cta { display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%; margin-top: 28px; font-size: 15px; text-decoration: none; }
-.apply-cta span { transition: transform .25s ease; }
-.apply-cta:hover span, .apply-cta:focus-visible span { transform: translate(2px, -2px); }
-.apply-cta.is-waiting { border: 1px dashed var(--c-line-accent); background: transparent; color: var(--c-muted); cursor: default; }
-.apply-card__deadline { margin: 14px 0 0; color: var(--c-muted); font-size: 14px; text-align: center; }
-.apply-card__deadline strong { color: var(--c-text); font-weight: 600; }
-.apply-card__link { display: inline-flex; gap: 8px; margin-top: 22px; color: var(--c-accent); font-size: 14px; font-weight: 600; text-decoration: none; }
-.apply-card__link span { transition: transform .25s ease; }
-.apply-card__link:hover span { transform: translateX(4px); }
+/* the forms to choose from: one row each, the whole row is the link */
+.apply-forms { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.apply-form-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 20px 24px; border: 1px solid var(--c-line); border-radius: 18px; background: var(--c-surface); color: var(--c-text); text-decoration: none; transition: border-color .2s ease, transform .25s ease; }
+.apply-form-row__text { display: grid; gap: 5px; min-width: 0; }
+.apply-form-row__text strong { font-size: 19px; font-weight: 500; letter-spacing: -.01em; line-height: 1.25; }
+.apply-form-row__text span { color: var(--c-muted); font-size: 14px; line-height: 1.55; }
+.apply-form-row__go { flex: 0 0 auto; color: var(--c-accent); font-size: 14px; font-weight: 600; white-space: nowrap; }
+.apply-form-row__go i { display: inline-block; font-style: normal; transition: transform .25s ease; }
+a.apply-form-row:hover, a.apply-form-row:focus-visible { border-color: var(--c-line-accent); }
+a.apply-form-row:hover i, a.apply-form-row:focus-visible i { transform: translate(2px, -2px); }
+.apply-form-row.is-waiting { border-style: dashed; background: transparent; }
+.apply-form-row.is-waiting .apply-form-row__go { color: var(--c-muted); font-weight: 500; }
 
 @media (max-width: 1000px) {
   .apply-layout { grid-template-columns: 1fr; min-height: 0; }
 }
 @media (max-width: 560px) {
-  .apply-card { border-radius: 20px; }
+  .apply-form-row { flex-direction: column; align-items: flex-start; gap: 12px; padding: 18px 20px; }
   .apply-facts > div { grid-template-columns: 90px 1fr; }
 }
 
@@ -3185,4 +3182,4 @@ html[data-theme="light"] .home-case:hover .home-case__logo { box-shadow: 0 14px 
 /* Applications page before it opens and after it closes: the announcement sits in the middle of the screen */
 .apply-page .apply-notice { min-height: calc(100svh - var(--header-h) - 200px); justify-content: center; }
 .apply-page [hidden] { display: none !important; }
-.apply-page .stay-back, .apply-page .apply-cta { flex: 0 0 auto; }
+.apply-page .stay-back { flex: 0 0 auto; }
