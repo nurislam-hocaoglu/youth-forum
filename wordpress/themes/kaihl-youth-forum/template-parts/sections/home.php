@@ -56,9 +56,10 @@ $yf_date = yf_date_text( true );
           <ul class="home-cases__list">
             <?php
             foreach ( $yf_cases as $i => $c ) :
-				$logo = $c['image'] ? yf_img( $c['image'] ) : yf_img( 'assets/agenda-' . sprintf( '%02d', $i + 1 ) . '.webp' );
+				$src  = $c['image'] ?: 'assets/agenda-' . sprintf( '%02d', $i + 1 ) . '.webp';
+				$logo = yf_img( $src );
 				?>
-            <li><a class="home-case" href="#agenda"><span class="home-case__logo"><?php if ( $logo ) : ?><img src="<?php echo esc_url( $logo[0] ); ?>" alt=""<?php echo yf_img_size_attrs( $logo ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?> loading="lazy" decoding="async"><?php endif; ?></span><span class="home-case__name"><?php echo esc_html( $c['title'] ); ?></span></a></li>
+            <li><a class="home-case" href="#agenda"><span class="home-case__logo"><?php if ( $logo ) : ?><img src="<?php echo esc_url( yf_img_small( $src, $logo ) ); ?>" alt=""<?php echo yf_img_size_attrs( $logo ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?> loading="lazy" decoding="async"><?php endif; ?></span><span class="home-case__name"><?php echo esc_html( $c['title'] ); ?></span></a></li>
             <?php endforeach; ?>
           </ul>
         </div>

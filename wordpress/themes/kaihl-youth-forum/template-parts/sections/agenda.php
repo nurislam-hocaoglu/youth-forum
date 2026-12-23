@@ -21,11 +21,12 @@ $yf_committees = yf_items( 'kyf_committee' );
           <?php
           foreach ( $yf_committees as $i => $c ) :
 				$no   = sprintf( '%02d', $i + 1 );
-				$art  = $c['image'] ? yf_img( $c['image'] ) : yf_img( 'assets/agenda-' . $no . '.webp' ); // theme illustration by case order when none is uploaded
+				$src  = $c['image'] ?: 'assets/agenda-' . $no . '.webp'; // theme illustration by case order when none is uploaded
+				$art  = yf_img( $src );
 				$team = array_filter( array_map( 'trim', preg_split( '/\R/', (string) $c['team'] ) ), 'strlen' );
 				?>
           <article class="agenda-card">
-            <div class="agenda-art" data-art="<?php echo esc_attr( $no ); ?>" aria-hidden="true"><?php if ( $art ) : ?><img src="<?php echo esc_url( $art[0] ); ?>" alt=""<?php echo yf_img_size_attrs( $art ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?> loading="eager" fetchpriority="low" decoding="async"><?php endif; ?></div>
+            <div class="agenda-art" data-art="<?php echo esc_attr( $no ); ?>" aria-hidden="true"><?php if ( $art ) : ?><img src="<?php echo esc_url( yf_img_small( $src, $art ) ); ?>" data-full="<?php echo esc_url( $art[0] ); ?>" alt=""<?php echo yf_img_size_attrs( $art ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?> loading="eager" fetchpriority="low" decoding="async"><?php endif; ?></div>
             <div class="agenda-card__body">
               <span class="agenda-no"><?php echo esc_html( $no ); ?></span>
               <h3 class="agenda-card__title"><?php if ( '' !== trim( (string) $c['prefix'] ) ) : ?><span class="title-pre"><?php echo esc_html( trim( $c['prefix'] ) ); ?> </span><?php endif; ?><?php echo esc_html( $c['title'] ); ?></h3>

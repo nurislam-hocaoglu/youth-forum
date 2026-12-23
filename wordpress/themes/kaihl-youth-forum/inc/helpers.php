@@ -79,6 +79,29 @@ function yf_img( $value ) {
 	return null;
 }
 
+/**
+ * Address of a lighter copy for small places (case logos): the theme's own -360 file, or for an
+ * uploaded picture the smallest WordPress size that is still at least 360 px. Falls back to the
+ * picture itself.
+ */
+function yf_img_small( $value, $img ) {
+	if ( is_numeric( $value ) ) {
+		$meta = wp_get_attachment_metadata( (int) $value );
+		$best = null;
+		$ratio = ! empty( $meta['height'] ) ? $meta['width'] / $meta['height'] : 0;
+		foreach ( isset( $meta['sizes'] ) ? $meta['sizes'] : [] as $name => $size ) {
+			$whole = $size['height'] && abs( $size['width'] / $size['height'] - $ratio ) < 0.02; // not a cropped size
+			if ( $whole && max( $size['width'], $size['height'] ) >= 360 && ( ! $best || $size['width'] < $best[1] ) ) {
+				$best = [ $name, $size['width'] ];
+			}
+		}
+		$src = $best ? wp_get_attachment_image_src( (int) $value, $best[0] ) : null;
+		return $src ? $src[0] : $img[0];
+	}
+	$small = preg_replace( '/\.webp$/', '-360.webp', (string) $value );
+	return $small !== $value && file_exists( get_theme_file_path( $small ) ) ? get_theme_file_uri( $small ) : $img[0];
+}
+
 /** width/height attributes for an image, when known. */
 function yf_img_size_attrs( $img, $fallback_w = 0, $fallback_h = 0 ) {
 	// For an original image the template's own size wins (the emblem is 240×163 in the header, 240×162 in the footer).

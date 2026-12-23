@@ -44,7 +44,16 @@
     art.querySelector('span').textContent = n;
     const img = cardArt?.querySelector('img');
     art.querySelector('img')?.remove();
-    if (img) art.prepend(img.cloneNode(true));
+    if (img) {
+      const shown = img.cloneNode(true);
+      art.prepend(shown);
+      // the cards use a lighter copy; the full-size picture takes its place as soon as it is ready
+      if (img.dataset.full) {
+        const full = new Image();
+        full.src = img.dataset.full;
+        full.decode().then(() => { shown.src = full.src; }).catch(() => {});
+      }
+    }
     q('.agenda-sheet__no').textContent = `Case ${n}`;
     q('.agenda-sheet__title').textContent = card.querySelector('.agenda-card__title')?.textContent.trim() || '';
     const brief = card.querySelector('template.agenda-brief')?.content;
