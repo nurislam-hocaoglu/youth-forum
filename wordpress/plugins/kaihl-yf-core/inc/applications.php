@@ -2,31 +2,72 @@
 /**
  * Delegate applications.
  *
- * Applications are collected with a Google Form. The site's "Applications" page shows a short guide
- * and a button that opens the form (Forum Ayarları → Başvuru: open or closed, form address, closing
- * date, texts). Answers are read in Google Forms, under the form's "Responses" tab.
+ * Applications are collected with a Google Form. The site's "Applications" page follows the dates in
+ * Forum Ayarları → Başvuru:
+ * - before the opening day:      "Stay Tuned" with the opening date        (phase "soon")
+ * - opening day to closing day:  a short guide and the form button         (phase "open")
+ * - after the closing day:       "Applications Closed" and the results day (phase "ended")
+ * "Her zaman Stay Tuned" keeps the first page whatever the dates. Days start and end in the site's
+ * time zone (Ayarlar → Genel). Answers are read in Google Forms, under the form's "Responses" tab.
  */
 
 defined( 'ABSPATH' ) || exit;
 
-/** Applications are open when "Açık" is chosen and the closing date (if any) has not passed. */
-function kyf_apply_is_open() {
-	if ( 'open' !== kyf_get( 'apply_state' ) ) {
-		return false;
+/** A date setting at the start (or, with $end_of_day, the end) of that day; null when empty. */
+function kyf_apply_day( $key, $end_of_day = false ) {
+	$value = trim( (string) kyf_get( $key ) );
+	if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $value ) ) {
+		return null;
 	}
-	$deadline = trim( (string) kyf_get( 'apply_deadline' ) );
-	if ( '' === $deadline ) {
-		return true;
-	}
-	$end = date_create_immutable( $deadline . ' 23:59:59', wp_timezone() );
-	return ! $end || current_datetime() <= $end;
+	$day = date_create_immutable( $value . ( $end_of_day ? ' 23:59:59' : ' 00:00:00' ), wp_timezone() );
+	return $day ?: null;
 }
 
-/** "31 January 2027", or '' when no closing date is set. */
+/** "soon", "open" or "ended". */
+function kyf_apply_phase() {
+	if ( 'closed' === kyf_get( 'apply_state' ) ) {
+		return 'soon';
+	}
+	$now   = current_datetime();
+	$opens = kyf_apply_day( 'apply_opens' );
+	$ends  = kyf_apply_day( 'apply_deadline', true );
+	if ( $opens && $now < $opens ) {
+		return 'soon';
+	}
+	if ( $ends && $now > $ends ) {
+		return 'ended';
+	}
+	return 'open';
+}
+
+function kyf_apply_is_open() {
+	return 'open' === kyf_apply_phase();
+}
+
+/** True from the results day on. */
+function kyf_apply_results_out() {
+	$day = kyf_apply_day( 'apply_results' );
+	return $day && current_datetime() >= $day;
+}
+
+/** "8 February 2027" for a date setting, or ''. */
+function kyf_apply_date_text( $key ) {
+	$day = kyf_apply_day( $key );
+	return $day ? $day->format( 'j F Y' ) : '';
+}
+
+/** The closing day as text. */
 function kyf_apply_deadline_text() {
-	$deadline = trim( (string) kyf_get( 'apply_deadline' ) );
-	$date     = $deadline ? date_create_immutable( $deadline, wp_timezone() ) : false;
-	return $date ? $date->format( 'j F Y' ) : '';
+	return kyf_apply_date_text( 'apply_deadline' );
+}
+
+/** Replaces {opens}, {deadline} and {results} in a text with the dates. */
+function kyf_apply_text( $text ) {
+	return strtr( (string) $text, [
+		'{opens}'    => kyf_apply_date_text( 'apply_opens' ),
+		'{deadline}' => kyf_apply_date_text( 'apply_deadline' ),
+		'{results}'  => kyf_apply_date_text( 'apply_results' ),
+	] );
 }
 
 /**
@@ -54,3 +95,28 @@ add_action( 'init', function () {
 	}
 	update_option( 'kyf_apply_gform', 1, false );
 }, 25 );
+
+/**
+ * One-time update for the application dates (8 February – 10 March 2027, results 21 March): values
+ * saved before the dates existed (an empty closing day, the old "open soon" announcement, the old
+ * "Açık" choice) go back to the new defaults. Anything else someone saved is left alone.
+ */
+add_action( 'init', function () {
+	if ( get_option( 'kyf_apply_dates_2027' ) ) {
+		return;
+	}
+	$saved = get_option( KYF_OPTION, [] );
+	if ( is_array( $saved ) ) {
+		if ( isset( $saved['apply_deadline'] ) && '' === trim( (string) $saved['apply_deadline'] ) ) {
+			unset( $saved['apply_deadline'] );
+		}
+		if ( isset( $saved['apply_state'] ) && 'open' === $saved['apply_state'] ) {
+			unset( $saved['apply_state'] );
+		}
+		if ( isset( $saved['apply_lead'] ) && "Applications for KAIHL Youth Forum '27 will open soon. The application form and requirements will be shared here." === str_replace( "\r", '', $saved['apply_lead'] ) ) {
+			unset( $saved['apply_lead'] );
+		}
+		update_option( KYF_OPTION, $saved );
+	}
+	update_option( 'kyf_apply_dates_2027', 1, false );
+}, 26 );

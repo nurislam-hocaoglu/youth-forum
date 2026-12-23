@@ -3181,3 +3181,8 @@ html[data-theme="light"] .home-case:hover .home-case__logo { box-shadow: 0 14px 
   .brand-wordmark { display: none; }
   .route-switcher a { padding-inline: 9px; font-size: 12px; }
 }
+
+/* Applications page before it opens and after it closes: the announcement sits in the middle of the screen */
+.apply-page .apply-notice { min-height: calc(100svh - var(--header-h) - 200px); justify-content: center; }
+.apply-page [hidden] { display: none !important; }
+.apply-page .stay-back, .apply-page .apply-cta { flex: 0 0 auto; }
