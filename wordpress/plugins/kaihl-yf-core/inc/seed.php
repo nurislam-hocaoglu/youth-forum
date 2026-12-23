@@ -240,6 +240,39 @@ add_action( 'init', function () {
 }, 21 );
 
 /**
+ * One-time update: FAQ answers imported before the final ones were written get today's text. Only an
+ * answer that still reads exactly like the old import is replaced; edited, added and deleted ones stay as they are.
+ */
+add_action( 'init', function () {
+	if ( get_option( 'kyf_faq_final_answers' ) ) {
+		return;
+	}
+	$old = [
+		'Are meals and refreshments included? Are special dietary needs taken into account?' => 'Catering details will be shared with delegates before the conference. If you have a dietary requirement or an allergy, let us know at kaihlyouthforum@gmail.com.',
+		'Who can attend? (high school, university, graduates, professionals)' => 'The forum is designed for high-school students. Full eligibility details will be shared with the application announcement.',
+		'Is previous diplomacy or MUN experience required?' => 'Any experience requirements will be set out in the application announcement. Each case has its own brief on the Agenda page to help you get started.',
+		'Will there be training or preparatory sessions?' => 'Any training or preparatory sessions will be announced to delegates ahead of the conference.',
+		'Is there a dress code for the event?' => 'Dress code details will be shared with delegates before the conference.',
+		'Will participants receive a certificate?' => 'Certificate details will be announced together with the conference programme.',
+		'How do I get to the venue?' => 'The forum takes place at Kartal Anadolu İmam Hatip Lisesi, Pamuk Sk. No:3, Kartal / İstanbul. There is an İETT bus stop right behind the school: from Kartal Marmaray station take the KM34 bus, or from Başak Marmaray station take the Esenkent minibus. See the Location page for the map and directions.',
+		'Can I attend from outside Istanbul? Will accommodation be provided?' => 'Details on participation from other cities and accommodation will be shared with the application announcement. For specific questions, write to kaihlyouthforum@gmail.com.',
+		'How can we prepare for the committee topics?' => 'Start with the case briefs on the Agenda page: read your committee’s brief, research the background and the main actors, and prepare your position before the sessions.',
+		'How will application results be announced?' => 'Applicants will be contacted using the details given in their application, and announcements are also shared on Instagram at @kaihlyouthforum.',
+	];
+	$plain = function ( $html ) {
+		return trim( preg_replace( '/\s+/u', ' ', html_entity_decode( wp_strip_all_tags( $html ), ENT_QUOTES, 'UTF-8' ) ) );
+	};
+	$new = array_column( kyf_seed_data()['faq'], 'content', 'title' );
+	foreach ( get_posts( [ 'post_type' => 'kyf_faq', 'post_status' => 'any', 'posts_per_page' => -1 ] ) as $post ) {
+		$title = html_entity_decode( $post->post_title, ENT_QUOTES, 'UTF-8' );
+		if ( isset( $old[ $title ], $new[ $title ] ) && $plain( $post->post_content ) === $old[ $title ] ) {
+			wp_update_post( [ 'ID' => $post->ID, 'post_content' => wp_slash( $new[ $title ] ) ] );
+		}
+	}
+	update_option( 'kyf_faq_final_answers', 1, false );
+}, 22 );
+
+/**
  * One-time update: "Applications" is added as the last item of the main menu on sites whose menu
  * was created before it existed. A menu that already links to #apply keeps its item; only the first
  * label it had ("Apply") is renamed to "Applications".
