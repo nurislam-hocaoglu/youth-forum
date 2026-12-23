@@ -609,7 +609,7 @@ if (pageMain && pageViews.length > 1 && activePage) {
     siteHeader?.classList.toggle('header-on-light-page', page.matches('.intro-section, .faq-section'));
   };
   const updateRouteSelection = (selectedPage = activePage) => {
-    let selectedIndex = 0;
+    let selectedIndex = -1; // stays -1 on a page that has no menu item (Applications before it opens)
     const routeLinks = Array.from(navigation?.querySelectorAll('.route-switcher a[href^="#"]') || []);
     routeLinks.forEach((link, index) => {
       const hash = link.getAttribute('href');
@@ -641,10 +641,10 @@ if (pageMain && pageViews.length > 1 && activePage) {
       // position and width of the selected link itself
       const selectedLink = routeLinks[selectedIndex];
       const segmentOffset = vertical
-        ? selectedIndex * segmentHeight
-        : selectedLink.offsetLeft - (parseFloat(switcherStyle.paddingLeft) || 0);
+        ? Math.max(0, selectedIndex) * segmentHeight
+        : selectedLink ? selectedLink.offsetLeft - (parseFloat(switcherStyle.paddingLeft) || 0) : 0;
       navigation.style.setProperty('--active-route-position', `${segmentOffset}px`);
-      navigation.style.setProperty('--active-route-width', `${vertical ? segmentWidth : selectedLink.offsetWidth}px`);
+      navigation.style.setProperty('--active-route-width', `${vertical ? segmentWidth : selectedLink ? selectedLink.offsetWidth : 0}px`);
       navigation.style.setProperty('--active-route-height', `${segmentHeight}px`);
     }
   };

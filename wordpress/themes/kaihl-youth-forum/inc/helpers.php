@@ -149,8 +149,22 @@ function yf_date_text( $html = false ) {
 
 /* ---------- menus ---------- */
 
-/** Menu items as [label, url, meta]. Falls back to the original links when no menu is assigned. */
+/**
+ * Menu items as [label, url, meta]. The Applications page (#apply) is left out until applications
+ * open (Forum Ayarları → Başvuru); from that day on it shows by itself.
+ */
 function yf_menu( $location ) {
+	$items = yf_menu_items( $location );
+	if ( function_exists( 'kyf_apply_phase' ) && 'soon' === kyf_apply_phase() ) {
+		$items = array_values( array_filter( $items, function ( $item ) {
+			return '#apply' !== strstr( (string) $item[1], '#' );
+		} ) );
+	}
+	return $items;
+}
+
+/** The menu as saved in the panel. Falls back to the original links when no menu is assigned. */
+function yf_menu_items( $location ) {
 	$locations = get_nav_menu_locations();
 	if ( ! empty( $locations[ $location ] ) ) {
 		$items = wp_get_nav_menu_items( $locations[ $location ] );
