@@ -126,43 +126,43 @@ ACAS | Yusuf Alim Yıldız · Zeynep Nur Nazlı',
   'faq' => [
     [
       'title' => 'Are meals and refreshments included? Are special dietary needs taken into account?',
-      'content' => 'Yes. Meals and refreshments are served at breakfast and during the lunch breaks on all three days, and special dietary preferences are taken into account.',
+      'content' => 'Meals and refreshments will be provided for our participants at breakfast and during the lunch breaks throughout the three days of the forum. Special dietary preferences are also taken into consideration.',
     ],
     [
       'title' => 'Who can attend? (high school, university, graduates, professionals)',
-      'content' => 'Our event is aimed at high-school students.',
+      'content' => 'KAIHL Youth Forum has been designed for high-school students, and we look forward to welcoming participants from this age group.',
     ],
     [
       'title' => 'Is previous diplomacy or MUN experience required?',
-      'content' => 'No, previous conference experience is not required. Committee allocations will be made according to the number of conferences each applicant has attended.',
+      'content' => 'Previous conference experience is not a requirement, and first-time participants are welcome to apply. Please note that committee allocations will be made with regard to the number of conferences each applicant has attended.',
     ],
     [
       'title' => 'Will there be training or preparatory sessions?',
-      'content' => 'Yes. At the start of the conference, every delegate will attend a workshop for their own committee.',
+      'content' => 'A workshop will be held at the beginning of the committee sessions, giving all delegates the opportunity to prepare for the work of their own committee.',
     ],
     [
       'title' => 'Is there a dress code for the event?',
-      'content' => 'Yes, formal attire is required. Details will be announced on our social media accounts as the process continues: follow us on Instagram at <a href="https://www.instagram.com/kaihlyouthforum/" target="_blank" rel="noopener">@kaihlyouthforum</a>.',
+      'content' => 'Participants are kindly requested to wear formal attire during the event. Further details will be announced in due course on our social media accounts; you are welcome to follow us on Instagram at <a href="https://www.instagram.com/kaihlyouthforum/" target="_blank" rel="noopener">@kaihlyouthforum</a>.',
     ],
     [
       'title' => 'Will participants receive a certificate?',
-      'content' => 'Yes. All of our delegates and participants will receive a certificate of participation, and delegates who stand out in their committees will also receive a certificate of achievement.',
+      'content' => 'All delegates and participants attending our event will be presented with a certificate of participation. Delegates who distinguish themselves in their committees will additionally be awarded a certificate of achievement.',
     ],
     [
       'title' => 'How do I get to the venue?',
-      'content' => 'The event takes place at our school, Kartal Anadolu İmam Hatip Lisesi. You can reach it via Soğanlık station on the M4 metro line, Başak station on the Marmaray line, and the Kartal Anadolu İmam Hatip Lisesi stop of the KM34 bus. See the <a href="#location">Location</a> page for the map.',
+      'content' => 'The forum will be hosted at our school, Kartal Anadolu İmam Hatip Lisesi. The venue can be reached via Soğanlık station on the M4 metro line, Başak station on the Marmaray line, and the Kartal Anadolu İmam Hatip Lisesi stop on the KM34 bus line. A map is available on the <a href="#location">Location</a> page.',
     ],
     [
       'title' => 'Can I attend from outside Istanbul? Will accommodation be provided?',
-      'content' => 'Yes, participants from outside Istanbul are welcome, and dormitory accommodation will be provided for a limited number of places. The dormitory application form will be shared on our social media accounts at a later date (<a href="https://www.instagram.com/kaihlyouthforum/" target="_blank" rel="noopener">@kaihlyouthforum</a>).',
+      'content' => 'We are pleased to welcome participants from outside Istanbul. Dormitory accommodation will be offered within a limited quota, and the accommodation application form will be shared on our social media accounts at a later date (<a href="https://www.instagram.com/kaihlyouthforum/" target="_blank" rel="noopener">@kaihlyouthforum</a>).',
     ],
     [
       'title' => 'How can we prepare for the committee topics?',
-      'content' => 'You can prepare with the study guides that will be sent to you, together with the academic references listed in their bibliography sections.',
+      'content' => 'Delegates are encouraged to prepare using the study guides that will be sent to them, as well as the academic sources listed in the bibliography section of each guide.',
     ],
     [
       'title' => 'How will application results be announced?',
-      'content' => 'Acceptance or rejection emails will be sent to the email address you give in the application form, on dates that will be announced.',
+      'content' => 'Applicants will be informed of the outcome, whether acceptance or rejection, by e-mail at the address provided in their application form. These e-mails will be sent on the dates to be announced.',
     ],
   ],
   'contact_groups' => [

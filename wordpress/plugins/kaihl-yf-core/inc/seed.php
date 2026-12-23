@@ -240,24 +240,54 @@ add_action( 'init', function () {
 }, 21 );
 
 /**
- * One-time update: FAQ answers imported before the final ones were written get today's text. Only an
- * answer that still reads exactly like the old import is replaced; edited, added and deleted ones stay as they are.
+ * One-time update: FAQ answers imported with earlier wording get today's text. Only an answer that
+ * still reads exactly like one of the earlier imports is replaced; edited, added and deleted ones stay as they are.
  */
 add_action( 'init', function () {
-	if ( get_option( 'kyf_faq_final_answers' ) ) {
+	if ( '2' === (string) get_option( 'kyf_faq_final_answers' ) ) {
 		return;
 	}
 	$old = [
-		'Are meals and refreshments included? Are special dietary needs taken into account?' => 'Catering details will be shared with delegates before the conference. If you have a dietary requirement or an allergy, let us know at kaihlyouthforum@gmail.com.',
-		'Who can attend? (high school, university, graduates, professionals)' => 'The forum is designed for high-school students. Full eligibility details will be shared with the application announcement.',
-		'Is previous diplomacy or MUN experience required?' => 'Any experience requirements will be set out in the application announcement. Each case has its own brief on the Agenda page to help you get started.',
-		'Will there be training or preparatory sessions?' => 'Any training or preparatory sessions will be announced to delegates ahead of the conference.',
-		'Is there a dress code for the event?' => 'Dress code details will be shared with delegates before the conference.',
-		'Will participants receive a certificate?' => 'Certificate details will be announced together with the conference programme.',
-		'How do I get to the venue?' => 'The forum takes place at Kartal Anadolu İmam Hatip Lisesi, Pamuk Sk. No:3, Kartal / İstanbul. There is an İETT bus stop right behind the school: from Kartal Marmaray station take the KM34 bus, or from Başak Marmaray station take the Esenkent minibus. See the Location page for the map and directions.',
-		'Can I attend from outside Istanbul? Will accommodation be provided?' => 'Details on participation from other cities and accommodation will be shared with the application announcement. For specific questions, write to kaihlyouthforum@gmail.com.',
-		'How can we prepare for the committee topics?' => 'Start with the case briefs on the Agenda page: read your committee’s brief, research the background and the main actors, and prepare your position before the sessions.',
-		'How will application results be announced?' => 'Applicants will be contacted using the details given in their application, and announcements are also shared on Instagram at @kaihlyouthforum.',
+		'Are meals and refreshments included? Are special dietary needs taken into account?' => [
+			'Catering details will be shared with delegates before the conference. If you have a dietary requirement or an allergy, let us know at kaihlyouthforum@gmail.com.',
+			'Yes. Meals and refreshments are served at breakfast and during the lunch breaks on all three days, and special dietary preferences are taken into account.',
+		],
+		'Who can attend? (high school, university, graduates, professionals)' => [
+			'The forum is designed for high-school students. Full eligibility details will be shared with the application announcement.',
+			'Our event is aimed at high-school students.',
+		],
+		'Is previous diplomacy or MUN experience required?' => [
+			'Any experience requirements will be set out in the application announcement. Each case has its own brief on the Agenda page to help you get started.',
+			'No, previous conference experience is not required. Committee allocations will be made according to the number of conferences each applicant has attended.',
+		],
+		'Will there be training or preparatory sessions?' => [
+			'Any training or preparatory sessions will be announced to delegates ahead of the conference.',
+			'Yes. At the start of the conference, every delegate will attend a workshop for their own committee.',
+		],
+		'Is there a dress code for the event?' => [
+			'Dress code details will be shared with delegates before the conference.',
+			'Yes, formal attire is required. Details will be announced on our social media accounts as the process continues: follow us on Instagram at @kaihlyouthforum.',
+		],
+		'Will participants receive a certificate?' => [
+			'Certificate details will be announced together with the conference programme.',
+			'Yes. All of our delegates and participants will receive a certificate of participation, and delegates who stand out in their committees will also receive a certificate of achievement.',
+		],
+		'How do I get to the venue?' => [
+			'The forum takes place at Kartal Anadolu İmam Hatip Lisesi, Pamuk Sk. No:3, Kartal / İstanbul. There is an İETT bus stop right behind the school: from Kartal Marmaray station take the KM34 bus, or from Başak Marmaray station take the Esenkent minibus. See the Location page for the map and directions.',
+			'The event takes place at our school, Kartal Anadolu İmam Hatip Lisesi. You can reach it via Soğanlık station on the M4 metro line, Başak station on the Marmaray line, and the Kartal Anadolu İmam Hatip Lisesi stop of the KM34 bus. See the Location page for the map.',
+		],
+		'Can I attend from outside Istanbul? Will accommodation be provided?' => [
+			'Details on participation from other cities and accommodation will be shared with the application announcement. For specific questions, write to kaihlyouthforum@gmail.com.',
+			'Yes, participants from outside Istanbul are welcome, and dormitory accommodation will be provided for a limited number of places. The dormitory application form will be shared on our social media accounts at a later date (@kaihlyouthforum).',
+		],
+		'How can we prepare for the committee topics?' => [
+			'Start with the case briefs on the Agenda page: read your committee’s brief, research the background and the main actors, and prepare your position before the sessions.',
+			'You can prepare with the study guides that will be sent to you, together with the academic references listed in their bibliography sections.',
+		],
+		'How will application results be announced?' => [
+			'Applicants will be contacted using the details given in their application, and announcements are also shared on Instagram at @kaihlyouthforum.',
+			'Acceptance or rejection emails will be sent to the email address you give in the application form, on dates that will be announced.',
+		],
 	];
 	$plain = function ( $html ) {
 		return trim( preg_replace( '/\s+/u', ' ', html_entity_decode( wp_strip_all_tags( $html ), ENT_QUOTES, 'UTF-8' ) ) );
@@ -265,11 +295,11 @@ add_action( 'init', function () {
 	$new = array_column( kyf_seed_data()['faq'], 'content', 'title' );
 	foreach ( get_posts( [ 'post_type' => 'kyf_faq', 'post_status' => 'any', 'posts_per_page' => -1 ] ) as $post ) {
 		$title = html_entity_decode( $post->post_title, ENT_QUOTES, 'UTF-8' );
-		if ( isset( $old[ $title ], $new[ $title ] ) && $plain( $post->post_content ) === $old[ $title ] ) {
+		if ( isset( $old[ $title ], $new[ $title ] ) && in_array( $plain( $post->post_content ), $old[ $title ], true ) ) {
 			wp_update_post( [ 'ID' => $post->ID, 'post_content' => wp_slash( $new[ $title ] ) ] );
 		}
 	}
-	update_option( 'kyf_faq_final_answers', 1, false );
+	update_option( 'kyf_faq_final_answers', '2', false );
 }, 22 );
 
 /**
