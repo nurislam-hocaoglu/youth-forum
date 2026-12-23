@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap&subset=latin-ext" rel="stylesheet">
   <script>try{var t=localStorage.getItem("yf-theme");document.documentElement.dataset.theme=t==="light"?"light":"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
-  <link rel="stylesheet" href="styles.css?v=nav8">
+  <link rel="stylesheet" href="styles.css?v=gform">
   <link rel="stylesheet" href="chamber.css?v=16">
   <link rel="preload" as="image" type="image/webp" href="assets/ozkan-ozturk.webp">
   <link rel="preload" as="image" type="image/webp" href="assets/ebru-izci.webp">
@@ -452,8 +452,8 @@
       <div class="page-width apply-layout">
         <div class="apply-info">
           <p class="stay-kicker">Applications</p>
-          <h2 id="apply-title" class="apply-title">Delegate <span>Application</span></h2>
-          <p class="apply-lead">Apply as a delegate for KAIHL Youth Forum &#x27;27. Fill in your details and choose the three cases you would most like to join. The organizing team assigns every delegate to a case and lets you know by e-mail.</p>
+          <h2 id="apply-title" class="apply-title">Delegate <span>Applications</span></h2>
+          <p class="apply-lead">Apply as a delegate for KAIHL Youth Forum &#x27;27. Applications are made through our online form; the organizing team assigns every delegate to a case and lets you know by e-mail.</p>
           <dl class="apply-facts">
             <div><dt>Dates</dt><dd><time datetime="2027-04-16">16</time>–<time datetime="2027-04-18">18 April 2027</time></dd></div>
             <div><dt>Venue</dt><dd>Kartal Anadolu İmam Hatip Lisesi</dd></div>
@@ -461,38 +461,17 @@
           <ul class="apply-points">
             <li>Open to high school students</li>
             <li>One application per person</li>
-            <li>Choose three different cases, in order of preference</li>
             <li>Case assignments are announced by e-mail</li>
           </ul>
           <p class="apply-help">Questions? <a href="mailto:kaihlyfapplication@gmail.com">kaihlyfapplication@gmail.com</a></p>
         </div>
 
-        <div class="apply-card">
-          <form class="apply-form" novalidate data-success="Thank you, {name}! Your application has been received. A confirmation has been sent to {email}, and we will contact you about your case assignment.">
-            <fieldset>
-              <legend>About you</legend>
-              <label class="apply-field apply-field--wide"><span>Full name</span><input name="name" type="text" autocomplete="name" required maxlength="80"></label>
-              <label class="apply-field apply-field--wide"><span>School</span><input name="school" type="text" autocomplete="organization" required maxlength="120"></label>
-              <label class="apply-field"><span>Grade</span><select name="grade" required><option value="">Choose</option><option value="Prep">Prep</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option></select></label>
-              <label class="apply-field"><span>Phone</span><input name="phone" type="tel" autocomplete="tel" required placeholder="05xx xxx xx xx"></label>
-              <label class="apply-field apply-field--wide"><span>E-mail</span><input name="email" type="email" autocomplete="email" required></label>
-            </fieldset>
-            <fieldset>
-              <legend>Case preferences</legend>
-              <label class="apply-field apply-field--wide apply-pref"><span>1st choice</span><select name="pref1" required><option value="">Choose a case</option><option value="1">Case 01 — International Law Implementation</option><option value="2">Case 02 — Financial Crisis (2001)</option><option value="3">Case 03 — Cultural Heritage Management</option><option value="4">Case 04 — Advanced Defense And Offensive Systems</option><option value="5">Case 05 — National Integrity</option><option value="6">Case 06 — Maritime Security</option><option value="7">Case 07 — The Resuscitation Of Ecosystems</option><option value="8">Case 08 — A Mutated Nipah Outbreak Crisis In A Major Port City</option><option value="9">Case 09 — Central Authority And Imperial Reforms</option><option value="10">Case 10 — Social Exclusion</option></select></label>
-              <label class="apply-field apply-field--wide apply-pref"><span>2nd choice</span><select name="pref2" required><option value="">Choose a case</option><option value="1">Case 01 — International Law Implementation</option><option value="2">Case 02 — Financial Crisis (2001)</option><option value="3">Case 03 — Cultural Heritage Management</option><option value="4">Case 04 — Advanced Defense And Offensive Systems</option><option value="5">Case 05 — National Integrity</option><option value="6">Case 06 — Maritime Security</option><option value="7">Case 07 — The Resuscitation Of Ecosystems</option><option value="8">Case 08 — A Mutated Nipah Outbreak Crisis In A Major Port City</option><option value="9">Case 09 — Central Authority And Imperial Reforms</option><option value="10">Case 10 — Social Exclusion</option></select></label>
-              <label class="apply-field apply-field--wide apply-pref"><span>3rd choice</span><select name="pref3" required><option value="">Choose a case</option><option value="1">Case 01 — International Law Implementation</option><option value="2">Case 02 — Financial Crisis (2001)</option><option value="3">Case 03 — Cultural Heritage Management</option><option value="4">Case 04 — Advanced Defense And Offensive Systems</option><option value="5">Case 05 — National Integrity</option><option value="6">Case 06 — Maritime Security</option><option value="7">Case 07 — The Resuscitation Of Ecosystems</option><option value="8">Case 08 — A Mutated Nipah Outbreak Crisis In A Major Port City</option><option value="9">Case 09 — Central Authority And Imperial Reforms</option><option value="10">Case 10 — Social Exclusion</option></select></label>
-            </fieldset>
-            <label class="apply-trap" aria-hidden="true">Website<input name="website" type="text" tabindex="-1" autocomplete="off"></label>
-            <label class="apply-consent"><input name="consent" type="checkbox" required> <span>I confirm that the information above is correct and agree to be contacted about KAIHL Youth Forum by e-mail and phone.</span></label>
-            <p class="apply-error" role="alert" hidden></p>
-            <button class="hero-btn hero-btn-primary apply-submit" type="submit">Submit application</button>
-          </form>
-          <div class="apply-done" hidden tabindex="-1">
-            <span class="apply-done__mark" aria-hidden="true"></span>
-            <h3>Application received</h3>
-            <p></p>
-          </div>
+        <div class="apply-card apply-card--form">
+          <p class="apply-card__kicker">Application form</p>
+          <h3 class="apply-card__title">Ready to apply?</h3>
+          <p class="apply-card__text">The application form will be available here soon. In the meantime, take a look at the cases.</p>
+          <span class="hero-btn apply-cta is-waiting" aria-disabled="true">Form coming soon</span>
+          <a class="apply-card__link" href="#agenda">Explore the ten cases <span aria-hidden="true">→</span></a>
         </div>
       </div>
     </section>
@@ -531,7 +510,6 @@
 
   <script src="chamber.js?v=13" defer></script>
   <script src="agenda-sheet.js?v=4" defer></script>
-  <script src="apply.js?v=1" defer></script>
   <script src="app.js?v=nav7"></script>
 </body>
 </html>

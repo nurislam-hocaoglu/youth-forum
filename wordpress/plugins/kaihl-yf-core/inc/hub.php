@@ -121,7 +121,7 @@ function kyf_hub_shell( $view ) {
 	header( 'X-Robots-Tag: noindex, nofollow' );
 	$brand = function_exists( 'kyf_command_brand' ) ? kyf_command_brand() : [ 'emblem' => '', 'strong' => 'KAIHL', 'rest' => 'YOUTH FORUM' ];
 	$me    = wp_get_current_user();
-	$title = in_array( $view, [ 'team', 'add', 'member' ], true ) ? __( 'Kullanıcılar', 'kaihl-yf' ) : ( 'applications' === $view ? __( 'Başvurular', 'kaihl-yf' ) : __( 'Yönetim', 'kaihl-yf' ) );
+	$title = in_array( $view, [ 'team', 'add', 'member' ], true ) ? __( 'Kullanıcılar', 'kaihl-yf' ) : __( 'Yönetim', 'kaihl-yf' );
 	?><!doctype html>
 <html lang="tr">
 <head>
@@ -155,8 +155,6 @@ function kyf_hub_shell( $view ) {
 	<?php
 	if ( in_array( $view, [ 'team', 'add', 'member' ], true ) ) {
 		kyf_render_team();
-	} elseif ( 'applications' === $view && function_exists( 'kyf_render_applications' ) ) {
-		kyf_render_applications();
 	} else {
 		kyf_render_hub();
 	}
@@ -291,10 +289,6 @@ function kyf_render_hub() {
 					<a class="kt-btn" href="<?php echo esc_url( kyf_team_url( [ 'view' => 'add' ] ) ); ?>">+ <?php esc_html_e( 'Kullanıcı ekle', 'kaihl-yf' ); ?></a>
 				<?php endif; ?>
 				<a class="kt-btn kt-btn--ghost" href="<?php echo esc_url( kyf_team_url() ); ?>"><?php esc_html_e( 'Tüm kullanıcılar', 'kaihl-yf' ); ?></a>
-				<?php if ( function_exists( 'kyf_app_url' ) ) : ?>
-					<?php $kyf_new_apps = count( get_posts( [ 'post_type' => KYF_APP_TYPE, 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids', 'meta_key' => 'kyf_app_status', 'meta_value' => 'new' ] ) ); // phpcs:ignore WordPress.DB.SlowDBQuery ?>
-					<a class="kt-btn kt-btn--ghost" href="<?php echo esc_url( kyf_app_url() ); ?>"><?php esc_html_e( 'Başvurular', 'kaihl-yf' ); ?><?php if ( $kyf_new_apps ) : ?> <span class="kt-pill kt-pill--ok"><?php echo (int) $kyf_new_apps; ?> <?php esc_html_e( 'yeni', 'kaihl-yf' ); ?></span><?php endif; ?></a>
-				<?php endif; ?>
 			</div>
 		</div>
 		<span class="kt-rule" aria-hidden="true"></span>

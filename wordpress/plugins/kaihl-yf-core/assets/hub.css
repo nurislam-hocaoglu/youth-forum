@@ -74,33 +74,3 @@ body.kyf-shell { margin: 0; min-height: 100vh; background: #120d1f; color: #eee7
   .kh-main { padding: 10px; }
   .kh-main .kyf-team { margin: 0; }
 }
-
-/* ---------- Başvurular ---------- */
-.kyf-apps .ka-filter { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
-.kyf-apps .ka-filter a { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 13px; text-decoration: none; }
-.kyf-apps .ka-filter a b { color: var(--paper); font-weight: 600; }
-.kyf-apps .ka-filter a:hover, .kyf-apps .ka-filter a:focus-visible { border-color: rgba(238, 231, 216, .45); color: var(--paper); }
-.kyf-apps .ka-filter a.is-on { border-color: rgba(176, 138, 53, .7); background: rgba(176, 138, 53, .12); color: var(--gold-soft); }
-.kyf-apps .ka-cases { margin: 0 0 22px; color: var(--muted); font-size: 14px; }
-.kyf-apps .ka-cases summary { cursor: pointer; width: max-content; }
-.kyf-apps .ka-cases ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 6px 22px; margin: 12px 0 0; padding: 0; list-style: none; }
-.kyf-apps .ka-cases li { display: flex; gap: 10px; align-items: baseline; color: var(--paper); }
-.kyf-apps .ka-cases li span { color: var(--gold-soft); font-variant-numeric: tabular-nums; }
-.kyf-apps .ka-cases li b { margin-left: auto; font-variant-numeric: tabular-nums; }
-.kyf-apps .ka-scroll { overflow-x: auto; }
-.kyf-apps .ka-table { min-width: 940px; }
-.kyf-apps .ka-table tbody tr { cursor: default; }
-.kyf-apps .ka-table td { vertical-align: middle; }
-.kyf-apps .ka-table a { color: var(--paper); text-decoration: none; }
-.kyf-apps .ka-table a:hover { color: var(--gold-soft); }
-.kyf-apps .ka-name { font-weight: 600; }
-.kyf-apps .ka-prefs { white-space: nowrap; }
-.kyf-apps .ka-pref { display: inline-grid; place-items: center; min-width: 32px; height: 26px; margin-right: 6px; border: 1px solid var(--line); border-radius: 8px; font-size: 12px; font-variant-numeric: tabular-nums; }
-.kyf-apps .ka-pref:first-child { border-color: rgba(176, 138, 53, .65); color: var(--gold-soft); }
-.kyf-apps .ka-status { padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; background: rgba(255, 255, 255, .05); color: var(--paper); font: inherit; font-size: 13px; }
-.kyf-apps .ka-status--accepted { border-color: rgba(120, 190, 130, .6); color: #bfe6c4; }
-.kyf-apps .ka-status--waitlist { border-color: rgba(176, 138, 53, .6); color: var(--gold-soft); }
-.kyf-apps .ka-status--rejected { border-color: rgba(214, 85, 85, .55); color: #f1b3b3; }
-.kyf-apps .ka-status option { background: #191329; color: #eee7d8; }
-.kyf-apps .screen-reader-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-.kyf-apps .kt-sub a { color: var(--gold-soft); text-decoration: none; border-bottom: 1px solid rgba(211, 184, 117, .4); }

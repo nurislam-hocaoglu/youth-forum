@@ -2,7 +2,7 @@
 /**
  * Styles and scripts, in the same order and with the same loading behaviour as index.html:
  * fonts → (theme switch script) → styles.css → chamber.css; at the end of the body
- * chamber.js (defer), agenda-sheet.js (defer), apply.js (defer), app.js.
+ * chamber.js (defer), agenda-sheet.js (defer), app.js.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -38,7 +38,6 @@ add_action( 'wp_enqueue_scripts', function () {
 	$footer_defer = [ 'in_footer' => true, 'strategy' => 'defer' ];
 	wp_enqueue_script( 'yf-chamber', get_theme_file_uri( 'chamber.js' ), [], yf_ver( 'chamber.js' ), $footer_defer );
 	wp_enqueue_script( 'yf-agenda-sheet', get_theme_file_uri( 'agenda-sheet.js' ), [], yf_ver( 'agenda-sheet.js' ), $footer_defer );
-	wp_enqueue_script( 'yf-apply', get_theme_file_uri( 'apply.js' ), [], yf_ver( 'apply.js' ), $footer_defer );
 	wp_enqueue_script( 'yf-app', get_theme_file_uri( 'app.js' ), [], yf_ver( 'app.js' ), [ 'in_footer' => true ] );
 } );
 
