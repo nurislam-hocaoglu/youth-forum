@@ -3194,3 +3194,9 @@ html[data-theme="light"] .apply-error { color: #9b2f2f; }
   .apply-card { border-radius: 20px; }
   .apply-facts > div { grid-template-columns: 90px 1fr; }
 }
+
+/* ---------- Top menu with seven pages: each item as wide as its name ---------- */
+@media (min-width: 681px) {
+  .route-switcher { width: auto; }
+  .route-switcher a { flex: 0 0 auto; padding-inline: clamp(10px, 1.25vw, 18px); white-space: nowrap; }
+}
