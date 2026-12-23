@@ -5,13 +5,24 @@
  * Applications are collected with a Google Form. The site's "Applications" page follows the dates in
  * Forum Ayarları → Başvuru:
  * - before the opening day:      "Stay Tuned" with the opening date        (phase "soon")
- * - opening day to closing day:  a short guide and the form button         (phase "open")
+ * - opening day to closing day:  a short guide and the list of forms       (phase "open")
  * - after the closing day:       "Applications Closed" and the results day (phase "ended")
  * "Her zaman Stay Tuned" keeps the first page whatever the dates. Days start and end in the site's
  * time zone (Ayarlar → Genel). Answers are read in Google Forms, under the form's "Responses" tab.
  */
 
 defined( 'ABSPATH' ) || exit;
+
+/** The five Google Forms, in the order they are listed: key => title. */
+function kyf_apply_forms() {
+	return [
+		'individual' => 'Individual',
+		'delegation' => 'Delegation',
+		'chairboard' => 'Chairboard Member',
+		'visitor' => 'Visitor Attendance',
+		'accommodation' => 'Accommodation',
+	];
+}
 
 /** A date setting at the start (or, with $end_of_day, the end) of that day; null when empty. */
 function kyf_apply_day( $key, $end_of_day = false ) {
@@ -157,3 +168,30 @@ add_action( 'init', function () {
 	}
 	update_option( 'kyf_apply_dates_2027', 1, false );
 }, 26 );
+
+/**
+ * One-time update for the five separate forms: texts still written for the single delegate form go
+ * back to the new defaults. Texts someone changed are left alone.
+ */
+add_action( 'init', function () {
+	if ( get_option( 'kyf_apply_five_forms' ) ) {
+		return;
+	}
+	$saved = get_option( KYF_OPTION, [] );
+	if ( is_array( $saved ) ) {
+		$old = [
+			'apply_lead'        => "Applications for KAIHL Youth Forum '27 open on {opens} and stay open until {deadline}. The application form will be shared here.",
+			'apply_open_title'  => 'Delegate',
+			'apply_open_accent' => 'Applications',
+			'apply_open_lead'   => "Apply as a delegate for KAIHL Youth Forum '27. Applications are made through our online form; the organizing team assigns every delegate to a case and lets you know by e-mail.",
+			'apply_points'      => "Open to high school students\nOne application per person\nCase assignments are announced by e-mail",
+		];
+		foreach ( $old as $key => $text ) {
+			if ( isset( $saved[ $key ] ) && str_replace( "\r", '', $saved[ $key ] ) === $text ) {
+				unset( $saved[ $key ] );
+			}
+		}
+		update_option( KYF_OPTION, $saved );
+	}
+	update_option( 'kyf_apply_five_forms', 1, false );
+}, 27 );

@@ -2,7 +2,7 @@
 /**
  * Applications page, opened by "Apply now" and the menu. It follows the dates in Forum Ayarları → Başvuru:
  * - before the opening day: "Stay Tuned" with the opening date;
- * - while open: a short guide on the left and, on the right, the button that opens the Google Form;
+ * - while open: a short guide on the left and, on the right, the five Google Forms to choose from;
  * - after the closing day: "Applications Closed" with the results day.
  */
 
@@ -46,7 +46,6 @@ if ( $yf_opens && $yf_ends ) {
       </div>
 <?php
 else :
-	$yf_form    = trim( (string) yf( 'apply_form_url' ) );
 	$yf_contact = trim( (string) yf( 'apply_contact' ) );
 	$yf_points  = array_filter( array_map( 'trim', explode( "\n", (string) yf( 'apply_points' ) ) ) );
 	?>
@@ -56,7 +55,7 @@ else :
           <h2 class="apply-title"><?php echo esc_html( yf( 'apply_open_title' ) ); ?> <span><?php echo esc_html( yf( 'apply_open_accent' ) ); ?></span></h2>
           <p class="apply-lead"><?php echo esc_html( $yf_text( 'apply_open_lead' ) ); ?></p>
           <dl class="apply-facts">
-            <?php if ( $yf_window ) : ?><div><dt>Applications</dt><dd><?php echo esc_html( $yf_window ); ?></dd></div><?php endif; ?>
+            <?php if ( $yf_window ) : ?><div><dt>Open</dt><dd><?php echo esc_html( $yf_window ); ?></dd></div><?php endif; ?>
             <?php if ( $yf_day( 'apply_results' ) ) : ?><div><dt>Results</dt><dd><?php echo esc_html( $yf_day( 'apply_results' ) ); ?></dd></div><?php endif; ?>
             <div><dt>Forum</dt><dd><?php echo yf_date_text( true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in yf_date_text() ?></dd></div>
             <div><dt>Venue</dt><dd><?php echo esc_html( yf( 'location_name' ) ?: 'Kartal Anadolu İmam Hatip Lisesi' ); ?></dd></div>
@@ -71,19 +70,19 @@ else :
           <?php endif; ?>
         </div>
 
-        <div class="apply-card apply-card--form">
-          <p class="apply-card__kicker">Application form</p>
-          <h3 class="apply-card__title">Ready to apply?</h3>
-          <?php if ( $yf_form ) : ?>
-          <p class="apply-card__text">The application form opens in Google Forms, in a new tab. Take a look at the cases first, so you know which ones you would like to join.</p>
-          <a class="hero-btn hero-btn-primary apply-cta" href="<?php echo esc_url( $yf_form ); ?>" target="_blank" rel="noopener"><?php echo esc_html( yf( 'apply_form_button' ) ); ?> <span aria-hidden="true">↗</span></a>
-          <?php else : ?>
-          <p class="apply-card__text">The application form will be available here soon. In the meantime, take a look at the cases.</p>
-          <span class="hero-btn apply-cta is-waiting" aria-disabled="true">Form coming soon</span>
-          <?php endif; ?>
-          <?php if ( $yf_day( 'apply_deadline' ) ) : ?><p class="apply-card__deadline">Applications close on <strong><?php echo esc_html( $yf_day( 'apply_deadline' ) ); ?></strong>.</p><?php endif; ?>
-          <a class="apply-card__link" href="#agenda">Explore the ten cases <span aria-hidden="true">→</span></a>
-        </div>
+        <ul class="apply-forms" aria-label="Application forms">
+          <?php
+          foreach ( kyf_apply_forms() as $yf_key => $yf_name ) :
+          	$yf_url  = trim( (string) yf( 'apply_url_' . $yf_key ) );
+          	$yf_desc = trim( (string) yf( 'apply_text_' . $yf_key ) );
+          	$yf_tag  = $yf_url ? 'a' : 'div';
+          	?>
+          <li><<?php echo $yf_tag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed tag name ?> class="apply-form-row<?php echo $yf_url ? '' : ' is-waiting'; ?>"<?php if ( $yf_url ) : ?> href="<?php echo esc_url( $yf_url ); ?>" target="_blank" rel="noopener"<?php endif; ?>>
+            <span class="apply-form-row__text"><strong><?php echo esc_html( $yf_name ); ?></strong><?php if ( $yf_desc ) : ?><span><?php echo esc_html( $yf_desc ); ?></span><?php endif; ?></span>
+            <span class="apply-form-row__go"><?php echo $yf_url ? 'Open form <i aria-hidden="true">↗</i>' : 'Coming soon'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text ?></span>
+          </<?php echo $yf_tag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed tag name ?>></li>
+          <?php endforeach; ?>
+        </ul>
       </div>
 <?php endif; ?>
     </section>
