@@ -3200,3 +3200,8 @@ html[data-theme="light"] .apply-error { color: #9b2f2f; }
   .route-switcher { width: auto; }
   .route-switcher a { flex: 0 0 auto; padding-inline: clamp(10px, 1.25vw, 18px); white-space: nowrap; }
 }
+/* narrow tablets: the logo stays, its wordmark steps aside so the seven pages and the theme switch fit */
+@media (min-width: 681px) and (max-width: 940px) {
+  .brand-wordmark { display: none; }
+  .route-switcher a { padding-inline: 9px; font-size: 12px; }
+}

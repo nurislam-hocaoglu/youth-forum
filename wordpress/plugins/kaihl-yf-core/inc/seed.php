@@ -24,7 +24,7 @@ function kyf_default_menu( $location ) {
 		[ 'Location', '#location', 'Getting here' ],
 		[ 'Contact', '#contact', 'Write to the team' ],
 		[ 'FAQ', '#faq', 'Questions' ],
-		[ 'Apply', '#apply', 'Delegate application' ],
+		[ 'Applications', '#apply', 'Delegate application' ],
 	];
 }
 
@@ -240,11 +240,12 @@ add_action( 'init', function () {
 }, 21 );
 
 /**
- * One-time update: "Apply" is added as the last item of the main menu on sites whose menu was
- * created before it existed. A menu that already links to #apply is left alone.
+ * One-time update: "Applications" is added as the last item of the main menu on sites whose menu
+ * was created before it existed. A menu that already links to #apply keeps its item; only the first
+ * label it had ("Apply") is renamed to "Applications".
  */
 add_action( 'init', function () {
-	if ( get_option( 'kyf_menu_apply_added' ) ) {
+	if ( '2' === (string) get_option( 'kyf_menu_apply_added' ) ) {
 		return;
 	}
 	$locations = get_nav_menu_locations();
@@ -254,17 +255,27 @@ add_action( 'init', function () {
 	$items = wp_get_nav_menu_items( $locations['primary'] ) ?: [];
 	foreach ( $items as $item ) {
 		if ( '#apply' === strstr( (string) $item->url, '#' ) ) {
-			update_option( 'kyf_menu_apply_added', 1, false );
+			if ( 'Apply' === $item->title ) {
+				wp_update_nav_menu_item( $locations['primary'], $item->ID, [
+					'menu-item-title'       => 'Applications',
+					'menu-item-url'         => $item->url,
+					'menu-item-description' => $item->description,
+					'menu-item-type'        => 'custom',
+					'menu-item-status'      => 'publish',
+					'menu-item-position'    => $item->menu_order,
+				] );
+			}
+			update_option( 'kyf_menu_apply_added', '2', false );
 			return;
 		}
 	}
 	wp_update_nav_menu_item( $locations['primary'], 0, [
-		'menu-item-title'       => 'Apply',
+		'menu-item-title'       => 'Applications',
 		'menu-item-url'         => '#apply',
 		'menu-item-description' => 'Delegate application',
 		'menu-item-type'        => 'custom',
 		'menu-item-status'      => 'publish',
 		'menu-item-position'    => count( $items ) + 1,
 	] );
-	update_option( 'kyf_menu_apply_added', 1, false );
+	update_option( 'kyf_menu_apply_added', '2', false );
 }, 30 );
