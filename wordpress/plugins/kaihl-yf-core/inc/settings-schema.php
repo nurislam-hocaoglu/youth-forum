@@ -19,6 +19,7 @@ function kyf_settings_schema() {
 				'wordmark_rest'   => [ 'text', __( 'Logo yazısı — ikinci satır', 'kaihl-yf' ), 'YOUTH FORUM' ],
 				'doc_title'       => [ 'text', __( 'Tarayıcı sekmesindeki başlık', 'kaihl-yf' ), "KAIHL Youth Forum '27" ],
 				'meta_description'=> [ 'textarea', __( 'Arama motoru açıklaması', 'kaihl-yf' ), 'KAIHL Youth Forum brings high-school students together to debate current issues, exchange ideas, and develop shared solutions.' ],
+				'share_image'     => [ 'image', __( 'Paylaşım görseli (WhatsApp, Instagram, X bağlantı önizlemesi; 1200×630)', 'kaihl-yf' ), 'assets/share.jpg' ],
 				'nav_heading'     => [ 'text', __( 'Açılır menü başlığı', 'kaihl-yf' ), "KAIHL Youth Forum '27" ],
 				'nav_days_suffix' => [ 'text', __( 'Menü altı: gün sayacının yanındaki metin', 'kaihl-yf' ), 'days to go' ],
 				'nav_email'       => [ 'text', __( 'Menü altı: e-posta', 'kaihl-yf' ), 'kaihlyouthforum@gmail.com' ],

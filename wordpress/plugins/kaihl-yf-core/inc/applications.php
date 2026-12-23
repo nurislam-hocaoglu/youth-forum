@@ -40,13 +40,22 @@ function kyf_apply_day( $key, $end_of_day = false ) {
  */
 function kyf_apply_now() {
 	$day = isset( $_GET['yf_date'] ) && is_string( $_GET['yf_date'] ) ? sanitize_text_field( wp_unslash( $_GET['yf_date'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only preview
-	if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $day ) && ( current_user_can( 'manage_options' ) || 'local' === wp_get_environment_type() ) ) {
+	if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $day ) && ( current_user_can( 'manage_options' ) || kyf_is_local_copy() ) ) {
 		$date = date_create_immutable( $day . ' 12:00:00', wp_timezone() );
 		if ( $date ) {
 			return $date;
 		}
 	}
 	return current_datetime();
+}
+
+/**
+ * A copy on this computer (LocalWP's *.local, localhost). The environment type alone is not enough:
+ * a site moved to hosting can keep "local" in wp-config.php, and visitors must not set the date there.
+ */
+function kyf_is_local_copy() {
+	$host = strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
+	return 'local' === wp_get_environment_type() && ( 'localhost' === $host || '127.0.0.1' === $host || '.local' === substr( $host, -6 ) || '.test' === substr( $host, -5 ) );
 }
 
 /** Links on the Başvuru tab that open the page as it will look on a given day. */

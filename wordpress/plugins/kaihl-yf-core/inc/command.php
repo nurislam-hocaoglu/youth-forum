@@ -165,6 +165,35 @@ function kyf_command_render_picker() {
 
 /* ---------- session storage ---------- */
 
+/**
+ * Session data comes from the browser and is shown to everyone who opens the case (other members,
+ * Üst Yönetici, administrators). Whatever a client sends — even one that skips the app and calls
+ * the API itself — every text and key is made harmless for HTML: < > " ` become look-alike
+ * characters, so no saved value can open a tag or leave an attribute. Numbers, true/false and
+ * null pass as they are. Applied when saving and again when reading (for data saved before).
+ */
+function kyf_command_clean( $value, $depth = 0 ) {
+	if ( $depth > 24 ) {
+		return null;
+	}
+	if ( is_string( $value ) ) {
+		return strtr( wp_check_invalid_utf8( $value, true ), [ '<' => '‹', '>' => '›', '"' => '”', '`' => 'ˋ' ] );
+	}
+	if ( is_array( $value ) ) {
+		return array_map( function ( $v ) use ( $depth ) {
+			return kyf_command_clean( $v, $depth + 1 );
+		}, $value );
+	}
+	if ( is_object( $value ) ) {
+		$out = [];
+		foreach ( get_object_vars( $value ) as $k => $v ) {
+			$out[ kyf_command_clean( (string) $k, $depth + 1 ) ] = kyf_command_clean( $v, $depth + 1 );
+		}
+		return (object) $out; // an empty one stays {}
+	}
+	return ( is_int( $value ) || is_float( $value ) || is_bool( $value ) || null === $value ) ? $value : null;
+}
+
 add_action( 'rest_api_init', function () {
 	$perm = function ( WP_REST_Request $req ) {
 		return kyf_can_command( (int) $req['id'] );
@@ -193,7 +222,7 @@ add_action( 'rest_api_init', function () {
 				if ( ! isset( $body->rev ) || (int) $body->rev !== $rev ) {
 					return new WP_REST_Response( array_merge( kyf_command_payload( $id ), [ 'conflict' => true ] ), 409 );
 				}
-				$json = wp_json_encode( $state );
+				$json = wp_json_encode( kyf_command_clean( $state ) );
 				if ( ! $json || strlen( $json ) > KYF_COMMAND_MAX ) {
 					return new WP_Error( 'kyf_too_big', 'Session data is too large.', [ 'status' => 413 ] );
 				}
@@ -207,6 +236,6 @@ add_action( 'rest_api_init', function () {
 
 function kyf_command_payload( $id ) {
 	$raw   = get_post_meta( $id, KYF_COMMAND_STATE, true );
-	$state = $raw ? json_decode( $raw ) : null; // objects, so {} stays {}
+	$state = $raw ? kyf_command_clean( json_decode( $raw ) ) : null; // objects, so {} stays {}
 	return [ 'rev' => (int) get_post_meta( $id, KYF_COMMAND_REV, true ), 'state' => $state ];
 }
