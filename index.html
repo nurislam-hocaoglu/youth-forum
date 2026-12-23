@@ -70,6 +70,12 @@
       <svg class="dial-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
     </button>
   </nav>
+  <script>
+    // "Applications" joins the menus on the opening day (8 February 2027, Istanbul time)
+    if (Date.now() < Date.parse('2027-02-08T00:00:00+03:00')) {
+      document.querySelectorAll('.route-switcher a[href="#apply"], .dial-items a[href="#apply"]').forEach(function (a) { a.remove(); });
+    }
+  </script>
 
   <main id="main">
     <!-- the home page: hero plus the leadership block, so they slide in and out together -->
@@ -541,6 +547,6 @@
 
   <script src="chamber.js?v=13" defer></script>
   <script src="agenda-sheet.js?v=4" defer></script>
-  <script src="app.js?v=nav7"></script>
+  <script src="app.js?v=nav9"></script>
 </body>
 </html>
