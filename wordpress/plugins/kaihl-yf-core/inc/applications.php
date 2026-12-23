@@ -23,12 +23,49 @@ function kyf_apply_day( $key, $end_of_day = false ) {
 	return $day ?: null;
 }
 
+/**
+ * Today, or the day in ?yf_date=2027-02-09 while trying the page out. The address only works for
+ * administrators and on a local copy of the site; visitors always get the real date.
+ */
+function kyf_apply_now() {
+	$day = isset( $_GET['yf_date'] ) && is_string( $_GET['yf_date'] ) ? sanitize_text_field( wp_unslash( $_GET['yf_date'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only preview
+	if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $day ) && ( current_user_can( 'manage_options' ) || 'local' === wp_get_environment_type() ) ) {
+		$date = date_create_immutable( $day . ' 12:00:00', wp_timezone() );
+		if ( $date ) {
+			return $date;
+		}
+	}
+	return current_datetime();
+}
+
+/** Links on the Başvuru tab that open the page as it will look on a given day. */
+function kyf_apply_preview_links() {
+	$opens   = kyf_apply_day( 'apply_opens' );
+	$ends    = kyf_apply_day( 'apply_deadline' );
+	$results = kyf_apply_day( 'apply_results' );
+	$days    = array_filter( [
+		__( 'Açılmadan önce', 'kaihl-yf' )   => $opens ? $opens->modify( '-1 day' ) : null,
+		__( 'Başvurular açıkken', 'kaihl-yf' ) => $opens ? $opens->modify( '+1 day' ) : null,
+		__( 'Kapandıktan sonra', 'kaihl-yf' ) => $ends ? $ends->modify( '+1 day' ) : null,
+		__( 'Sonuç günü', 'kaihl-yf' )        => $results,
+	] );
+	if ( ! $days ) {
+		return;
+	}
+	echo '<p><strong>' . esc_html__( 'Sayfayı dene:', 'kaihl-yf' ) . '</strong> ';
+	foreach ( $days as $label => $day ) {
+		$url = add_query_arg( 'yf_date', $day->format( 'Y-m-d' ), home_url( '/' ) ) . '#apply';
+		echo '<a class="button" target="_blank" href="' . esc_url( $url ) . '">' . esc_html( $label . ' (' . $day->format( 'd.m.Y' ) . ')' ) . '</a> ';
+	}
+	echo '</p><p class="description">' . esc_html__( 'Bu tuşlar siteyi o gündeymiş gibi açar. Yalnızca yöneticiler görür; ziyaretçiler için hiçbir şey değişmez.', 'kaihl-yf' ) . '</p>';
+}
+
 /** "soon", "open" or "ended". */
 function kyf_apply_phase() {
 	if ( 'closed' === kyf_get( 'apply_state' ) ) {
 		return 'soon';
 	}
-	$now   = current_datetime();
+	$now   = kyf_apply_now();
 	$opens = kyf_apply_day( 'apply_opens' );
 	$ends  = kyf_apply_day( 'apply_deadline', true );
 	if ( $opens && $now < $opens ) {
@@ -47,7 +84,7 @@ function kyf_apply_is_open() {
 /** True from the results day on. */
 function kyf_apply_results_out() {
 	$day = kyf_apply_day( 'apply_results' );
-	return $day && current_datetime() >= $day;
+	return $day && kyf_apply_now() >= $day;
 }
 
 /** "8 February 2027" for a date setting, or ''. */

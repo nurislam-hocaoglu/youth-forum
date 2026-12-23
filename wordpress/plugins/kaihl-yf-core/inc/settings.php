@@ -140,6 +140,7 @@ function kyf_render_settings_page() {
 			<?php if ( ! empty( $schema[ $tab ]['note'] ) ) : ?>
 				<div class="notice notice-info inline"><p><?php echo esc_html( $schema[ $tab ]['note'] ); ?></p></div>
 			<?php endif; ?>
+			<?php if ( 'apply' === $tab ) { kyf_apply_preview_links(); } ?>
 			<form method="post" action="options.php">
 				<?php settings_fields( 'kyf_settings_group' ); ?>
 				<input type="hidden" name="kyf_tab" value="<?php echo esc_attr( $tab ); ?>">
