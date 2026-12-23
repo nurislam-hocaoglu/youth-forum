@@ -1778,6 +1778,7 @@ html[data-theme="light"] .footer-brand__tile { background: #f3ecdc; }
 .footer-col .footer-kicker { margin-bottom: var(--space-1); }
 .footer-col a, .footer-col p { margin: 0; color: var(--c-muted); font-size: var(--fs-body); line-height: 1.5; text-decoration: none; }
 .footer-col a { transition: color .2s ease; }
+.footer-col a[hidden] { display: none; }
 .footer-col a:hover { color: var(--c-text); }
 .site-footer .footer-bottom { border-top: 1px solid var(--c-line); color: var(--c-subtle, var(--c-muted)); font-size: var(--fs-small); letter-spacing: 0; font-weight: 500; }
 .site-footer .footer-bottom > span { font-family: inherit; }

@@ -629,6 +629,10 @@ if (pageMain && pageViews.length > 1 && activePage) {
       if (targetPage === selectedPage) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     });
+    // the footer's Explore list leaves out the page being viewed
+    document.querySelectorAll('.site-footer nav.footer-col a').forEach((link) => {
+      link.hidden = Boolean(link.hash) && decodeURIComponent(link.hash.slice(1)) === selectedPage.id;
+    });
     const switcher = navigation?.querySelector('.route-switcher');
     if (switcher && routeLinks.length) {
       const switcherStyle = getComputedStyle(switcher);
