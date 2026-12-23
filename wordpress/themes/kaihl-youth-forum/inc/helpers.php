@@ -177,7 +177,7 @@ function yf_dial_icon( $url ) {
 		'#location' => '<path d="M12 21s7-6.6 7-12a7 7 0 0 0-14 0c0 5.4 7 12 7 12z"/><circle cx="12" cy="9" r="2.6"/>',
 		'#contact'  => '<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m4 7.5 8 6 8-6"/>',
 		'#faq'      => '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6"/><circle cx="12" cy="17" r=".6" fill="currentColor"/>',
-		'#apply'    => '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+		'#apply'    => '<path d="M7 3.5h7.5L19 8v12.5H7z"/><path d="M14.5 3.5V8H19M10 12h6M10 15.5h6"/>',
 	];
 	$hash = strstr( $url, '#' );
 	return isset( $icons[ $hash ] ) ? $icons[ $hash ] : $icons['#agenda'];

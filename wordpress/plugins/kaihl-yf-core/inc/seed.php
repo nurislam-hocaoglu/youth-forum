@@ -24,6 +24,7 @@ function kyf_default_menu( $location ) {
 		[ 'Location', '#location', 'Getting here' ],
 		[ 'Contact', '#contact', 'Write to the team' ],
 		[ 'FAQ', '#faq', 'Questions' ],
+		[ 'Apply', '#apply', 'Delegate application' ],
 	];
 }
 
@@ -237,3 +238,33 @@ add_action( 'init', function () {
 	}
 	update_option( 'kyf_cases_2027_doc', '2', false );
 }, 21 );
+
+/**
+ * One-time update: "Apply" is added as the last item of the main menu on sites whose menu was
+ * created before it existed. A menu that already links to #apply is left alone.
+ */
+add_action( 'init', function () {
+	if ( get_option( 'kyf_menu_apply_added' ) ) {
+		return;
+	}
+	$locations = get_nav_menu_locations();
+	if ( empty( $locations['primary'] ) || ! wp_get_nav_menu_object( $locations['primary'] ) ) {
+		return; // no saved menu yet: the default menu (with Apply) is used, or created later
+	}
+	$items = wp_get_nav_menu_items( $locations['primary'] ) ?: [];
+	foreach ( $items as $item ) {
+		if ( '#apply' === strstr( (string) $item->url, '#' ) ) {
+			update_option( 'kyf_menu_apply_added', 1, false );
+			return;
+		}
+	}
+	wp_update_nav_menu_item( $locations['primary'], 0, [
+		'menu-item-title'       => 'Apply',
+		'menu-item-url'         => '#apply',
+		'menu-item-description' => 'Delegate application',
+		'menu-item-type'        => 'custom',
+		'menu-item-status'      => 'publish',
+		'menu-item-position'    => count( $items ) + 1,
+	] );
+	update_option( 'kyf_menu_apply_added', 1, false );
+}, 30 );

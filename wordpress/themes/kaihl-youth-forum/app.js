@@ -636,11 +636,15 @@ if (pageMain && pageViews.length > 1 && activePage) {
       const paddingY = (parseFloat(switcherStyle.paddingTop) || 0) + (parseFloat(switcherStyle.paddingBottom) || 0);
       const segmentWidth = (switcher.clientWidth - paddingX) / routeLinks.length;
       const segmentHeight = (switcher.clientHeight - paddingY) / routeLinks.length;
-      const segmentOffset = window.matchMedia('(max-width: 680px)').matches
+      const vertical = window.matchMedia('(max-width: 680px)').matches;
+      // across the top bar every page name is as wide as its text, so the highlight takes the
+      // position and width of the selected link itself
+      const selectedLink = routeLinks[selectedIndex];
+      const segmentOffset = vertical
         ? selectedIndex * segmentHeight
-        : selectedIndex * segmentWidth;
+        : selectedLink.offsetLeft - (parseFloat(switcherStyle.paddingLeft) || 0);
       navigation.style.setProperty('--active-route-position', `${segmentOffset}px`);
-      navigation.style.setProperty('--active-route-width', `${segmentWidth}px`);
+      navigation.style.setProperty('--active-route-width', `${vertical ? segmentWidth : selectedLink.offsetWidth}px`);
       navigation.style.setProperty('--active-route-height', `${segmentHeight}px`);
     }
   };
