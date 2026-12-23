@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap&subset=latin-ext" rel="stylesheet">
   <script>try{var t=localStorage.getItem("yf-theme");document.documentElement.dataset.theme=t==="light"?"light":"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
-  <link rel="stylesheet" href="styles.css?v=gform">
+  <link rel="stylesheet" href="styles.css?v=phases">
   <link rel="stylesheet" href="chamber.css?v=16">
   <link rel="preload" as="image" type="image/webp" href="assets/ozkan-ozturk.webp">
   <link rel="preload" as="image" type="image/webp" href="assets/ebru-izci.webp">
@@ -448,14 +448,24 @@
       </div>
     </section>
 
-    <section class="apply-page" id="apply" aria-labelledby="apply-title">
-      <div class="page-width apply-layout">
+    <section class="apply-page" id="apply" aria-label="Applications" data-opens="2027-02-08T00:00:00+03:00" data-closes="2027-03-11T00:00:00+03:00" data-results="2027-03-21T00:00:00+03:00">
+      <div class="page-width stay-inner apply-notice apply-phase" data-phase="soon">
+        <p class="stay-kicker">Applications</p>
+        <h2 class="stay-title">Stay <span>Tuned</span></h2>
+        <span class="stay-rule" aria-hidden="true"></span>
+        <p class="stay-lead">Applications for KAIHL Youth Forum &#x27;27 open on 8 February 2027 and stay open until 10 March 2027. The application form will be shared here.</p>
+        <p class="stay-date">Applications · 8 February – 10 March 2027</p>
+        <a class="hero-btn stay-back" href="#agenda">Explore the agenda</a>
+      </div>
+      <div class="page-width apply-layout apply-phase" data-phase="open" hidden>
         <div class="apply-info">
           <p class="stay-kicker">Applications</p>
-          <h2 id="apply-title" class="apply-title">Delegate <span>Applications</span></h2>
+          <h2 class="apply-title">Delegate <span>Applications</span></h2>
           <p class="apply-lead">Apply as a delegate for KAIHL Youth Forum &#x27;27. Applications are made through our online form; the organizing team assigns every delegate to a case and lets you know by e-mail.</p>
           <dl class="apply-facts">
-            <div><dt>Dates</dt><dd><time datetime="2027-04-16">16</time>–<time datetime="2027-04-18">18 April 2027</time></dd></div>
+            <div><dt>Applications</dt><dd>8 February – 10 March 2027</dd></div>
+            <div><dt>Results</dt><dd>21 March 2027</dd></div>
+            <div><dt>Forum</dt><dd><time datetime="2027-04-16">16</time>–<time datetime="2027-04-18">18 April 2027</time></dd></div>
             <div><dt>Venue</dt><dd>Kartal Anadolu İmam Hatip Lisesi</dd></div>
           </dl>
           <ul class="apply-points">
@@ -471,9 +481,30 @@
           <h3 class="apply-card__title">Ready to apply?</h3>
           <p class="apply-card__text">The application form will be available here soon. In the meantime, take a look at the cases.</p>
           <span class="hero-btn apply-cta is-waiting" aria-disabled="true">Form coming soon</span>
+          <p class="apply-card__deadline">Applications close on <strong>10 March 2027</strong>.</p>
           <a class="apply-card__link" href="#agenda">Explore the ten cases <span aria-hidden="true">→</span></a>
         </div>
       </div>
+      <div class="page-width stay-inner apply-notice apply-phase" data-phase="ended" hidden>
+        <p class="stay-kicker">Applications</p>
+        <h2 class="stay-title">Applications <span>Closed</span></h2>
+        <span class="stay-rule" aria-hidden="true"></span>
+        <p class="stay-lead" data-before-results>Applications are now closed. Thank you to everyone who applied! Results will be announced on 21 March 2027.</p>
+        <p class="stay-lead" data-after-results hidden>Applications are closed and the results were announced on 21 March 2027. Thank you to everyone who applied!</p>
+        <p class="stay-date">Results · 21 March 2027</p>
+        <a class="hero-btn stay-back" href="#agenda">Explore the agenda</a>
+      </div>
+      <script>
+        // shows the page for today: before 8 February "Stay Tuned", until 10 March the form, then "Closed"
+        (function () {
+          var s = document.getElementById('apply'), now = Date.now();
+          var phase = now < Date.parse(s.dataset.opens) ? 'soon' : now < Date.parse(s.dataset.closes) ? 'open' : 'ended';
+          s.querySelectorAll('.apply-phase').forEach(function (el) { el.hidden = el.dataset.phase !== phase; });
+          var out = now >= Date.parse(s.dataset.results);
+          s.querySelector('[data-before-results]').hidden = out;
+          s.querySelector('[data-after-results]').hidden = !out;
+        })();
+      </script>
     </section>
 
   </main>
