@@ -70,7 +70,7 @@ add_action( 'init', function () {
 // The site is one page: any other front-end address (old links, ?p=…) goes to the home page.
 add_action( 'template_redirect', function () {
 	if ( ! is_front_page() && ! is_home() && ! is_admin() && ! is_customize_preview() && ! is_robots() && ! is_favicon() ) {
-		wp_safe_redirect( home_url( '/' ), 302 );
+		wp_safe_redirect( home_url( '/' ), 301 ); // permanent, so search engines keep only the home page
 		exit;
 	}
 }, 20 );
