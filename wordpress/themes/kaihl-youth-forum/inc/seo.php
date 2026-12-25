@@ -53,6 +53,8 @@ add_action( 'wp_head', function () {
 	$icon  = get_theme_file_uri( 'assets/icon-512.png' );
 
 	echo "\n" . '<link rel="canonical" href="' . esc_url( $url ) . '">' . "\n";
+	// Google Search Console: proves the site is ours; the ownership lapses if this tag is removed
+	echo '<meta name="google-site-verification" content="po6rU5oEo9-DsfUm61QXWXrXy2mtKzUrZqzGezmZy3k">' . "\n";
 	$meta = [
 		'og:type'             => 'website',
 		'og:site_name'        => $name,
