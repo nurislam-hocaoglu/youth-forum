@@ -129,13 +129,14 @@ add_action( 'wp_head', function () {
 
 /* ---------- icons ---------- */
 
-// Unless a Site Icon is chosen in WordPress, the eagle on the site's ink colour is the icon: WordPress
+// Unless a Site Icon is chosen in WordPress, the emblem in its own colours on white is the icon (32 px: the eagle alone): WordPress
 // then prints the icon tags itself (32, 192, 180 for Apple) and /favicon.ico leads to it, not to the WordPress logo.
 add_filter( 'get_site_icon_url', function ( $url, $size ) {
 	if ( (int) get_option( 'site_icon' ) ) {
 		return $url;
 	}
-	return get_theme_file_uri( $size <= 32 ? 'assets/icon-32.png' : ( $size <= 192 ? 'assets/icon-192.png' : 'assets/icon-512.png' ) );
+	// ?v= changes with the picture, so browsers do not keep showing an older icon
+	return get_theme_file_uri( $size <= 32 ? 'assets/icon-32.png' : ( $size <= 192 ? 'assets/icon-192.png' : 'assets/icon-512.png' ) ) . '?v=2';
 }, 10, 2 );
 
 /* ---------- sitemap: the site is one page, so the sitemap lists only the home page ---------- */
